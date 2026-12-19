@@ -186,6 +186,448 @@ public class StrategiesApi {
   }
 
   /**
+   * Create a strategy
+   * Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+   * @param createStrategyInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return StrategiesCreatePreviewed
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesCreatePreviewed createStrategy(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return createStrategy(createStrategyInput, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Create a strategy
+   * Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+   * @param createStrategyInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return StrategiesCreatePreviewed
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesCreatePreviewed createStrategy(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesCreatePreviewed> localVarResponse = createStrategyWithHttpInfo(createStrategyInput, idempotencyKey, dryRun, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Create a strategy
+   * Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+   * @param createStrategyInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return ApiResponse&lt;StrategiesCreatePreviewed&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesCreatePreviewed> createStrategyWithHttpInfo(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return createStrategyWithHttpInfo(createStrategyInput, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Create a strategy
+   * Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+   * @param createStrategyInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;StrategiesCreatePreviewed&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesCreatePreviewed> createStrategyWithHttpInfo(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createStrategyRequestBuilder(createStrategyInput, idempotencyKey, dryRun, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createStrategy", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<StrategiesCreatePreviewed>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        StrategiesCreatePreviewed responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesCreatePreviewed>() {});
+        
+
+        return new ApiResponse<StrategiesCreatePreviewed>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createStrategyRequestBuilder(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'createStrategyInput' is set
+    if (createStrategyInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'createStrategyInput' when calling createStrategy");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "dry_run";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (idempotencyKey != null) {
+      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
+    }
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createStrategyInput);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Delete several strategies
+   * Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return StrategiesDeleteManyOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesDeleteManyOutcome deleteStrategies(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteStrategies(idsInput, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Delete several strategies
+   * Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return StrategiesDeleteManyOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesDeleteManyOutcome deleteStrategies(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesDeleteManyOutcome> localVarResponse = deleteStrategiesWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Delete several strategies
+   * Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return ApiResponse&lt;StrategiesDeleteManyOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesDeleteManyOutcome> deleteStrategiesWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteStrategiesWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Delete several strategies
+   * Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;StrategiesDeleteManyOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesDeleteManyOutcome> deleteStrategiesWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteStrategiesRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteStrategies", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<StrategiesDeleteManyOutcome>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        StrategiesDeleteManyOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesDeleteManyOutcome>() {});
+        
+
+        return new ApiResponse<StrategiesDeleteManyOutcome>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteStrategiesRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'idsInput' is set
+    if (idsInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling deleteStrategies");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies/delete";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "dry_run";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (idempotencyKey != null) {
+      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
+    }
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(idsInput);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Delete a strategy
+   * Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return StrategiesDeleteOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesDeleteOutcome deleteStrategy(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteStrategy(id, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Delete a strategy
+   * Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return StrategiesDeleteOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesDeleteOutcome deleteStrategy(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesDeleteOutcome> localVarResponse = deleteStrategyWithHttpInfo(id, idempotencyKey, dryRun, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Delete a strategy
+   * Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return ApiResponse&lt;StrategiesDeleteOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesDeleteOutcome> deleteStrategyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteStrategyWithHttpInfo(id, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Delete a strategy
+   * Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;StrategiesDeleteOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesDeleteOutcome> deleteStrategyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteStrategyRequestBuilder(id, idempotencyKey, dryRun, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteStrategy", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<StrategiesDeleteOutcome>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        StrategiesDeleteOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesDeleteOutcome>() {});
+        
+
+        return new ApiResponse<StrategiesDeleteOutcome>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteStrategyRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteStrategy");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "dry_run";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (idempotencyKey != null) {
+      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Remove access to a strategy
    * Removes up to 100 grants of access to the strategy, named by the ids &#x60;GET /v1/strategies/{id}/access&#x60; returns. The subscriptions those accounts have turned on to the strategy are turned off and each account is told; a dry run counts them. Removing access is always allowed. Ids that are not a grant of this strategy are reported in &#x60;not_found&#x60; and the others are removed; when none is, the call is a 404.  Needs the &#x60;write:config&#x60; scope.
    * @param id The id of the strategy. (required)
@@ -195,8 +637,8 @@ public class StrategiesApi {
    * @return StrategiesAccessDeleteManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public StrategiesAccessDeleteManyOutcome strategiesAccessDeleteMany(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesAccessDeleteMany(id, idsInput, idempotencyKey, dryRun, null);
+  public StrategiesAccessDeleteManyOutcome deleteStrategyAccesses(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteStrategyAccesses(id, idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -210,8 +652,8 @@ public class StrategiesApi {
    * @return StrategiesAccessDeleteManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public StrategiesAccessDeleteManyOutcome strategiesAccessDeleteMany(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesAccessDeleteManyOutcome> localVarResponse = strategiesAccessDeleteManyWithHttpInfo(id, idsInput, idempotencyKey, dryRun, headers);
+  public StrategiesAccessDeleteManyOutcome deleteStrategyAccesses(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesAccessDeleteManyOutcome> localVarResponse = deleteStrategyAccessesWithHttpInfo(id, idsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -225,8 +667,8 @@ public class StrategiesApi {
    * @return ApiResponse&lt;StrategiesAccessDeleteManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<StrategiesAccessDeleteManyOutcome> strategiesAccessDeleteManyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesAccessDeleteManyWithHttpInfo(id, idsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<StrategiesAccessDeleteManyOutcome> deleteStrategyAccessesWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteStrategyAccessesWithHttpInfo(id, idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -240,8 +682,8 @@ public class StrategiesApi {
    * @return ApiResponse&lt;StrategiesAccessDeleteManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<StrategiesAccessDeleteManyOutcome> strategiesAccessDeleteManyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesAccessDeleteManyRequestBuilder(id, idsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<StrategiesAccessDeleteManyOutcome> deleteStrategyAccessesWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteStrategyAccessesRequestBuilder(id, idsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -252,7 +694,7 @@ public class StrategiesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesAccessDeleteMany", localVarResponse);
+          throw getApiException("deleteStrategyAccesses", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -288,14 +730,14 @@ public class StrategiesApi {
     }
   }
 
-  private HttpRequest.Builder strategiesAccessDeleteManyRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder deleteStrategyAccessesRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling strategiesAccessDeleteMany");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteStrategyAccesses");
     }
     // verify the required parameter 'idsInput' is set
     if (idsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling strategiesAccessDeleteMany");
+      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling deleteStrategyAccesses");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -344,6 +786,828 @@ public class StrategiesApi {
   }
 
   /**
+   * Disable several strategies
+   * Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return StrategiesDisableManyOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesDisableManyOutcome disableStrategies(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableStrategies(idsInput, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Disable several strategies
+   * Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return StrategiesDisableManyOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesDisableManyOutcome disableStrategies(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesDisableManyOutcome> localVarResponse = disableStrategiesWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Disable several strategies
+   * Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return ApiResponse&lt;StrategiesDisableManyOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesDisableManyOutcome> disableStrategiesWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableStrategiesWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Disable several strategies
+   * Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;StrategiesDisableManyOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesDisableManyOutcome> disableStrategiesWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = disableStrategiesRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("disableStrategies", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<StrategiesDisableManyOutcome>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        StrategiesDisableManyOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesDisableManyOutcome>() {});
+        
+
+        return new ApiResponse<StrategiesDisableManyOutcome>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder disableStrategiesRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'idsInput' is set
+    if (idsInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling disableStrategies");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies/disable";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "dry_run";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (idempotencyKey != null) {
+      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
+    }
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(idsInput);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Disable a strategy
+   * Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return StrategiesDisableOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesDisableOutcome disableStrategy(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableStrategy(id, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Disable a strategy
+   * Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return StrategiesDisableOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesDisableOutcome disableStrategy(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesDisableOutcome> localVarResponse = disableStrategyWithHttpInfo(id, idempotencyKey, dryRun, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Disable a strategy
+   * Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return ApiResponse&lt;StrategiesDisableOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesDisableOutcome> disableStrategyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableStrategyWithHttpInfo(id, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Disable a strategy
+   * Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;StrategiesDisableOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesDisableOutcome> disableStrategyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = disableStrategyRequestBuilder(id, idempotencyKey, dryRun, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("disableStrategy", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<StrategiesDisableOutcome>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        StrategiesDisableOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesDisableOutcome>() {});
+        
+
+        return new ApiResponse<StrategiesDisableOutcome>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder disableStrategyRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling disableStrategy");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies/{id}/disable"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "dry_run";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (idempotencyKey != null) {
+      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Enable several strategies
+   * Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return StrategiesEnableManyOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesEnableManyOutcome enableStrategies(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableStrategies(idsInput, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Enable several strategies
+   * Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return StrategiesEnableManyOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesEnableManyOutcome enableStrategies(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesEnableManyOutcome> localVarResponse = enableStrategiesWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Enable several strategies
+   * Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return ApiResponse&lt;StrategiesEnableManyOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesEnableManyOutcome> enableStrategiesWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableStrategiesWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Enable several strategies
+   * Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param idsInput  (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;StrategiesEnableManyOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesEnableManyOutcome> enableStrategiesWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = enableStrategiesRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("enableStrategies", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<StrategiesEnableManyOutcome>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        StrategiesEnableManyOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesEnableManyOutcome>() {});
+        
+
+        return new ApiResponse<StrategiesEnableManyOutcome>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder enableStrategiesRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'idsInput' is set
+    if (idsInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling enableStrategies");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies/enable";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "dry_run";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (idempotencyKey != null) {
+      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
+    }
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(idsInput);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Enable a strategy
+   * Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return StrategiesEnableOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesEnableOutcome enableStrategy(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableStrategy(id, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Enable a strategy
+   * Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return StrategiesEnableOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesEnableOutcome enableStrategy(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesEnableOutcome> localVarResponse = enableStrategyWithHttpInfo(id, idempotencyKey, dryRun, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Enable a strategy
+   * Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return ApiResponse&lt;StrategiesEnableOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesEnableOutcome> enableStrategyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableStrategyWithHttpInfo(id, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Enable a strategy
+   * Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;StrategiesEnableOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesEnableOutcome> enableStrategyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = enableStrategyRequestBuilder(id, idempotencyKey, dryRun, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("enableStrategy", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<StrategiesEnableOutcome>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        StrategiesEnableOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesEnableOutcome>() {});
+        
+
+        return new ApiResponse<StrategiesEnableOutcome>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder enableStrategyRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling enableStrategy");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies/{id}/enable"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "dry_run";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (idempotencyKey != null) {
+      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get a strategy
+   * One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the strategy. (required)
+   * @return Strategy
+   * @throws ApiException if fails to make API call
+   */
+  public Strategy getStrategy(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getStrategy(id, null);
+  }
+
+  /**
+   * Get a strategy
+   * One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the strategy. (required)
+   * @param headers Optional headers to include in the request
+   * @return Strategy
+   * @throws ApiException if fails to make API call
+   */
+  public Strategy getStrategy(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    ApiResponse<Strategy> localVarResponse = getStrategyWithHttpInfo(id, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get a strategy
+   * One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the strategy. (required)
+   * @return ApiResponse&lt;Strategy&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Strategy> getStrategyWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getStrategyWithHttpInfo(id, null);
+  }
+
+  /**
+   * Get a strategy
+   * One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the strategy. (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Strategy&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Strategy> getStrategyWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getStrategyRequestBuilder(id, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getStrategy", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<Strategy>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        Strategy responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Strategy>() {});
+        
+
+        return new ApiResponse<Strategy>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getStrategyRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getStrategy");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get a strategy webhook address
+   * The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @return WebhookUrl
+   * @throws ApiException if fails to make API call
+   */
+  public WebhookUrl getStrategyWebhook(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getStrategyWebhook(id, null);
+  }
+
+  /**
+   * Get a strategy webhook address
+   * The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param headers Optional headers to include in the request
+   * @return WebhookUrl
+   * @throws ApiException if fails to make API call
+   */
+  public WebhookUrl getStrategyWebhook(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    ApiResponse<WebhookUrl> localVarResponse = getStrategyWebhookWithHttpInfo(id, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get a strategy webhook address
+   * The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @return ApiResponse&lt;WebhookUrl&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<WebhookUrl> getStrategyWebhookWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getStrategyWebhookWithHttpInfo(id, null);
+  }
+
+  /**
+   * Get a strategy webhook address
+   * The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;WebhookUrl&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<WebhookUrl> getStrategyWebhookWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getStrategyWebhookRequestBuilder(id, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getStrategyWebhook", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<WebhookUrl>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        WebhookUrl responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WebhookUrl>() {});
+        
+
+        return new ApiResponse<WebhookUrl>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getStrategyWebhookRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getStrategyWebhook");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies/{id}/webhook"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Give accounts access to a strategy
    * Gives the accounts with these email addresses access to the strategy, as the app does: at most 25 addresses, each that has an account is given access and emailed, and the answer never says which do or already had access (a very long list of lookups is refused for a while with a 429). It needs Strategy Templates or Strategy Subscribing on the plan and a completed account setup to share with more people; a refusal says what is missing. Other accounts always run a shared strategy independently in their own accounts.  Needs the &#x60;write:config&#x60; scope.
    * @param id The id of the strategy. (required)
@@ -353,8 +1617,8 @@ public class StrategiesApi {
    * @return StrategiesAccessGrantOutcome
    * @throws ApiException if fails to make API call
    */
-  public StrategiesAccessGrantOutcome strategiesAccessGrant(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesAccessGrant(id, grantStrategyAccessInput, idempotencyKey, dryRun, null);
+  public StrategiesAccessGrantOutcome grantStrategyAccess(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return grantStrategyAccess(id, grantStrategyAccessInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -368,8 +1632,8 @@ public class StrategiesApi {
    * @return StrategiesAccessGrantOutcome
    * @throws ApiException if fails to make API call
    */
-  public StrategiesAccessGrantOutcome strategiesAccessGrant(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesAccessGrantOutcome> localVarResponse = strategiesAccessGrantWithHttpInfo(id, grantStrategyAccessInput, idempotencyKey, dryRun, headers);
+  public StrategiesAccessGrantOutcome grantStrategyAccess(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesAccessGrantOutcome> localVarResponse = grantStrategyAccessWithHttpInfo(id, grantStrategyAccessInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -383,8 +1647,8 @@ public class StrategiesApi {
    * @return ApiResponse&lt;StrategiesAccessGrantOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<StrategiesAccessGrantOutcome> strategiesAccessGrantWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesAccessGrantWithHttpInfo(id, grantStrategyAccessInput, idempotencyKey, dryRun, null);
+  public ApiResponse<StrategiesAccessGrantOutcome> grantStrategyAccessWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return grantStrategyAccessWithHttpInfo(id, grantStrategyAccessInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -398,8 +1662,8 @@ public class StrategiesApi {
    * @return ApiResponse&lt;StrategiesAccessGrantOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<StrategiesAccessGrantOutcome> strategiesAccessGrantWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesAccessGrantRequestBuilder(id, grantStrategyAccessInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<StrategiesAccessGrantOutcome> grantStrategyAccessWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = grantStrategyAccessRequestBuilder(id, grantStrategyAccessInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -410,7 +1674,7 @@ public class StrategiesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesAccessGrant", localVarResponse);
+          throw getApiException("grantStrategyAccess", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -446,14 +1710,14 @@ public class StrategiesApi {
     }
   }
 
-  private HttpRequest.Builder strategiesAccessGrantRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder grantStrategyAccessRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling strategiesAccessGrant");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling grantStrategyAccess");
     }
     // verify the required parameter 'grantStrategyAccessInput' is set
     if (grantStrategyAccessInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'grantStrategyAccessInput' when calling strategiesAccessGrant");
+      throw new ApiException(400, "Missing the required parameter 'grantStrategyAccessInput' when calling grantStrategyAccess");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -502,1295 +1766,6 @@ public class StrategiesApi {
   }
 
   /**
-   * List the accounts that have access to a strategy
-   * The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the strategy. (required)
-   * @param limit How many items one page holds. (optional, default to 25)
-   * @param cursor The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)
-   * @return StrategyAccessList
-   * @throws ApiException if fails to make API call
-   */
-  public StrategyAccessList strategiesAccessList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return strategiesAccessList(id, limit, cursor, null);
-  }
-
-  /**
-   * List the accounts that have access to a strategy
-   * The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the strategy. (required)
-   * @param limit How many items one page holds. (optional, default to 25)
-   * @param cursor The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)
-   * @param headers Optional headers to include in the request
-   * @return StrategyAccessList
-   * @throws ApiException if fails to make API call
-   */
-  public StrategyAccessList strategiesAccessList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategyAccessList> localVarResponse = strategiesAccessListWithHttpInfo(id, limit, cursor, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * List the accounts that have access to a strategy
-   * The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the strategy. (required)
-   * @param limit How many items one page holds. (optional, default to 25)
-   * @param cursor The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)
-   * @return ApiResponse&lt;StrategyAccessList&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategyAccessList> strategiesAccessListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return strategiesAccessListWithHttpInfo(id, limit, cursor, null);
-  }
-
-  /**
-   * List the accounts that have access to a strategy
-   * The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the strategy. (required)
-   * @param limit How many items one page holds. (optional, default to 25)
-   * @param cursor The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;StrategyAccessList&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategyAccessList> strategiesAccessListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesAccessListRequestBuilder(id, limit, cursor, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesAccessList", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<StrategyAccessList>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        StrategyAccessList responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategyAccessList>() {});
-        
-
-        return new ApiResponse<StrategyAccessList>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesAccessListRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling strategiesAccessList");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies/{id}/access"
-        .replace("{id}", ApiClient.urlEncode(id.toString()));
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "limit";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
-    localVarQueryParameterBaseName = "cursor";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Create a strategy
-   * Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-   * @param createStrategyInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return StrategiesCreatePreviewed
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesCreatePreviewed strategiesCreate(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesCreate(createStrategyInput, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Create a strategy
-   * Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-   * @param createStrategyInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return StrategiesCreatePreviewed
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesCreatePreviewed strategiesCreate(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesCreatePreviewed> localVarResponse = strategiesCreateWithHttpInfo(createStrategyInput, idempotencyKey, dryRun, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Create a strategy
-   * Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-   * @param createStrategyInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return ApiResponse&lt;StrategiesCreatePreviewed&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesCreatePreviewed> strategiesCreateWithHttpInfo(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesCreateWithHttpInfo(createStrategyInput, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Create a strategy
-   * Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-   * @param createStrategyInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;StrategiesCreatePreviewed&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesCreatePreviewed> strategiesCreateWithHttpInfo(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesCreateRequestBuilder(createStrategyInput, idempotencyKey, dryRun, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesCreate", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<StrategiesCreatePreviewed>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        StrategiesCreatePreviewed responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesCreatePreviewed>() {});
-        
-
-        return new ApiResponse<StrategiesCreatePreviewed>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesCreateRequestBuilder(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'createStrategyInput' is set
-    if (createStrategyInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'createStrategyInput' when calling strategiesCreate");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies";
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "dry_run";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    if (idempotencyKey != null) {
-      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
-    }
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createStrategyInput);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Delete a strategy
-   * Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return StrategiesDeleteOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesDeleteOutcome strategiesDelete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesDelete(id, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Delete a strategy
-   * Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return StrategiesDeleteOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesDeleteOutcome strategiesDelete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesDeleteOutcome> localVarResponse = strategiesDeleteWithHttpInfo(id, idempotencyKey, dryRun, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Delete a strategy
-   * Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return ApiResponse&lt;StrategiesDeleteOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesDeleteOutcome> strategiesDeleteWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesDeleteWithHttpInfo(id, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Delete a strategy
-   * Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;StrategiesDeleteOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesDeleteOutcome> strategiesDeleteWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesDeleteRequestBuilder(id, idempotencyKey, dryRun, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesDelete", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<StrategiesDeleteOutcome>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        StrategiesDeleteOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesDeleteOutcome>() {});
-        
-
-        return new ApiResponse<StrategiesDeleteOutcome>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesDeleteRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling strategiesDelete");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies/{id}"
-        .replace("{id}", ApiClient.urlEncode(id.toString()));
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "dry_run";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    if (idempotencyKey != null) {
-      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
-    }
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Delete several strategies
-   * Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return StrategiesDeleteManyOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesDeleteManyOutcome strategiesDeleteMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesDeleteMany(idsInput, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Delete several strategies
-   * Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return StrategiesDeleteManyOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesDeleteManyOutcome strategiesDeleteMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesDeleteManyOutcome> localVarResponse = strategiesDeleteManyWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Delete several strategies
-   * Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return ApiResponse&lt;StrategiesDeleteManyOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesDeleteManyOutcome> strategiesDeleteManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesDeleteManyWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Delete several strategies
-   * Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;StrategiesDeleteManyOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesDeleteManyOutcome> strategiesDeleteManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesDeleteManyRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesDeleteMany", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<StrategiesDeleteManyOutcome>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        StrategiesDeleteManyOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesDeleteManyOutcome>() {});
-        
-
-        return new ApiResponse<StrategiesDeleteManyOutcome>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesDeleteManyRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'idsInput' is set
-    if (idsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling strategiesDeleteMany");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies/delete";
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "dry_run";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    if (idempotencyKey != null) {
-      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
-    }
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(idsInput);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Disable a strategy
-   * Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return StrategiesDisableOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesDisableOutcome strategiesDisable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesDisable(id, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Disable a strategy
-   * Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return StrategiesDisableOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesDisableOutcome strategiesDisable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesDisableOutcome> localVarResponse = strategiesDisableWithHttpInfo(id, idempotencyKey, dryRun, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Disable a strategy
-   * Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return ApiResponse&lt;StrategiesDisableOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesDisableOutcome> strategiesDisableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesDisableWithHttpInfo(id, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Disable a strategy
-   * Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;StrategiesDisableOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesDisableOutcome> strategiesDisableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesDisableRequestBuilder(id, idempotencyKey, dryRun, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesDisable", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<StrategiesDisableOutcome>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        StrategiesDisableOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesDisableOutcome>() {});
-        
-
-        return new ApiResponse<StrategiesDisableOutcome>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesDisableRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling strategiesDisable");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies/{id}/disable"
-        .replace("{id}", ApiClient.urlEncode(id.toString()));
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "dry_run";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    if (idempotencyKey != null) {
-      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
-    }
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Disable several strategies
-   * Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return StrategiesDisableManyOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesDisableManyOutcome strategiesDisableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesDisableMany(idsInput, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Disable several strategies
-   * Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return StrategiesDisableManyOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesDisableManyOutcome strategiesDisableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesDisableManyOutcome> localVarResponse = strategiesDisableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Disable several strategies
-   * Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return ApiResponse&lt;StrategiesDisableManyOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesDisableManyOutcome> strategiesDisableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesDisableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Disable several strategies
-   * Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;StrategiesDisableManyOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesDisableManyOutcome> strategiesDisableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesDisableManyRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesDisableMany", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<StrategiesDisableManyOutcome>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        StrategiesDisableManyOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesDisableManyOutcome>() {});
-        
-
-        return new ApiResponse<StrategiesDisableManyOutcome>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesDisableManyRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'idsInput' is set
-    if (idsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling strategiesDisableMany");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies/disable";
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "dry_run";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    if (idempotencyKey != null) {
-      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
-    }
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(idsInput);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Enable a strategy
-   * Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return StrategiesEnableOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesEnableOutcome strategiesEnable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesEnable(id, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Enable a strategy
-   * Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return StrategiesEnableOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesEnableOutcome strategiesEnable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesEnableOutcome> localVarResponse = strategiesEnableWithHttpInfo(id, idempotencyKey, dryRun, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Enable a strategy
-   * Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return ApiResponse&lt;StrategiesEnableOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesEnableOutcome> strategiesEnableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesEnableWithHttpInfo(id, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Enable a strategy
-   * Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;StrategiesEnableOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesEnableOutcome> strategiesEnableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesEnableRequestBuilder(id, idempotencyKey, dryRun, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesEnable", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<StrategiesEnableOutcome>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        StrategiesEnableOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesEnableOutcome>() {});
-        
-
-        return new ApiResponse<StrategiesEnableOutcome>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesEnableRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling strategiesEnable");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies/{id}/enable"
-        .replace("{id}", ApiClient.urlEncode(id.toString()));
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "dry_run";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    if (idempotencyKey != null) {
-      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
-    }
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Enable several strategies
-   * Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return StrategiesEnableManyOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesEnableManyOutcome strategiesEnableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesEnableMany(idsInput, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Enable several strategies
-   * Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return StrategiesEnableManyOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesEnableManyOutcome strategiesEnableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesEnableManyOutcome> localVarResponse = strategiesEnableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Enable several strategies
-   * Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return ApiResponse&lt;StrategiesEnableManyOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesEnableManyOutcome> strategiesEnableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesEnableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Enable several strategies
-   * Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param idsInput  (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;StrategiesEnableManyOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesEnableManyOutcome> strategiesEnableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesEnableManyRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesEnableMany", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<StrategiesEnableManyOutcome>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        StrategiesEnableManyOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesEnableManyOutcome>() {});
-        
-
-        return new ApiResponse<StrategiesEnableManyOutcome>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesEnableManyRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'idsInput' is set
-    if (idsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling strategiesEnableMany");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies/enable";
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "dry_run";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    if (idempotencyKey != null) {
-      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
-    }
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(idsInput);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Get a strategy
-   * One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the strategy. (required)
-   * @return Strategy
-   * @throws ApiException if fails to make API call
-   */
-  public Strategy strategiesGet(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return strategiesGet(id, null);
-  }
-
-  /**
-   * Get a strategy
-   * One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the strategy. (required)
-   * @param headers Optional headers to include in the request
-   * @return Strategy
-   * @throws ApiException if fails to make API call
-   */
-  public Strategy strategiesGet(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    ApiResponse<Strategy> localVarResponse = strategiesGetWithHttpInfo(id, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Get a strategy
-   * One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the strategy. (required)
-   * @return ApiResponse&lt;Strategy&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Strategy> strategiesGetWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return strategiesGetWithHttpInfo(id, null);
-  }
-
-  /**
-   * Get a strategy
-   * One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the strategy. (required)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;Strategy&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Strategy> strategiesGetWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesGetRequestBuilder(id, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesGet", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<Strategy>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        Strategy responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Strategy>() {});
-        
-
-        return new ApiResponse<Strategy>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesGetRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling strategiesGet");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies/{id}"
-        .replace("{id}", ApiClient.urlEncode(id.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * List strategies
    * The strategies of the account, each with its webhook (the address signals are sent to is a secret and has its own endpoint, &#x60;GET /v1/strategies/{id}/webhook&#x60;) and the trade configuration its subscriptions start from. Narrow them with &#x60;name&#x60;, &#x60;symbol&#x60;, &#x60;webhook_id&#x60;, &#x60;allow_any_ticker&#x60;, &#x60;asset_class&#x60;, &#x60;enabled&#x60; and &#x60;visibility&#x60;, order them with &#x60;order_by&#x60; (default &#x60;newest_first&#x60;, whatever sort the web app shows), and send &#x60;fields&#x60; to get only some of the members of each strategy (&#x60;id&#x60; and the ones named; &#x60;trade_configuration&#x60; is the heavy one, and is not worked out when it is left out); a &#x60;webhook_id&#x60; that is not on the account is a 404. Pass &#x60;owned&#x3D;false&#x60; to list instead the strategies of other accounts that you may subscribe to (the public ones and the ones whose owner gave you access): the same shape with &#x60;owned&#x60; false and everything that is its owner&#39;s setup (&#x60;published&#x60;, &#x60;defaults&#x60;, &#x60;allow_batch_signals&#x60;, &#x60;trade_locking_enabled&#x60;, &#x60;webhook&#x60;, &#x60;trade_configuration&#x60;) null, narrowed by &#x60;name&#x60;, &#x60;asset_class&#x60; and &#x60;enabled&#x60; only. Subscribe to one with &#x60;POST /v1/subscriptions&#x60;; it can not be changed here.  Needs the &#x60;read:trading&#x60; scope.
    * @param owned True (the default) for your own strategies. False for the strategies of other accounts that you may subscribe to (public ones, and ones whose owner gave you access): they have the same shape, with the owner&#39;s setup null, and only &#x60;name&#x60;, &#x60;asset_class&#x60; and &#x60;enabled&#x60; narrow them (any other filter is a 422), newest first. (optional)
@@ -1808,8 +1783,8 @@ public class StrategiesApi {
    * @return StrategyList
    * @throws ApiException if fails to make API call
    */
-  public StrategyList strategiesList(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return strategiesList(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, null);
+  public StrategyList listStrategies(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listStrategies(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, null);
   }
 
   /**
@@ -1831,8 +1806,8 @@ public class StrategiesApi {
    * @return StrategyList
    * @throws ApiException if fails to make API call
    */
-  public StrategyList strategiesList(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategyList> localVarResponse = strategiesListWithHttpInfo(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, headers);
+  public StrategyList listStrategies(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategyList> localVarResponse = listStrategiesWithHttpInfo(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, headers);
     return localVarResponse.getData();
   }
 
@@ -1854,8 +1829,8 @@ public class StrategiesApi {
    * @return ApiResponse&lt;StrategyList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<StrategyList> strategiesListWithHttpInfo(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return strategiesListWithHttpInfo(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, null);
+  public ApiResponse<StrategyList> listStrategiesWithHttpInfo(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listStrategiesWithHttpInfo(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, null);
   }
 
   /**
@@ -1877,8 +1852,8 @@ public class StrategiesApi {
    * @return ApiResponse&lt;StrategyList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<StrategyList> strategiesListWithHttpInfo(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesListRequestBuilder(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, headers);
+  public ApiResponse<StrategyList> listStrategiesWithHttpInfo(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listStrategiesRequestBuilder(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1889,7 +1864,7 @@ public class StrategiesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesList", localVarResponse);
+          throw getApiException("listStrategies", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1925,7 +1900,7 @@ public class StrategiesApi {
     }
   }
 
-  private HttpRequest.Builder strategiesListRequestBuilder(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listStrategiesRequestBuilder(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1985,6 +1960,293 @@ public class StrategiesApi {
   }
 
   /**
+   * List the accounts that have access to a strategy
+   * The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the strategy. (required)
+   * @param limit How many items one page holds. (optional, default to 25)
+   * @param cursor The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)
+   * @return StrategyAccessList
+   * @throws ApiException if fails to make API call
+   */
+  public StrategyAccessList listStrategyAccess(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listStrategyAccess(id, limit, cursor, null);
+  }
+
+  /**
+   * List the accounts that have access to a strategy
+   * The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the strategy. (required)
+   * @param limit How many items one page holds. (optional, default to 25)
+   * @param cursor The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)
+   * @param headers Optional headers to include in the request
+   * @return StrategyAccessList
+   * @throws ApiException if fails to make API call
+   */
+  public StrategyAccessList listStrategyAccess(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategyAccessList> localVarResponse = listStrategyAccessWithHttpInfo(id, limit, cursor, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * List the accounts that have access to a strategy
+   * The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the strategy. (required)
+   * @param limit How many items one page holds. (optional, default to 25)
+   * @param cursor The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)
+   * @return ApiResponse&lt;StrategyAccessList&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategyAccessList> listStrategyAccessWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listStrategyAccessWithHttpInfo(id, limit, cursor, null);
+  }
+
+  /**
+   * List the accounts that have access to a strategy
+   * The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the strategy. (required)
+   * @param limit How many items one page holds. (optional, default to 25)
+   * @param cursor The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;StrategyAccessList&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategyAccessList> listStrategyAccessWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listStrategyAccessRequestBuilder(id, limit, cursor, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listStrategyAccess", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<StrategyAccessList>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        StrategyAccessList responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategyAccessList>() {});
+        
+
+        return new ApiResponse<StrategyAccessList>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listStrategyAccessRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling listStrategyAccess");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies/{id}/access"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Rotate a strategy webhook address
+   * Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return StrategiesWebhookRotateOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesWebhookRotateOutcome rotateStrategyWebhook(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return rotateStrategyWebhook(id, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Rotate a strategy webhook address
+   * Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return StrategiesWebhookRotateOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public StrategiesWebhookRotateOutcome rotateStrategyWebhook(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesWebhookRotateOutcome> localVarResponse = rotateStrategyWebhookWithHttpInfo(id, idempotencyKey, dryRun, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Rotate a strategy webhook address
+   * Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return ApiResponse&lt;StrategiesWebhookRotateOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesWebhookRotateOutcome> rotateStrategyWebhookWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return rotateStrategyWebhookWithHttpInfo(id, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Rotate a strategy webhook address
+   * Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+   * @param id The id of the strategy. (required)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;StrategiesWebhookRotateOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<StrategiesWebhookRotateOutcome> rotateStrategyWebhookWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = rotateStrategyWebhookRequestBuilder(id, idempotencyKey, dryRun, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("rotateStrategyWebhook", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<StrategiesWebhookRotateOutcome>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        StrategiesWebhookRotateOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesWebhookRotateOutcome>() {});
+        
+
+        return new ApiResponse<StrategiesWebhookRotateOutcome>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder rotateStrategyWebhookRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling rotateStrategyWebhook");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/strategies/{id}/rotate-webhook"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "dry_run";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (idempotencyKey != null) {
+      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Update a strategy
    * Only the members sent change. To switch &#x60;quantity_calculation_method&#x60;, send the new method with its value and the previous method&#39;s member as &#x60;null&#x60; in the same call (&#x60;quantity: null&#x60; when leaving &#x60;fixed_quantity&#x60;). A strategy that has live subscriptions, or paper ones that submit by themselves, hands every change of its trade settings, tickers and flags down to them, so changing any member but &#x60;name&#x60;, &#x60;description&#x60;, &#x60;style&#x60;, &#x60;notifications_choice&#x60; and &#x60;emails_to_notify&#x60; also needs the write:trading:live scope for the live ones and write:trading:paper for those paper ones (as MCP does, and also with &#x60;dry_run&#x3D;true&#x60;); a strategy without such subscriptions needs only write:config. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs what sending the strategy a signal needs (as &#x60;POST /v1/signals&#x60; and reading the webhook address do): &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. A strategy hands its settings down only while &#x60;defaults&#x60; is true, and only to your own subscriptions that follow it (&#x60;synced_with_strategy&#x60;, the default of a subscription made while &#x60;defaults&#x60; was true until its own settings are edited); each takes every setting the strategy has except what its broker cannot use. &#x60;synced_subscriptions&#x60; lists the ids of those whose settings the change alters, in the answer and in &#x60;preview&#x60;. With &#x60;dry_run&#x3D;true&#x60; it changes nothing and answers the strategy as it would be after the change (the same object the write answers), &#x60;changed&#x60;, the members whose value would change, including ones that were not sent, and &#x60;synced_subscriptions&#x60;.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
    * @param id The id of the strategy. (required)
@@ -1994,8 +2256,8 @@ public class StrategiesApi {
    * @return StrategiesUpdateOutcome
    * @throws ApiException if fails to make API call
    */
-  public StrategiesUpdateOutcome strategiesUpdate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput) throws ApiException {
-    return strategiesUpdate(id, idempotencyKey, dryRun, updateStrategyInput, null);
+  public StrategiesUpdateOutcome updateStrategy(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput) throws ApiException {
+    return updateStrategy(id, idempotencyKey, dryRun, updateStrategyInput, null);
   }
 
   /**
@@ -2009,8 +2271,8 @@ public class StrategiesApi {
    * @return StrategiesUpdateOutcome
    * @throws ApiException if fails to make API call
    */
-  public StrategiesUpdateOutcome strategiesUpdate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesUpdateOutcome> localVarResponse = strategiesUpdateWithHttpInfo(id, idempotencyKey, dryRun, updateStrategyInput, headers);
+  public StrategiesUpdateOutcome updateStrategy(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<StrategiesUpdateOutcome> localVarResponse = updateStrategyWithHttpInfo(id, idempotencyKey, dryRun, updateStrategyInput, headers);
     return localVarResponse.getData();
   }
 
@@ -2024,8 +2286,8 @@ public class StrategiesApi {
    * @return ApiResponse&lt;StrategiesUpdateOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<StrategiesUpdateOutcome> strategiesUpdateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput) throws ApiException {
-    return strategiesUpdateWithHttpInfo(id, idempotencyKey, dryRun, updateStrategyInput, null);
+  public ApiResponse<StrategiesUpdateOutcome> updateStrategyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput) throws ApiException {
+    return updateStrategyWithHttpInfo(id, idempotencyKey, dryRun, updateStrategyInput, null);
   }
 
   /**
@@ -2039,8 +2301,8 @@ public class StrategiesApi {
    * @return ApiResponse&lt;StrategiesUpdateOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<StrategiesUpdateOutcome> strategiesUpdateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesUpdateRequestBuilder(id, idempotencyKey, dryRun, updateStrategyInput, headers);
+  public ApiResponse<StrategiesUpdateOutcome> updateStrategyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateStrategyRequestBuilder(id, idempotencyKey, dryRun, updateStrategyInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -2051,7 +2313,7 @@ public class StrategiesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesUpdate", localVarResponse);
+          throw getApiException("updateStrategy", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -2087,10 +2349,10 @@ public class StrategiesApi {
     }
   }
 
-  private HttpRequest.Builder strategiesUpdateRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder updateStrategyRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling strategiesUpdate");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling updateStrategy");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -2127,268 +2389,6 @@ public class StrategiesApi {
     } catch (IOException e) {
       throw new ApiException(e);
     }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Get a strategy webhook address
-   * The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @return WebhookUrl
-   * @throws ApiException if fails to make API call
-   */
-  public WebhookUrl strategiesWebhookGet(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return strategiesWebhookGet(id, null);
-  }
-
-  /**
-   * Get a strategy webhook address
-   * The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param headers Optional headers to include in the request
-   * @return WebhookUrl
-   * @throws ApiException if fails to make API call
-   */
-  public WebhookUrl strategiesWebhookGet(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    ApiResponse<WebhookUrl> localVarResponse = strategiesWebhookGetWithHttpInfo(id, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Get a strategy webhook address
-   * The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @return ApiResponse&lt;WebhookUrl&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<WebhookUrl> strategiesWebhookGetWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return strategiesWebhookGetWithHttpInfo(id, null);
-  }
-
-  /**
-   * Get a strategy webhook address
-   * The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;WebhookUrl&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<WebhookUrl> strategiesWebhookGetWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesWebhookGetRequestBuilder(id, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesWebhookGet", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<WebhookUrl>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        WebhookUrl responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WebhookUrl>() {});
-        
-
-        return new ApiResponse<WebhookUrl>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesWebhookGetRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling strategiesWebhookGet");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies/{id}/webhook"
-        .replace("{id}", ApiClient.urlEncode(id.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Rotate a strategy webhook address
-   * Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return StrategiesWebhookRotateOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesWebhookRotateOutcome strategiesWebhookRotate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesWebhookRotate(id, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Rotate a strategy webhook address
-   * Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return StrategiesWebhookRotateOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public StrategiesWebhookRotateOutcome strategiesWebhookRotate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<StrategiesWebhookRotateOutcome> localVarResponse = strategiesWebhookRotateWithHttpInfo(id, idempotencyKey, dryRun, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Rotate a strategy webhook address
-   * Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return ApiResponse&lt;StrategiesWebhookRotateOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesWebhookRotateOutcome> strategiesWebhookRotateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return strategiesWebhookRotateWithHttpInfo(id, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Rotate a strategy webhook address
-   * Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-   * @param id The id of the strategy. (required)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;StrategiesWebhookRotateOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<StrategiesWebhookRotateOutcome> strategiesWebhookRotateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = strategiesWebhookRotateRequestBuilder(id, idempotencyKey, dryRun, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("strategiesWebhookRotate", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<StrategiesWebhookRotateOutcome>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        StrategiesWebhookRotateOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StrategiesWebhookRotateOutcome>() {});
-        
-
-        return new ApiResponse<StrategiesWebhookRotateOutcome>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder strategiesWebhookRotateRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling strategiesWebhookRotate");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/strategies/{id}/rotate-webhook"
-        .replace("{id}", ApiClient.urlEncode(id.toString()));
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "dry_run";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    if (idempotencyKey != null) {
-      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
-    }
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

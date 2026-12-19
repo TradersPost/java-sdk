@@ -178,8 +178,8 @@ public class OptionsApi {
    * @return OptionExpirations
    * @throws ApiException if fails to make API call
    */
-  public OptionExpirations connectionAccountsOptionsExpirationsList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsOptionsExpirationsList(id, symbol, expirationType, mode, null);
+  public OptionExpirations listConnectionAccountOptionExpirations(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return listConnectionAccountOptionExpirations(id, symbol, expirationType, mode, null);
   }
 
   /**
@@ -193,8 +193,8 @@ public class OptionsApi {
    * @return OptionExpirations
    * @throws ApiException if fails to make API call
    */
-  public OptionExpirations connectionAccountsOptionsExpirationsList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    ApiResponse<OptionExpirations> localVarResponse = connectionAccountsOptionsExpirationsListWithHttpInfo(id, symbol, expirationType, mode, headers);
+  public OptionExpirations listConnectionAccountOptionExpirations(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    ApiResponse<OptionExpirations> localVarResponse = listConnectionAccountOptionExpirationsWithHttpInfo(id, symbol, expirationType, mode, headers);
     return localVarResponse.getData();
   }
 
@@ -208,8 +208,8 @@ public class OptionsApi {
    * @return ApiResponse&lt;OptionExpirations&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<OptionExpirations> connectionAccountsOptionsExpirationsListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsOptionsExpirationsListWithHttpInfo(id, symbol, expirationType, mode, null);
+  public ApiResponse<OptionExpirations> listConnectionAccountOptionExpirationsWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return listConnectionAccountOptionExpirationsWithHttpInfo(id, symbol, expirationType, mode, null);
   }
 
   /**
@@ -223,8 +223,8 @@ public class OptionsApi {
    * @return ApiResponse&lt;OptionExpirations&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<OptionExpirations> connectionAccountsOptionsExpirationsListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsOptionsExpirationsListRequestBuilder(id, symbol, expirationType, mode, headers);
+  public ApiResponse<OptionExpirations> listConnectionAccountOptionExpirationsWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listConnectionAccountOptionExpirationsRequestBuilder(id, symbol, expirationType, mode, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -235,7 +235,7 @@ public class OptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsOptionsExpirationsList", localVarResponse);
+          throw getApiException("listConnectionAccountOptionExpirations", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -271,14 +271,14 @@ public class OptionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsOptionsExpirationsListRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listConnectionAccountOptionExpirationsRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsOptionsExpirationsList");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling listConnectionAccountOptionExpirations");
     }
     // verify the required parameter 'symbol' is set
     if (symbol == null) {
-      throw new ApiException(400, "Missing the required parameter 'symbol' when calling connectionAccountsOptionsExpirationsList");
+      throw new ApiException(400, "Missing the required parameter 'symbol' when calling listConnectionAccountOptionExpirations");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -334,8 +334,8 @@ public class OptionsApi {
    * @return OptionStrikes
    * @throws ApiException if fails to make API call
    */
-  public OptionStrikes connectionAccountsOptionsStrikesList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsOptionsStrikesList(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, null);
+  public OptionStrikes listConnectionAccountOptionStrikes(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return listConnectionAccountOptionStrikes(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, null);
   }
 
   /**
@@ -352,8 +352,8 @@ public class OptionsApi {
    * @return OptionStrikes
    * @throws ApiException if fails to make API call
    */
-  public OptionStrikes connectionAccountsOptionsStrikesList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    ApiResponse<OptionStrikes> localVarResponse = connectionAccountsOptionsStrikesListWithHttpInfo(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, headers);
+  public OptionStrikes listConnectionAccountOptionStrikes(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    ApiResponse<OptionStrikes> localVarResponse = listConnectionAccountOptionStrikesWithHttpInfo(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, headers);
     return localVarResponse.getData();
   }
 
@@ -370,8 +370,8 @@ public class OptionsApi {
    * @return ApiResponse&lt;OptionStrikes&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<OptionStrikes> connectionAccountsOptionsStrikesListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsOptionsStrikesListWithHttpInfo(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, null);
+  public ApiResponse<OptionStrikes> listConnectionAccountOptionStrikesWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return listConnectionAccountOptionStrikesWithHttpInfo(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, null);
   }
 
   /**
@@ -388,8 +388,8 @@ public class OptionsApi {
    * @return ApiResponse&lt;OptionStrikes&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<OptionStrikes> connectionAccountsOptionsStrikesListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsOptionsStrikesListRequestBuilder(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, headers);
+  public ApiResponse<OptionStrikes> listConnectionAccountOptionStrikesWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listConnectionAccountOptionStrikesRequestBuilder(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -400,7 +400,7 @@ public class OptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsOptionsStrikesList", localVarResponse);
+          throw getApiException("listConnectionAccountOptionStrikes", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -436,18 +436,18 @@ public class OptionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsOptionsStrikesListRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listConnectionAccountOptionStrikesRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsOptionsStrikesList");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling listConnectionAccountOptionStrikes");
     }
     // verify the required parameter 'symbol' is set
     if (symbol == null) {
-      throw new ApiException(400, "Missing the required parameter 'symbol' when calling connectionAccountsOptionsStrikesList");
+      throw new ApiException(400, "Missing the required parameter 'symbol' when calling listConnectionAccountOptionStrikes");
     }
     // verify the required parameter 'expirationDate' is set
     if (expirationDate == null) {
-      throw new ApiException(400, "Missing the required parameter 'expirationDate' when calling connectionAccountsOptionsStrikesList");
+      throw new ApiException(400, "Missing the required parameter 'expirationDate' when calling listConnectionAccountOptionStrikes");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();

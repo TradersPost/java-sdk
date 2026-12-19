@@ -179,8 +179,8 @@ public class SignalsApi {
    * @return SignalBuild
    * @throws ApiException if fails to make API call
    */
-  public SignalBuild signalsBuild(@javax.annotation.Nonnull BuildSignalInput buildSignalInput) throws ApiException {
-    return signalsBuild(buildSignalInput, null);
+  public SignalBuild buildSignal(@javax.annotation.Nonnull BuildSignalInput buildSignalInput) throws ApiException {
+    return buildSignal(buildSignalInput, null);
   }
 
   /**
@@ -191,8 +191,8 @@ public class SignalsApi {
    * @return SignalBuild
    * @throws ApiException if fails to make API call
    */
-  public SignalBuild signalsBuild(@javax.annotation.Nonnull BuildSignalInput buildSignalInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<SignalBuild> localVarResponse = signalsBuildWithHttpInfo(buildSignalInput, headers);
+  public SignalBuild buildSignal(@javax.annotation.Nonnull BuildSignalInput buildSignalInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<SignalBuild> localVarResponse = buildSignalWithHttpInfo(buildSignalInput, headers);
     return localVarResponse.getData();
   }
 
@@ -203,8 +203,8 @@ public class SignalsApi {
    * @return ApiResponse&lt;SignalBuild&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SignalBuild> signalsBuildWithHttpInfo(@javax.annotation.Nonnull BuildSignalInput buildSignalInput) throws ApiException {
-    return signalsBuildWithHttpInfo(buildSignalInput, null);
+  public ApiResponse<SignalBuild> buildSignalWithHttpInfo(@javax.annotation.Nonnull BuildSignalInput buildSignalInput) throws ApiException {
+    return buildSignalWithHttpInfo(buildSignalInput, null);
   }
 
   /**
@@ -215,8 +215,8 @@ public class SignalsApi {
    * @return ApiResponse&lt;SignalBuild&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SignalBuild> signalsBuildWithHttpInfo(@javax.annotation.Nonnull BuildSignalInput buildSignalInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = signalsBuildRequestBuilder(buildSignalInput, headers);
+  public ApiResponse<SignalBuild> buildSignalWithHttpInfo(@javax.annotation.Nonnull BuildSignalInput buildSignalInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = buildSignalRequestBuilder(buildSignalInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -227,7 +227,7 @@ public class SignalsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("signalsBuild", localVarResponse);
+          throw getApiException("buildSignal", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -263,10 +263,10 @@ public class SignalsApi {
     }
   }
 
-  private HttpRequest.Builder signalsBuildRequestBuilder(@javax.annotation.Nonnull BuildSignalInput buildSignalInput, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder buildSignalRequestBuilder(@javax.annotation.Nonnull BuildSignalInput buildSignalInput, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'buildSignalInput' is set
     if (buildSignalInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'buildSignalInput' when calling signalsBuild");
+      throw new ApiException(400, "Missing the required parameter 'buildSignalInput' when calling buildSignal");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -302,8 +302,8 @@ public class SignalsApi {
    * @return Signal
    * @throws ApiException if fails to make API call
    */
-  public Signal signalsGet(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return signalsGet(id, null);
+  public Signal getSignal(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getSignal(id, null);
   }
 
   /**
@@ -314,8 +314,8 @@ public class SignalsApi {
    * @return Signal
    * @throws ApiException if fails to make API call
    */
-  public Signal signalsGet(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    ApiResponse<Signal> localVarResponse = signalsGetWithHttpInfo(id, headers);
+  public Signal getSignal(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    ApiResponse<Signal> localVarResponse = getSignalWithHttpInfo(id, headers);
     return localVarResponse.getData();
   }
 
@@ -326,8 +326,8 @@ public class SignalsApi {
    * @return ApiResponse&lt;Signal&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Signal> signalsGetWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return signalsGetWithHttpInfo(id, null);
+  public ApiResponse<Signal> getSignalWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getSignalWithHttpInfo(id, null);
   }
 
   /**
@@ -338,8 +338,8 @@ public class SignalsApi {
    * @return ApiResponse&lt;Signal&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Signal> signalsGetWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = signalsGetRequestBuilder(id, headers);
+  public ApiResponse<Signal> getSignalWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getSignalRequestBuilder(id, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -350,7 +350,7 @@ public class SignalsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("signalsGet", localVarResponse);
+          throw getApiException("getSignal", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -386,10 +386,10 @@ public class SignalsApi {
     }
   }
 
-  private HttpRequest.Builder signalsGetRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getSignalRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling signalsGet");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getSignal");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -429,8 +429,8 @@ public class SignalsApi {
    * @return SignalList
    * @throws ApiException if fails to make API call
    */
-  public SignalList signalsList(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return signalsList(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, null);
+  public SignalList listSignals(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listSignals(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, null);
   }
 
   /**
@@ -450,8 +450,8 @@ public class SignalsApi {
    * @return SignalList
    * @throws ApiException if fails to make API call
    */
-  public SignalList signalsList(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    ApiResponse<SignalList> localVarResponse = signalsListWithHttpInfo(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, headers);
+  public SignalList listSignals(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<SignalList> localVarResponse = listSignalsWithHttpInfo(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, headers);
     return localVarResponse.getData();
   }
 
@@ -471,8 +471,8 @@ public class SignalsApi {
    * @return ApiResponse&lt;SignalList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SignalList> signalsListWithHttpInfo(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return signalsListWithHttpInfo(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, null);
+  public ApiResponse<SignalList> listSignalsWithHttpInfo(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listSignalsWithHttpInfo(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, null);
   }
 
   /**
@@ -492,8 +492,8 @@ public class SignalsApi {
    * @return ApiResponse&lt;SignalList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SignalList> signalsListWithHttpInfo(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = signalsListRequestBuilder(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, headers);
+  public ApiResponse<SignalList> listSignalsWithHttpInfo(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listSignalsRequestBuilder(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -504,7 +504,7 @@ public class SignalsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("signalsList", localVarResponse);
+          throw getApiException("listSignals", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -540,7 +540,7 @@ public class SignalsApi {
     }
   }
 
-  private HttpRequest.Builder signalsListRequestBuilder(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listSignalsRequestBuilder(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -604,8 +604,8 @@ public class SignalsApi {
    * @return SignalsSubmitPreviewed
    * @throws ApiException if fails to make API call
    */
-  public SignalsSubmitPreviewed signalsSubmit(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return signalsSubmit(submitSignalInput, idempotencyKey, dryRun, null);
+  public SignalsSubmitPreviewed submitSignal(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return submitSignal(submitSignalInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -618,8 +618,8 @@ public class SignalsApi {
    * @return SignalsSubmitPreviewed
    * @throws ApiException if fails to make API call
    */
-  public SignalsSubmitPreviewed signalsSubmit(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<SignalsSubmitPreviewed> localVarResponse = signalsSubmitWithHttpInfo(submitSignalInput, idempotencyKey, dryRun, headers);
+  public SignalsSubmitPreviewed submitSignal(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<SignalsSubmitPreviewed> localVarResponse = submitSignalWithHttpInfo(submitSignalInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -632,8 +632,8 @@ public class SignalsApi {
    * @return ApiResponse&lt;SignalsSubmitPreviewed&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SignalsSubmitPreviewed> signalsSubmitWithHttpInfo(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return signalsSubmitWithHttpInfo(submitSignalInput, idempotencyKey, dryRun, null);
+  public ApiResponse<SignalsSubmitPreviewed> submitSignalWithHttpInfo(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return submitSignalWithHttpInfo(submitSignalInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -646,8 +646,8 @@ public class SignalsApi {
    * @return ApiResponse&lt;SignalsSubmitPreviewed&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SignalsSubmitPreviewed> signalsSubmitWithHttpInfo(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = signalsSubmitRequestBuilder(submitSignalInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<SignalsSubmitPreviewed> submitSignalWithHttpInfo(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = submitSignalRequestBuilder(submitSignalInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -658,7 +658,7 @@ public class SignalsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("signalsSubmit", localVarResponse);
+          throw getApiException("submitSignal", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -694,10 +694,10 @@ public class SignalsApi {
     }
   }
 
-  private HttpRequest.Builder signalsSubmitRequestBuilder(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder submitSignalRequestBuilder(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'submitSignalInput' is set
     if (submitSignalInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'submitSignalInput' when calling signalsSubmit");
+      throw new ApiException(400, "Missing the required parameter 'submitSignalInput' when calling submitSignal");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();

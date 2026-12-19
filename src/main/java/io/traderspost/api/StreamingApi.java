@@ -171,8 +171,8 @@ public class StreamingApi {
    * @return StreamingSession
    * @throws ApiException if fails to make API call
    */
-  public StreamingSession streamingSessionsCreate(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput) throws ApiException {
-    return streamingSessionsCreate(createStreamingSessionInput, null);
+  public StreamingSession createStreamingSession(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput) throws ApiException {
+    return createStreamingSession(createStreamingSessionInput, null);
   }
 
   /**
@@ -183,8 +183,8 @@ public class StreamingApi {
    * @return StreamingSession
    * @throws ApiException if fails to make API call
    */
-  public StreamingSession streamingSessionsCreate(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<StreamingSession> localVarResponse = streamingSessionsCreateWithHttpInfo(createStreamingSessionInput, headers);
+  public StreamingSession createStreamingSession(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<StreamingSession> localVarResponse = createStreamingSessionWithHttpInfo(createStreamingSessionInput, headers);
     return localVarResponse.getData();
   }
 
@@ -195,8 +195,8 @@ public class StreamingApi {
    * @return ApiResponse&lt;StreamingSession&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<StreamingSession> streamingSessionsCreateWithHttpInfo(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput) throws ApiException {
-    return streamingSessionsCreateWithHttpInfo(createStreamingSessionInput, null);
+  public ApiResponse<StreamingSession> createStreamingSessionWithHttpInfo(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput) throws ApiException {
+    return createStreamingSessionWithHttpInfo(createStreamingSessionInput, null);
   }
 
   /**
@@ -207,8 +207,8 @@ public class StreamingApi {
    * @return ApiResponse&lt;StreamingSession&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<StreamingSession> streamingSessionsCreateWithHttpInfo(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = streamingSessionsCreateRequestBuilder(createStreamingSessionInput, headers);
+  public ApiResponse<StreamingSession> createStreamingSessionWithHttpInfo(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createStreamingSessionRequestBuilder(createStreamingSessionInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -219,7 +219,7 @@ public class StreamingApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("streamingSessionsCreate", localVarResponse);
+          throw getApiException("createStreamingSession", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -255,7 +255,7 @@ public class StreamingApi {
     }
   }
 
-  private HttpRequest.Builder streamingSessionsCreateRequestBuilder(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder createStreamingSessionRequestBuilder(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 

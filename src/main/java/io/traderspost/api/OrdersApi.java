@@ -175,165 +175,6 @@ public class OrdersApi {
   }
 
   /**
-   * Cancel an order of a connection account
-   * Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-   * @param id The id of the connection account. (required)
-   * @param orderId The id of the order. (required)
-   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return ConnectionAccountsOrdersCancelOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public ConnectionAccountsOrdersCancelOutcome connectionAccountsOrdersCancel(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsOrdersCancel(id, orderId, mode, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Cancel an order of a connection account
-   * Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-   * @param id The id of the connection account. (required)
-   * @param orderId The id of the order. (required)
-   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return ConnectionAccountsOrdersCancelOutcome
-   * @throws ApiException if fails to make API call
-   */
-  public ConnectionAccountsOrdersCancelOutcome connectionAccountsOrdersCancel(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsOrdersCancelOutcome> localVarResponse = connectionAccountsOrdersCancelWithHttpInfo(id, orderId, mode, idempotencyKey, dryRun, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Cancel an order of a connection account
-   * Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-   * @param id The id of the connection account. (required)
-   * @param orderId The id of the order. (required)
-   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @return ApiResponse&lt;ConnectionAccountsOrdersCancelOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<ConnectionAccountsOrdersCancelOutcome> connectionAccountsOrdersCancelWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsOrdersCancelWithHttpInfo(id, orderId, mode, idempotencyKey, dryRun, null);
-  }
-
-  /**
-   * Cancel an order of a connection account
-   * Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-   * @param id The id of the connection account. (required)
-   * @param orderId The id of the order. (required)
-   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
-   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
-   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;ConnectionAccountsOrdersCancelOutcome&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<ConnectionAccountsOrdersCancelOutcome> connectionAccountsOrdersCancelWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsOrdersCancelRequestBuilder(id, orderId, mode, idempotencyKey, dryRun, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsOrdersCancel", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<ConnectionAccountsOrdersCancelOutcome>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        ConnectionAccountsOrdersCancelOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ConnectionAccountsOrdersCancelOutcome>() {});
-        
-
-        return new ApiResponse<ConnectionAccountsOrdersCancelOutcome>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder connectionAccountsOrdersCancelRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsOrdersCancel");
-    }
-    // verify the required parameter 'orderId' is set
-    if (orderId == null) {
-      throw new ApiException(400, "Missing the required parameter 'orderId' when calling connectionAccountsOrdersCancel");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/connection-accounts/{id}/orders/{order_id}"
-        .replace("{id}", ApiClient.urlEncode(id.toString()))
-        .replace("{order_id}", ApiClient.urlEncode(orderId.toString()));
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "mode";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("mode", mode));
-    localVarQueryParameterBaseName = "dry_run";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    if (idempotencyKey != null) {
-      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
-    }
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * Cancel the open orders of a connection account
    * Asks the broker to cancel every open order of the account (a broker with one cancel-everything call gets that one call when no filter is sent, whatever the number of orders; any other broker is sent one request per order, all started together before any answer is read, and more than 5 matching orders is a 422 &#x60;too_many_orders&#x60; with nothing sent: send &#x60;symbols&#x60; to cancel fewer at a time, and a dry run is refused the same way), or only the open orders in the &#x60;symbols&#x60; and &#x60;asset_classes&#x60; you name (both given: an order must match both, so &#x60;symbols&#x3D;AAPL&amp;asset_classes&#x3D;crypto&#x60; matches nothing, as AAPL is a stock). A list that is sent but empty (&#x60;symbols&#x3D;&#x60;) is a 422, never read as every order. A filter that matches no open order cancels nothing and answers &#x60;applied&#x60;. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. A cancel the broker accepted is not the same as an order that is gone: read the open orders to confirm, and an order in &#x60;failed&#x60; may still be working at the broker. A cancel is harmless to repeat, so a call that fails does not use its key up (the same key runs again, and cancels only what is still open) except after a lost connection to our database, whose answer says the key is kept. If an error stops the cancel half way the answer is still 200 with &#x60;stopped&#x60; true: the orders in &#x60;canceled_order_ids&#x60; were accepted, those in &#x60;unknown_order_ids&#x60; may have been canceled, those in &#x60;not_attempted_order_ids&#x60; were not sent, and, as for any 200, the same key replays that answer. Read the open orders, then cancel what remains with a new key. With &#x60;dry_run&#x3D;true&#x60; it lists the open orders a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
    * @param id The id of the connection account. (required)
@@ -345,8 +186,8 @@ public class OrdersApi {
    * @return ConnectionAccountsOrdersCancelAllOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsOrdersCancelAllOutcome connectionAccountsOrdersCancelAll(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsOrdersCancelAll(id, mode, symbols, assetClasses, idempotencyKey, dryRun, null);
+  public ConnectionAccountsOrdersCancelAllOutcome cancelAllConnectionAccountOrders(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return cancelAllConnectionAccountOrders(id, mode, symbols, assetClasses, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -362,8 +203,8 @@ public class OrdersApi {
    * @return ConnectionAccountsOrdersCancelAllOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsOrdersCancelAllOutcome connectionAccountsOrdersCancelAll(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> localVarResponse = connectionAccountsOrdersCancelAllWithHttpInfo(id, mode, symbols, assetClasses, idempotencyKey, dryRun, headers);
+  public ConnectionAccountsOrdersCancelAllOutcome cancelAllConnectionAccountOrders(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> localVarResponse = cancelAllConnectionAccountOrdersWithHttpInfo(id, mode, symbols, assetClasses, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -379,8 +220,8 @@ public class OrdersApi {
    * @return ApiResponse&lt;ConnectionAccountsOrdersCancelAllOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> connectionAccountsOrdersCancelAllWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsOrdersCancelAllWithHttpInfo(id, mode, symbols, assetClasses, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> cancelAllConnectionAccountOrdersWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return cancelAllConnectionAccountOrdersWithHttpInfo(id, mode, symbols, assetClasses, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -396,8 +237,8 @@ public class OrdersApi {
    * @return ApiResponse&lt;ConnectionAccountsOrdersCancelAllOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> connectionAccountsOrdersCancelAllWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsOrdersCancelAllRequestBuilder(id, mode, symbols, assetClasses, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> cancelAllConnectionAccountOrdersWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = cancelAllConnectionAccountOrdersRequestBuilder(id, mode, symbols, assetClasses, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -408,7 +249,7 @@ public class OrdersApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsOrdersCancelAll", localVarResponse);
+          throw getApiException("cancelAllConnectionAccountOrders", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -444,10 +285,10 @@ public class OrdersApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsOrdersCancelAllRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder cancelAllConnectionAccountOrdersRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsOrdersCancelAll");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling cancelAllConnectionAccountOrders");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -496,6 +337,165 @@ public class OrdersApi {
   }
 
   /**
+   * Cancel an order of a connection account
+   * Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+   * @param id The id of the connection account. (required)
+   * @param orderId The id of the order. (required)
+   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return ConnectionAccountsOrdersCancelOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public ConnectionAccountsOrdersCancelOutcome cancelConnectionAccountOrder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return cancelConnectionAccountOrder(id, orderId, mode, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Cancel an order of a connection account
+   * Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+   * @param id The id of the connection account. (required)
+   * @param orderId The id of the order. (required)
+   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ConnectionAccountsOrdersCancelOutcome
+   * @throws ApiException if fails to make API call
+   */
+  public ConnectionAccountsOrdersCancelOutcome cancelConnectionAccountOrder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsOrdersCancelOutcome> localVarResponse = cancelConnectionAccountOrderWithHttpInfo(id, orderId, mode, idempotencyKey, dryRun, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Cancel an order of a connection account
+   * Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+   * @param id The id of the connection account. (required)
+   * @param orderId The id of the order. (required)
+   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @return ApiResponse&lt;ConnectionAccountsOrdersCancelOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ConnectionAccountsOrdersCancelOutcome> cancelConnectionAccountOrderWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return cancelConnectionAccountOrderWithHttpInfo(id, orderId, mode, idempotencyKey, dryRun, null);
+  }
+
+  /**
+   * Cancel an order of a connection account
+   * Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+   * @param id The id of the connection account. (required)
+   * @param orderId The id of the order. (required)
+   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
+   * @param idempotencyKey Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)
+   * @param dryRun When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;ConnectionAccountsOrdersCancelOutcome&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ConnectionAccountsOrdersCancelOutcome> cancelConnectionAccountOrderWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = cancelConnectionAccountOrderRequestBuilder(id, orderId, mode, idempotencyKey, dryRun, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("cancelConnectionAccountOrder", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<ConnectionAccountsOrdersCancelOutcome>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        ConnectionAccountsOrdersCancelOutcome responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ConnectionAccountsOrdersCancelOutcome>() {});
+        
+
+        return new ApiResponse<ConnectionAccountsOrdersCancelOutcome>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder cancelConnectionAccountOrderRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling cancelConnectionAccountOrder");
+    }
+    // verify the required parameter 'orderId' is set
+    if (orderId == null) {
+      throw new ApiException(400, "Missing the required parameter 'orderId' when calling cancelConnectionAccountOrder");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/connection-accounts/{id}/orders/{order_id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()))
+        .replace("{order_id}", ApiClient.urlEncode(orderId.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "mode";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("mode", mode));
+    localVarQueryParameterBaseName = "dry_run";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("dry_run", dryRun));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    if (idempotencyKey != null) {
+      localVarRequestBuilder.header("Idempotency-Key", idempotencyKey.toString());
+    }
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Create an order
    * Sends one new order to the broker of the connection account, paper or live, and only to it: the order is never copied onto another account. It takes the same checks as the manual order ticket (an active TradersPost account, no new entry while the account is entry-locked, the ticker quantity limits, and only what the broker supports; see &#x60;GET /v1/brokers/{id}/capabilities&#x60;) and plans again from the broker&#39;s current state, so preview it first with &#x60;dry_run&#x3D;true&#x60;. It needs the write scope of the side the order goes to: &#x60;write:trading:paper&#x60; for a paper account and &#x60;write:trading:live&#x60; for a live one. The &#x60;result&#x60; of the answer is &#x60;{ order, warnings }&#x60;: &#x60;order&#x60; is the order as the broker returned it, the same object as &#x60;GET .../orders/{order_id}&#x60;, and &#x60;warnings&#x60; the warnings the planner produced (a reduced quantity, a side swap, a delayed quote), the same words as in the dry run plan, empty when there are none. A broker that rejects the order is a 422 &#x60;order_rejected&#x60; with its reasons, never a 2xx. An order the broker accepted is always a 201, never an error. The order is not read back: &#x60;order&#x60; is the order as it was sent, with the id the broker gave it, &#x60;status&#x60; is &#x60;submitted&#x60; and its fill fields are empty until you read it; do not send it again. With &#x60;dry_run&#x3D;true&#x60; it sends nothing and reserves no key: it answers 200 with the plan as the &#x60;preview&#x60;, what the order would do with every check of the real one (the order as the broker would receive it with its exit legs, the estimated price, quantity and amount, the &#x60;warnings&#x60; and &#x60;blocked_by&#x60;, the reasons it cannot be sent; a blocked order is still a 200). The preview reads the broker (positions and the quote), so it counts against the broker read rate limit, and it needs the same write scope as the real call. **It is never retried.** The Idempotency-Key is optional, and a call with a key that fails after it started, whatever the failure was, keeps its key: the same key is then refused with 409 and the answer says whether anything was sent. Read the orders and positions first, and only if the order was not placed send it again with a new key. TradersPost names the order itself: with a key the &#x60;client_order_id&#x60; is derived from it, so a broker that refuses a repeated client order id is a second wall behind the key (Tradier, Schwab and Moomoo refuse none).  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
    * @param id The id of the connection account. (required)
@@ -505,8 +505,8 @@ public class OrdersApi {
    * @return ConnectionAccountsOrdersCreatePreviewed
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsOrdersCreatePreviewed connectionAccountsOrdersCreate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsOrdersCreate(id, createOrderInput, idempotencyKey, dryRun, null);
+  public ConnectionAccountsOrdersCreatePreviewed createConnectionAccountOrder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return createConnectionAccountOrder(id, createOrderInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -520,8 +520,8 @@ public class OrdersApi {
    * @return ConnectionAccountsOrdersCreatePreviewed
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsOrdersCreatePreviewed connectionAccountsOrdersCreate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsOrdersCreatePreviewed> localVarResponse = connectionAccountsOrdersCreateWithHttpInfo(id, createOrderInput, idempotencyKey, dryRun, headers);
+  public ConnectionAccountsOrdersCreatePreviewed createConnectionAccountOrder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsOrdersCreatePreviewed> localVarResponse = createConnectionAccountOrderWithHttpInfo(id, createOrderInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -535,8 +535,8 @@ public class OrdersApi {
    * @return ApiResponse&lt;ConnectionAccountsOrdersCreatePreviewed&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsOrdersCreatePreviewed> connectionAccountsOrdersCreateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsOrdersCreateWithHttpInfo(id, createOrderInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionAccountsOrdersCreatePreviewed> createConnectionAccountOrderWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return createConnectionAccountOrderWithHttpInfo(id, createOrderInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -550,8 +550,8 @@ public class OrdersApi {
    * @return ApiResponse&lt;ConnectionAccountsOrdersCreatePreviewed&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsOrdersCreatePreviewed> connectionAccountsOrdersCreateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsOrdersCreateRequestBuilder(id, createOrderInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionAccountsOrdersCreatePreviewed> createConnectionAccountOrderWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createConnectionAccountOrderRequestBuilder(id, createOrderInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -562,7 +562,7 @@ public class OrdersApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsOrdersCreate", localVarResponse);
+          throw getApiException("createConnectionAccountOrder", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -598,14 +598,14 @@ public class OrdersApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsOrdersCreateRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder createConnectionAccountOrderRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsOrdersCreate");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling createConnectionAccountOrder");
     }
     // verify the required parameter 'createOrderInput' is set
     if (createOrderInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'createOrderInput' when calling connectionAccountsOrdersCreate");
+      throw new ApiException(400, "Missing the required parameter 'createOrderInput' when calling createConnectionAccountOrder");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -662,8 +662,8 @@ public class OrdersApi {
    * @return Order
    * @throws ApiException if fails to make API call
    */
-  public Order connectionAccountsOrdersGet(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsOrdersGet(id, orderId, mode, null);
+  public Order getConnectionAccountOrder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return getConnectionAccountOrder(id, orderId, mode, null);
   }
 
   /**
@@ -676,8 +676,8 @@ public class OrdersApi {
    * @return Order
    * @throws ApiException if fails to make API call
    */
-  public Order connectionAccountsOrdersGet(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    ApiResponse<Order> localVarResponse = connectionAccountsOrdersGetWithHttpInfo(id, orderId, mode, headers);
+  public Order getConnectionAccountOrder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    ApiResponse<Order> localVarResponse = getConnectionAccountOrderWithHttpInfo(id, orderId, mode, headers);
     return localVarResponse.getData();
   }
 
@@ -690,8 +690,8 @@ public class OrdersApi {
    * @return ApiResponse&lt;Order&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Order> connectionAccountsOrdersGetWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsOrdersGetWithHttpInfo(id, orderId, mode, null);
+  public ApiResponse<Order> getConnectionAccountOrderWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return getConnectionAccountOrderWithHttpInfo(id, orderId, mode, null);
   }
 
   /**
@@ -704,8 +704,8 @@ public class OrdersApi {
    * @return ApiResponse&lt;Order&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Order> connectionAccountsOrdersGetWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsOrdersGetRequestBuilder(id, orderId, mode, headers);
+  public ApiResponse<Order> getConnectionAccountOrderWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getConnectionAccountOrderRequestBuilder(id, orderId, mode, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -716,7 +716,7 @@ public class OrdersApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsOrdersGet", localVarResponse);
+          throw getApiException("getConnectionAccountOrder", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -752,14 +752,14 @@ public class OrdersApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsOrdersGetRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getConnectionAccountOrderRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsOrdersGet");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getConnectionAccountOrder");
     }
     // verify the required parameter 'orderId' is set
     if (orderId == null) {
-      throw new ApiException(400, "Missing the required parameter 'orderId' when calling connectionAccountsOrdersGet");
+      throw new ApiException(400, "Missing the required parameter 'orderId' when calling getConnectionAccountOrder");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -812,8 +812,8 @@ public class OrdersApi {
    * @return OrderList
    * @throws ApiException if fails to make API call
    */
-  public OrderList connectionAccountsOrdersList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return connectionAccountsOrdersList(id, mode, status, symbols, assetClasses, limit, cursor, null);
+  public OrderList listConnectionAccountOrders(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listConnectionAccountOrders(id, mode, status, symbols, assetClasses, limit, cursor, null);
   }
 
   /**
@@ -830,8 +830,8 @@ public class OrdersApi {
    * @return OrderList
    * @throws ApiException if fails to make API call
    */
-  public OrderList connectionAccountsOrdersList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    ApiResponse<OrderList> localVarResponse = connectionAccountsOrdersListWithHttpInfo(id, mode, status, symbols, assetClasses, limit, cursor, headers);
+  public OrderList listConnectionAccountOrders(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<OrderList> localVarResponse = listConnectionAccountOrdersWithHttpInfo(id, mode, status, symbols, assetClasses, limit, cursor, headers);
     return localVarResponse.getData();
   }
 
@@ -848,8 +848,8 @@ public class OrdersApi {
    * @return ApiResponse&lt;OrderList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<OrderList> connectionAccountsOrdersListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return connectionAccountsOrdersListWithHttpInfo(id, mode, status, symbols, assetClasses, limit, cursor, null);
+  public ApiResponse<OrderList> listConnectionAccountOrdersWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listConnectionAccountOrdersWithHttpInfo(id, mode, status, symbols, assetClasses, limit, cursor, null);
   }
 
   /**
@@ -866,8 +866,8 @@ public class OrdersApi {
    * @return ApiResponse&lt;OrderList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<OrderList> connectionAccountsOrdersListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsOrdersListRequestBuilder(id, mode, status, symbols, assetClasses, limit, cursor, headers);
+  public ApiResponse<OrderList> listConnectionAccountOrdersWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listConnectionAccountOrdersRequestBuilder(id, mode, status, symbols, assetClasses, limit, cursor, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -878,7 +878,7 @@ public class OrdersApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsOrdersList", localVarResponse);
+          throw getApiException("listConnectionAccountOrders", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -914,10 +914,10 @@ public class OrdersApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsOrdersListRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listConnectionAccountOrdersRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsOrdersList");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling listConnectionAccountOrders");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -977,8 +977,8 @@ public class OrdersApi {
    * @return ConnectionAccountsOrdersModifyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsOrdersModifyOutcome connectionAccountsOrdersModify(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput) throws ApiException {
-    return connectionAccountsOrdersModify(id, orderId, idempotencyKey, dryRun, modifyOrderInput, null);
+  public ConnectionAccountsOrdersModifyOutcome modifyConnectionAccountOrder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput) throws ApiException {
+    return modifyConnectionAccountOrder(id, orderId, idempotencyKey, dryRun, modifyOrderInput, null);
   }
 
   /**
@@ -993,8 +993,8 @@ public class OrdersApi {
    * @return ConnectionAccountsOrdersModifyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsOrdersModifyOutcome connectionAccountsOrdersModify(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsOrdersModifyOutcome> localVarResponse = connectionAccountsOrdersModifyWithHttpInfo(id, orderId, idempotencyKey, dryRun, modifyOrderInput, headers);
+  public ConnectionAccountsOrdersModifyOutcome modifyConnectionAccountOrder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsOrdersModifyOutcome> localVarResponse = modifyConnectionAccountOrderWithHttpInfo(id, orderId, idempotencyKey, dryRun, modifyOrderInput, headers);
     return localVarResponse.getData();
   }
 
@@ -1009,8 +1009,8 @@ public class OrdersApi {
    * @return ApiResponse&lt;ConnectionAccountsOrdersModifyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsOrdersModifyOutcome> connectionAccountsOrdersModifyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput) throws ApiException {
-    return connectionAccountsOrdersModifyWithHttpInfo(id, orderId, idempotencyKey, dryRun, modifyOrderInput, null);
+  public ApiResponse<ConnectionAccountsOrdersModifyOutcome> modifyConnectionAccountOrderWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput) throws ApiException {
+    return modifyConnectionAccountOrderWithHttpInfo(id, orderId, idempotencyKey, dryRun, modifyOrderInput, null);
   }
 
   /**
@@ -1025,8 +1025,8 @@ public class OrdersApi {
    * @return ApiResponse&lt;ConnectionAccountsOrdersModifyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsOrdersModifyOutcome> connectionAccountsOrdersModifyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsOrdersModifyRequestBuilder(id, orderId, idempotencyKey, dryRun, modifyOrderInput, headers);
+  public ApiResponse<ConnectionAccountsOrdersModifyOutcome> modifyConnectionAccountOrderWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = modifyConnectionAccountOrderRequestBuilder(id, orderId, idempotencyKey, dryRun, modifyOrderInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1037,7 +1037,7 @@ public class OrdersApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsOrdersModify", localVarResponse);
+          throw getApiException("modifyConnectionAccountOrder", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1073,14 +1073,14 @@ public class OrdersApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsOrdersModifyRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder modifyConnectionAccountOrderRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsOrdersModify");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling modifyConnectionAccountOrder");
     }
     // verify the required parameter 'orderId' is set
     if (orderId == null) {
-      throw new ApiException(400, "Missing the required parameter 'orderId' when calling connectionAccountsOrdersModify");
+      throw new ApiException(400, "Missing the required parameter 'orderId' when calling modifyConnectionAccountOrder");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();

@@ -169,8 +169,8 @@ public class AccountApi {
    * @return AccountDetails
    * @throws ApiException if fails to make API call
    */
-  public AccountDetails accountGet() throws ApiException {
-    return accountGet(null);
+  public AccountDetails getAccount() throws ApiException {
+    return getAccount(null);
   }
 
   /**
@@ -180,8 +180,8 @@ public class AccountApi {
    * @return AccountDetails
    * @throws ApiException if fails to make API call
    */
-  public AccountDetails accountGet(Map<String, String> headers) throws ApiException {
-    ApiResponse<AccountDetails> localVarResponse = accountGetWithHttpInfo(headers);
+  public AccountDetails getAccount(Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountDetails> localVarResponse = getAccountWithHttpInfo(headers);
     return localVarResponse.getData();
   }
 
@@ -191,8 +191,8 @@ public class AccountApi {
    * @return ApiResponse&lt;AccountDetails&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountDetails> accountGetWithHttpInfo() throws ApiException {
-    return accountGetWithHttpInfo(null);
+  public ApiResponse<AccountDetails> getAccountWithHttpInfo() throws ApiException {
+    return getAccountWithHttpInfo(null);
   }
 
   /**
@@ -202,8 +202,8 @@ public class AccountApi {
    * @return ApiResponse&lt;AccountDetails&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<AccountDetails> accountGetWithHttpInfo(Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = accountGetRequestBuilder(headers);
+  public ApiResponse<AccountDetails> getAccountWithHttpInfo(Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getAccountRequestBuilder(headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -214,7 +214,7 @@ public class AccountApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("accountGet", localVarResponse);
+          throw getApiException("getAccount", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -250,7 +250,7 @@ public class AccountApi {
     }
   }
 
-  private HttpRequest.Builder accountGetRequestBuilder(Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getAccountRequestBuilder(Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 

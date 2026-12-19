@@ -188,8 +188,8 @@ public class ConnectionsApi {
    * @return ConnectionsCreatePreviewed
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsCreatePreviewed connectionsCreate(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsCreate(createConnectionInput, idempotencyKey, dryRun, null);
+  public ConnectionsCreatePreviewed createConnection(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return createConnection(createConnectionInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -202,8 +202,8 @@ public class ConnectionsApi {
    * @return ConnectionsCreatePreviewed
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsCreatePreviewed connectionsCreate(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionsCreatePreviewed> localVarResponse = connectionsCreateWithHttpInfo(createConnectionInput, idempotencyKey, dryRun, headers);
+  public ConnectionsCreatePreviewed createConnection(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionsCreatePreviewed> localVarResponse = createConnectionWithHttpInfo(createConnectionInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -216,8 +216,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsCreatePreviewed&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsCreatePreviewed> connectionsCreateWithHttpInfo(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsCreateWithHttpInfo(createConnectionInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionsCreatePreviewed> createConnectionWithHttpInfo(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return createConnectionWithHttpInfo(createConnectionInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -230,8 +230,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsCreatePreviewed&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsCreatePreviewed> connectionsCreateWithHttpInfo(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsCreateRequestBuilder(createConnectionInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionsCreatePreviewed> createConnectionWithHttpInfo(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createConnectionRequestBuilder(createConnectionInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -242,7 +242,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsCreate", localVarResponse);
+          throw getApiException("createConnection", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -278,10 +278,10 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsCreateRequestBuilder(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder createConnectionRequestBuilder(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'createConnectionInput' is set
     if (createConnectionInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'createConnectionInput' when calling connectionsCreate");
+      throw new ApiException(400, "Missing the required parameter 'createConnectionInput' when calling createConnection");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -337,8 +337,8 @@ public class ConnectionsApi {
    * @return ConnectionsDeleteOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsDeleteOutcome connectionsDelete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsDelete(id, idempotencyKey, dryRun, null);
+  public ConnectionsDeleteOutcome deleteConnection(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteConnection(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -351,8 +351,8 @@ public class ConnectionsApi {
    * @return ConnectionsDeleteOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsDeleteOutcome connectionsDelete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionsDeleteOutcome> localVarResponse = connectionsDeleteWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public ConnectionsDeleteOutcome deleteConnection(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionsDeleteOutcome> localVarResponse = deleteConnectionWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -365,8 +365,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsDeleteOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsDeleteOutcome> connectionsDeleteWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsDeleteWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionsDeleteOutcome> deleteConnectionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteConnectionWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -379,8 +379,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsDeleteOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsDeleteOutcome> connectionsDeleteWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsDeleteRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionsDeleteOutcome> deleteConnectionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteConnectionRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -391,7 +391,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsDelete", localVarResponse);
+          throw getApiException("deleteConnection", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -427,10 +427,10 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsDeleteRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder deleteConnectionRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionsDelete");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteConnection");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -481,8 +481,8 @@ public class ConnectionsApi {
    * @return ConnectionsDeleteManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsDeleteManyOutcome connectionsDeleteMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsDeleteMany(idsInput, idempotencyKey, dryRun, null);
+  public ConnectionsDeleteManyOutcome deleteConnections(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteConnections(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -495,8 +495,8 @@ public class ConnectionsApi {
    * @return ConnectionsDeleteManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsDeleteManyOutcome connectionsDeleteMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionsDeleteManyOutcome> localVarResponse = connectionsDeleteManyWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
+  public ConnectionsDeleteManyOutcome deleteConnections(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionsDeleteManyOutcome> localVarResponse = deleteConnectionsWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -509,8 +509,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsDeleteManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsDeleteManyOutcome> connectionsDeleteManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsDeleteManyWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionsDeleteManyOutcome> deleteConnectionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteConnectionsWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -523,8 +523,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsDeleteManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsDeleteManyOutcome> connectionsDeleteManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsDeleteManyRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionsDeleteManyOutcome> deleteConnectionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteConnectionsRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -535,7 +535,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsDeleteMany", localVarResponse);
+          throw getApiException("deleteConnections", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -571,10 +571,10 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsDeleteManyRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder deleteConnectionsRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'idsInput' is set
     if (idsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling connectionsDeleteMany");
+      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling deleteConnections");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -630,8 +630,8 @@ public class ConnectionsApi {
    * @return ConnectionsDisableOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsDisableOutcome connectionsDisable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsDisable(id, idempotencyKey, dryRun, null);
+  public ConnectionsDisableOutcome disableConnection(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableConnection(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -644,8 +644,8 @@ public class ConnectionsApi {
    * @return ConnectionsDisableOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsDisableOutcome connectionsDisable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionsDisableOutcome> localVarResponse = connectionsDisableWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public ConnectionsDisableOutcome disableConnection(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionsDisableOutcome> localVarResponse = disableConnectionWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -658,8 +658,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsDisableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsDisableOutcome> connectionsDisableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsDisableWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionsDisableOutcome> disableConnectionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableConnectionWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -672,8 +672,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsDisableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsDisableOutcome> connectionsDisableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsDisableRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionsDisableOutcome> disableConnectionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = disableConnectionRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -684,7 +684,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsDisable", localVarResponse);
+          throw getApiException("disableConnection", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -720,10 +720,10 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsDisableRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder disableConnectionRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionsDisable");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling disableConnection");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -774,8 +774,8 @@ public class ConnectionsApi {
    * @return ConnectionsDisableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsDisableManyOutcome connectionsDisableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsDisableMany(idsInput, idempotencyKey, dryRun, null);
+  public ConnectionsDisableManyOutcome disableConnections(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableConnections(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -788,8 +788,8 @@ public class ConnectionsApi {
    * @return ConnectionsDisableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsDisableManyOutcome connectionsDisableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionsDisableManyOutcome> localVarResponse = connectionsDisableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
+  public ConnectionsDisableManyOutcome disableConnections(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionsDisableManyOutcome> localVarResponse = disableConnectionsWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -802,8 +802,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsDisableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsDisableManyOutcome> connectionsDisableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsDisableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionsDisableManyOutcome> disableConnectionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableConnectionsWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -816,8 +816,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsDisableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsDisableManyOutcome> connectionsDisableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsDisableManyRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionsDisableManyOutcome> disableConnectionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = disableConnectionsRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -828,7 +828,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsDisableMany", localVarResponse);
+          throw getApiException("disableConnections", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -864,10 +864,10 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsDisableManyRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder disableConnectionsRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'idsInput' is set
     if (idsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling connectionsDisableMany");
+      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling disableConnections");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -923,8 +923,8 @@ public class ConnectionsApi {
    * @return ConnectionsEnableOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsEnableOutcome connectionsEnable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsEnable(id, idempotencyKey, dryRun, null);
+  public ConnectionsEnableOutcome enableConnection(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableConnection(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -937,8 +937,8 @@ public class ConnectionsApi {
    * @return ConnectionsEnableOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsEnableOutcome connectionsEnable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionsEnableOutcome> localVarResponse = connectionsEnableWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public ConnectionsEnableOutcome enableConnection(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionsEnableOutcome> localVarResponse = enableConnectionWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -951,8 +951,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsEnableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsEnableOutcome> connectionsEnableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsEnableWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionsEnableOutcome> enableConnectionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableConnectionWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -965,8 +965,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsEnableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsEnableOutcome> connectionsEnableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsEnableRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionsEnableOutcome> enableConnectionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = enableConnectionRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -977,7 +977,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsEnable", localVarResponse);
+          throw getApiException("enableConnection", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1013,10 +1013,10 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsEnableRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder enableConnectionRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionsEnable");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling enableConnection");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1067,8 +1067,8 @@ public class ConnectionsApi {
    * @return ConnectionsEnableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsEnableManyOutcome connectionsEnableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsEnableMany(idsInput, idempotencyKey, dryRun, null);
+  public ConnectionsEnableManyOutcome enableConnections(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableConnections(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1081,8 +1081,8 @@ public class ConnectionsApi {
    * @return ConnectionsEnableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsEnableManyOutcome connectionsEnableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionsEnableManyOutcome> localVarResponse = connectionsEnableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
+  public ConnectionsEnableManyOutcome enableConnections(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionsEnableManyOutcome> localVarResponse = enableConnectionsWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -1095,8 +1095,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsEnableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsEnableManyOutcome> connectionsEnableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsEnableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionsEnableManyOutcome> enableConnectionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableConnectionsWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1109,8 +1109,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsEnableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsEnableManyOutcome> connectionsEnableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsEnableManyRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionsEnableManyOutcome> enableConnectionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = enableConnectionsRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1121,7 +1121,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsEnableMany", localVarResponse);
+          throw getApiException("enableConnections", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1157,10 +1157,10 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsEnableManyRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder enableConnectionsRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'idsInput' is set
     if (idsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling connectionsEnableMany");
+      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling enableConnections");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1214,8 +1214,8 @@ public class ConnectionsApi {
    * @return Connection
    * @throws ApiException if fails to make API call
    */
-  public Connection connectionsGet(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return connectionsGet(id, null);
+  public Connection getConnection(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getConnection(id, null);
   }
 
   /**
@@ -1226,8 +1226,8 @@ public class ConnectionsApi {
    * @return Connection
    * @throws ApiException if fails to make API call
    */
-  public Connection connectionsGet(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    ApiResponse<Connection> localVarResponse = connectionsGetWithHttpInfo(id, headers);
+  public Connection getConnection(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    ApiResponse<Connection> localVarResponse = getConnectionWithHttpInfo(id, headers);
     return localVarResponse.getData();
   }
 
@@ -1238,8 +1238,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;Connection&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Connection> connectionsGetWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return connectionsGetWithHttpInfo(id, null);
+  public ApiResponse<Connection> getConnectionWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getConnectionWithHttpInfo(id, null);
   }
 
   /**
@@ -1250,8 +1250,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;Connection&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Connection> connectionsGetWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsGetRequestBuilder(id, headers);
+  public ApiResponse<Connection> getConnectionWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getConnectionRequestBuilder(id, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1262,7 +1262,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsGet", localVarResponse);
+          throw getApiException("getConnection", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1298,10 +1298,10 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsGetRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getConnectionRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionsGet");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getConnection");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1336,8 +1336,8 @@ public class ConnectionsApi {
    * @return ConnectionList
    * @throws ApiException if fails to make API call
    */
-  public ConnectionList connectionsList(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return connectionsList(name, broker, enabled, limit, cursor, null);
+  public ConnectionList listConnections(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listConnections(name, broker, enabled, limit, cursor, null);
   }
 
   /**
@@ -1352,8 +1352,8 @@ public class ConnectionsApi {
    * @return ConnectionList
    * @throws ApiException if fails to make API call
    */
-  public ConnectionList connectionsList(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionList> localVarResponse = connectionsListWithHttpInfo(name, broker, enabled, limit, cursor, headers);
+  public ConnectionList listConnections(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionList> localVarResponse = listConnectionsWithHttpInfo(name, broker, enabled, limit, cursor, headers);
     return localVarResponse.getData();
   }
 
@@ -1368,8 +1368,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionList> connectionsListWithHttpInfo(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return connectionsListWithHttpInfo(name, broker, enabled, limit, cursor, null);
+  public ApiResponse<ConnectionList> listConnectionsWithHttpInfo(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listConnectionsWithHttpInfo(name, broker, enabled, limit, cursor, null);
   }
 
   /**
@@ -1384,8 +1384,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionList> connectionsListWithHttpInfo(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsListRequestBuilder(name, broker, enabled, limit, cursor, headers);
+  public ApiResponse<ConnectionList> listConnectionsWithHttpInfo(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listConnectionsRequestBuilder(name, broker, enabled, limit, cursor, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1396,7 +1396,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsList", localVarResponse);
+          throw getApiException("listConnections", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1432,7 +1432,7 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsListRequestBuilder(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listConnectionsRequestBuilder(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1487,8 +1487,8 @@ public class ConnectionsApi {
    * @return ConnectionsLockOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsLockOutcome connectionsLock(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput) throws ApiException {
-    return connectionsLock(id, idempotencyKey, dryRun, lockConnectionInput, null);
+  public ConnectionsLockOutcome lockConnection(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput) throws ApiException {
+    return lockConnection(id, idempotencyKey, dryRun, lockConnectionInput, null);
   }
 
   /**
@@ -1502,8 +1502,8 @@ public class ConnectionsApi {
    * @return ConnectionsLockOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsLockOutcome connectionsLock(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionsLockOutcome> localVarResponse = connectionsLockWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput, headers);
+  public ConnectionsLockOutcome lockConnection(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionsLockOutcome> localVarResponse = lockConnectionWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput, headers);
     return localVarResponse.getData();
   }
 
@@ -1517,8 +1517,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsLockOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsLockOutcome> connectionsLockWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput) throws ApiException {
-    return connectionsLockWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput, null);
+  public ApiResponse<ConnectionsLockOutcome> lockConnectionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput) throws ApiException {
+    return lockConnectionWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput, null);
   }
 
   /**
@@ -1532,8 +1532,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsLockOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsLockOutcome> connectionsLockWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsLockRequestBuilder(id, idempotencyKey, dryRun, lockConnectionInput, headers);
+  public ApiResponse<ConnectionsLockOutcome> lockConnectionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = lockConnectionRequestBuilder(id, idempotencyKey, dryRun, lockConnectionInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1544,7 +1544,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsLock", localVarResponse);
+          throw getApiException("lockConnection", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1580,10 +1580,10 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsLockRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder lockConnectionRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionsLock");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling lockConnection");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1640,8 +1640,8 @@ public class ConnectionsApi {
    * @return ConnectionsLockManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsLockManyOutcome connectionsLockMany(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsLockMany(lockConnectionsInput, idempotencyKey, dryRun, null);
+  public ConnectionsLockManyOutcome lockConnections(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return lockConnections(lockConnectionsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1654,8 +1654,8 @@ public class ConnectionsApi {
    * @return ConnectionsLockManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionsLockManyOutcome connectionsLockMany(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionsLockManyOutcome> localVarResponse = connectionsLockManyWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun, headers);
+  public ConnectionsLockManyOutcome lockConnections(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionsLockManyOutcome> localVarResponse = lockConnectionsWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -1668,8 +1668,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsLockManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsLockManyOutcome> connectionsLockManyWithHttpInfo(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionsLockManyWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionsLockManyOutcome> lockConnectionsWithHttpInfo(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return lockConnectionsWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1682,8 +1682,8 @@ public class ConnectionsApi {
    * @return ApiResponse&lt;ConnectionsLockManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionsLockManyOutcome> connectionsLockManyWithHttpInfo(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionsLockManyRequestBuilder(lockConnectionsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionsLockManyOutcome> lockConnectionsWithHttpInfo(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = lockConnectionsRequestBuilder(lockConnectionsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1694,7 +1694,7 @@ public class ConnectionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionsLockMany", localVarResponse);
+          throw getApiException("lockConnections", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1730,10 +1730,10 @@ public class ConnectionsApi {
     }
   }
 
-  private HttpRequest.Builder connectionsLockManyRequestBuilder(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder lockConnectionsRequestBuilder(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'lockConnectionsInput' is set
     if (lockConnectionsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'lockConnectionsInput' when calling connectionsLockMany");
+      throw new ApiException(400, "Missing the required parameter 'lockConnectionsInput' when calling lockConnections");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();

@@ -175,8 +175,8 @@ public class TickersApi {
    * @return Ticker
    * @throws ApiException if fails to make API call
    */
-  public Ticker tickersGet(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return tickersGet(id, null);
+  public Ticker getTicker(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getTicker(id, null);
   }
 
   /**
@@ -187,8 +187,8 @@ public class TickersApi {
    * @return Ticker
    * @throws ApiException if fails to make API call
    */
-  public Ticker tickersGet(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    ApiResponse<Ticker> localVarResponse = tickersGetWithHttpInfo(id, headers);
+  public Ticker getTicker(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    ApiResponse<Ticker> localVarResponse = getTickerWithHttpInfo(id, headers);
     return localVarResponse.getData();
   }
 
@@ -199,8 +199,8 @@ public class TickersApi {
    * @return ApiResponse&lt;Ticker&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Ticker> tickersGetWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return tickersGetWithHttpInfo(id, null);
+  public ApiResponse<Ticker> getTickerWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getTickerWithHttpInfo(id, null);
   }
 
   /**
@@ -211,8 +211,8 @@ public class TickersApi {
    * @return ApiResponse&lt;Ticker&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Ticker> tickersGetWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = tickersGetRequestBuilder(id, headers);
+  public ApiResponse<Ticker> getTickerWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getTickerRequestBuilder(id, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -223,7 +223,7 @@ public class TickersApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("tickersGet", localVarResponse);
+          throw getApiException("getTicker", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -259,10 +259,10 @@ public class TickersApi {
     }
   }
 
-  private HttpRequest.Builder tickersGetRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getTickerRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling tickersGet");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getTicker");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -300,8 +300,8 @@ public class TickersApi {
    * @return TickerList
    * @throws ApiException if fails to make API call
    */
-  public TickerList tickersList(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return tickersList(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, null);
+  public TickerList listTickers(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listTickers(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, null);
   }
 
   /**
@@ -319,8 +319,8 @@ public class TickersApi {
    * @return TickerList
    * @throws ApiException if fails to make API call
    */
-  public TickerList tickersList(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    ApiResponse<TickerList> localVarResponse = tickersListWithHttpInfo(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, headers);
+  public TickerList listTickers(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<TickerList> localVarResponse = listTickersWithHttpInfo(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, headers);
     return localVarResponse.getData();
   }
 
@@ -338,8 +338,8 @@ public class TickersApi {
    * @return ApiResponse&lt;TickerList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TickerList> tickersListWithHttpInfo(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return tickersListWithHttpInfo(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, null);
+  public ApiResponse<TickerList> listTickersWithHttpInfo(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listTickersWithHttpInfo(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, null);
   }
 
   /**
@@ -357,8 +357,8 @@ public class TickersApi {
    * @return ApiResponse&lt;TickerList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TickerList> tickersListWithHttpInfo(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = tickersListRequestBuilder(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, headers);
+  public ApiResponse<TickerList> listTickersWithHttpInfo(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listTickersRequestBuilder(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -369,7 +369,7 @@ public class TickersApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("tickersList", localVarResponse);
+          throw getApiException("listTickers", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -405,7 +405,7 @@ public class TickersApi {
     }
   }
 
-  private HttpRequest.Builder tickersListRequestBuilder(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listTickersRequestBuilder(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 

@@ -167,6 +167,124 @@ public class BrokersApi {
   }
 
   /**
+   * Get a broker
+   * One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+   * @param id The id of the broker. (required)
+   * @return Broker
+   * @throws ApiException if fails to make API call
+   */
+  public Broker getBroker(@javax.annotation.Nonnull String id) throws ApiException {
+    return getBroker(id, null);
+  }
+
+  /**
+   * Get a broker
+   * One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+   * @param id The id of the broker. (required)
+   * @param headers Optional headers to include in the request
+   * @return Broker
+   * @throws ApiException if fails to make API call
+   */
+  public Broker getBroker(@javax.annotation.Nonnull String id, Map<String, String> headers) throws ApiException {
+    ApiResponse<Broker> localVarResponse = getBrokerWithHttpInfo(id, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get a broker
+   * One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+   * @param id The id of the broker. (required)
+   * @return ApiResponse&lt;Broker&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Broker> getBrokerWithHttpInfo(@javax.annotation.Nonnull String id) throws ApiException {
+    return getBrokerWithHttpInfo(id, null);
+  }
+
+  /**
+   * Get a broker
+   * One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+   * @param id The id of the broker. (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Broker&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Broker> getBrokerWithHttpInfo(@javax.annotation.Nonnull String id, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getBrokerRequestBuilder(id, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getBroker", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<Broker>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        Broker responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Broker>() {});
+        
+
+        return new ApiResponse<Broker>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getBrokerRequestBuilder(@javax.annotation.Nonnull String id, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getBroker");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/brokers/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Get what a broker supports
    * The order types, time in force values, order classes, bracket and trailing stop support, extended hours, options, index options and futures support, shorting, fractional quantity and quotes of a broker that can be connected to the account (&#x60;{id}&#x60; is its &#x60;id&#x60; or its &#x60;slug&#x60;), so an order can be built to fit it. Send &#x60;asset_class&#x60; to narrow them to one asset class. A new order through the API is sent as simple, bracket or oto, whatever else &#x60;order_classes&#x60; lists.  Needs the &#x60;read:account&#x60; scope.
    * @param id The id of the broker. (required)
@@ -174,8 +292,8 @@ public class BrokersApi {
    * @return BrokerCapabilities
    * @throws ApiException if fails to make API call
    */
-  public BrokerCapabilities brokersCapabilitiesGet(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass) throws ApiException {
-    return brokersCapabilitiesGet(id, assetClass, null);
+  public BrokerCapabilities getBrokerCapabilities(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass) throws ApiException {
+    return getBrokerCapabilities(id, assetClass, null);
   }
 
   /**
@@ -187,8 +305,8 @@ public class BrokersApi {
    * @return BrokerCapabilities
    * @throws ApiException if fails to make API call
    */
-  public BrokerCapabilities brokersCapabilitiesGet(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass, Map<String, String> headers) throws ApiException {
-    ApiResponse<BrokerCapabilities> localVarResponse = brokersCapabilitiesGetWithHttpInfo(id, assetClass, headers);
+  public BrokerCapabilities getBrokerCapabilities(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass, Map<String, String> headers) throws ApiException {
+    ApiResponse<BrokerCapabilities> localVarResponse = getBrokerCapabilitiesWithHttpInfo(id, assetClass, headers);
     return localVarResponse.getData();
   }
 
@@ -200,8 +318,8 @@ public class BrokersApi {
    * @return ApiResponse&lt;BrokerCapabilities&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<BrokerCapabilities> brokersCapabilitiesGetWithHttpInfo(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass) throws ApiException {
-    return brokersCapabilitiesGetWithHttpInfo(id, assetClass, null);
+  public ApiResponse<BrokerCapabilities> getBrokerCapabilitiesWithHttpInfo(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass) throws ApiException {
+    return getBrokerCapabilitiesWithHttpInfo(id, assetClass, null);
   }
 
   /**
@@ -213,8 +331,8 @@ public class BrokersApi {
    * @return ApiResponse&lt;BrokerCapabilities&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<BrokerCapabilities> brokersCapabilitiesGetWithHttpInfo(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = brokersCapabilitiesGetRequestBuilder(id, assetClass, headers);
+  public ApiResponse<BrokerCapabilities> getBrokerCapabilitiesWithHttpInfo(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getBrokerCapabilitiesRequestBuilder(id, assetClass, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -225,7 +343,7 @@ public class BrokersApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("brokersCapabilitiesGet", localVarResponse);
+          throw getApiException("getBrokerCapabilities", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -261,10 +379,10 @@ public class BrokersApi {
     }
   }
 
-  private HttpRequest.Builder brokersCapabilitiesGetRequestBuilder(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getBrokerCapabilitiesRequestBuilder(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling brokersCapabilitiesGet");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getBrokerCapabilities");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -304,124 +422,6 @@ public class BrokersApi {
   }
 
   /**
-   * Get a broker
-   * One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-   * @param id The id of the broker. (required)
-   * @return Broker
-   * @throws ApiException if fails to make API call
-   */
-  public Broker brokersGet(@javax.annotation.Nonnull String id) throws ApiException {
-    return brokersGet(id, null);
-  }
-
-  /**
-   * Get a broker
-   * One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-   * @param id The id of the broker. (required)
-   * @param headers Optional headers to include in the request
-   * @return Broker
-   * @throws ApiException if fails to make API call
-   */
-  public Broker brokersGet(@javax.annotation.Nonnull String id, Map<String, String> headers) throws ApiException {
-    ApiResponse<Broker> localVarResponse = brokersGetWithHttpInfo(id, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Get a broker
-   * One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-   * @param id The id of the broker. (required)
-   * @return ApiResponse&lt;Broker&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Broker> brokersGetWithHttpInfo(@javax.annotation.Nonnull String id) throws ApiException {
-    return brokersGetWithHttpInfo(id, null);
-  }
-
-  /**
-   * Get a broker
-   * One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-   * @param id The id of the broker. (required)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;Broker&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Broker> brokersGetWithHttpInfo(@javax.annotation.Nonnull String id, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = brokersGetRequestBuilder(id, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("brokersGet", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<Broker>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        Broker responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Broker>() {});
-        
-
-        return new ApiResponse<Broker>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder brokersGetRequestBuilder(@javax.annotation.Nonnull String id, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling brokersGet");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/brokers/{id}"
-        .replace("{id}", ApiClient.urlEncode(id.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * List brokers
    * The brokers and prop firms the account can connect, most popular first (by the number of connections to each, then by id), with the modes, platforms and asset classes of each. See &#x60;GET /v1/brokers/{id}/capabilities&#x60; for what a broker supports when it places orders.  Needs the &#x60;read:account&#x60; scope.
    * @param limit How many items one page holds. (optional, default to 25)
@@ -429,8 +429,8 @@ public class BrokersApi {
    * @return BrokerList
    * @throws ApiException if fails to make API call
    */
-  public BrokerList brokersList(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return brokersList(limit, cursor, null);
+  public BrokerList listBrokers(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listBrokers(limit, cursor, null);
   }
 
   /**
@@ -442,8 +442,8 @@ public class BrokersApi {
    * @return BrokerList
    * @throws ApiException if fails to make API call
    */
-  public BrokerList brokersList(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    ApiResponse<BrokerList> localVarResponse = brokersListWithHttpInfo(limit, cursor, headers);
+  public BrokerList listBrokers(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<BrokerList> localVarResponse = listBrokersWithHttpInfo(limit, cursor, headers);
     return localVarResponse.getData();
   }
 
@@ -455,8 +455,8 @@ public class BrokersApi {
    * @return ApiResponse&lt;BrokerList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<BrokerList> brokersListWithHttpInfo(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return brokersListWithHttpInfo(limit, cursor, null);
+  public ApiResponse<BrokerList> listBrokersWithHttpInfo(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listBrokersWithHttpInfo(limit, cursor, null);
   }
 
   /**
@@ -468,8 +468,8 @@ public class BrokersApi {
    * @return ApiResponse&lt;BrokerList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<BrokerList> brokersListWithHttpInfo(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = brokersListRequestBuilder(limit, cursor, headers);
+  public ApiResponse<BrokerList> listBrokersWithHttpInfo(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listBrokersRequestBuilder(limit, cursor, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -480,7 +480,7 @@ public class BrokersApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("brokersList", localVarResponse);
+          throw getApiException("listBrokers", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -516,7 +516,7 @@ public class BrokersApi {
     }
   }
 
-  private HttpRequest.Builder brokersListRequestBuilder(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listBrokersRequestBuilder(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 

@@ -177,8 +177,8 @@ public class QuotesApi {
    * @return Quote
    * @throws ApiException if fails to make API call
    */
-  public Quote connectionAccountsQuotesGet(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsQuotesGet(id, symbol, assetClass, mode, null);
+  public Quote getConnectionAccountQuote(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return getConnectionAccountQuote(id, symbol, assetClass, mode, null);
   }
 
   /**
@@ -192,8 +192,8 @@ public class QuotesApi {
    * @return Quote
    * @throws ApiException if fails to make API call
    */
-  public Quote connectionAccountsQuotesGet(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    ApiResponse<Quote> localVarResponse = connectionAccountsQuotesGetWithHttpInfo(id, symbol, assetClass, mode, headers);
+  public Quote getConnectionAccountQuote(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    ApiResponse<Quote> localVarResponse = getConnectionAccountQuoteWithHttpInfo(id, symbol, assetClass, mode, headers);
     return localVarResponse.getData();
   }
 
@@ -207,8 +207,8 @@ public class QuotesApi {
    * @return ApiResponse&lt;Quote&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Quote> connectionAccountsQuotesGetWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsQuotesGetWithHttpInfo(id, symbol, assetClass, mode, null);
+  public ApiResponse<Quote> getConnectionAccountQuoteWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return getConnectionAccountQuoteWithHttpInfo(id, symbol, assetClass, mode, null);
   }
 
   /**
@@ -222,8 +222,8 @@ public class QuotesApi {
    * @return ApiResponse&lt;Quote&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Quote> connectionAccountsQuotesGetWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsQuotesGetRequestBuilder(id, symbol, assetClass, mode, headers);
+  public ApiResponse<Quote> getConnectionAccountQuoteWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getConnectionAccountQuoteRequestBuilder(id, symbol, assetClass, mode, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -234,7 +234,7 @@ public class QuotesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsQuotesGet", localVarResponse);
+          throw getApiException("getConnectionAccountQuote", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -270,14 +270,14 @@ public class QuotesApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsQuotesGetRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getConnectionAccountQuoteRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsQuotesGet");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getConnectionAccountQuote");
     }
     // verify the required parameter 'symbol' is set
     if (symbol == null) {
-      throw new ApiException(400, "Missing the required parameter 'symbol' when calling connectionAccountsQuotesGet");
+      throw new ApiException(400, "Missing the required parameter 'symbol' when calling getConnectionAccountQuote");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -330,8 +330,8 @@ public class QuotesApi {
    * @return QuoteList
    * @throws ApiException if fails to make API call
    */
-  public QuoteList connectionAccountsQuotesList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsQuotesList(id, symbols, assetClass, mode, null);
+  public QuoteList listConnectionAccountQuotes(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return listConnectionAccountQuotes(id, symbols, assetClass, mode, null);
   }
 
   /**
@@ -345,8 +345,8 @@ public class QuotesApi {
    * @return QuoteList
    * @throws ApiException if fails to make API call
    */
-  public QuoteList connectionAccountsQuotesList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    ApiResponse<QuoteList> localVarResponse = connectionAccountsQuotesListWithHttpInfo(id, symbols, assetClass, mode, headers);
+  public QuoteList listConnectionAccountQuotes(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    ApiResponse<QuoteList> localVarResponse = listConnectionAccountQuotesWithHttpInfo(id, symbols, assetClass, mode, headers);
     return localVarResponse.getData();
   }
 
@@ -360,8 +360,8 @@ public class QuotesApi {
    * @return ApiResponse&lt;QuoteList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<QuoteList> connectionAccountsQuotesListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsQuotesListWithHttpInfo(id, symbols, assetClass, mode, null);
+  public ApiResponse<QuoteList> listConnectionAccountQuotesWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return listConnectionAccountQuotesWithHttpInfo(id, symbols, assetClass, mode, null);
   }
 
   /**
@@ -375,8 +375,8 @@ public class QuotesApi {
    * @return ApiResponse&lt;QuoteList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<QuoteList> connectionAccountsQuotesListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsQuotesListRequestBuilder(id, symbols, assetClass, mode, headers);
+  public ApiResponse<QuoteList> listConnectionAccountQuotesWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listConnectionAccountQuotesRequestBuilder(id, symbols, assetClass, mode, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -387,7 +387,7 @@ public class QuotesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsQuotesList", localVarResponse);
+          throw getApiException("listConnectionAccountQuotes", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -423,14 +423,14 @@ public class QuotesApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsQuotesListRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listConnectionAccountQuotesRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsQuotesList");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling listConnectionAccountQuotes");
     }
     // verify the required parameter 'symbols' is set
     if (symbols == null) {
-      throw new ApiException(400, "Missing the required parameter 'symbols' when calling connectionAccountsQuotesList");
+      throw new ApiException(400, "Missing the required parameter 'symbols' when calling listConnectionAccountQuotes");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();

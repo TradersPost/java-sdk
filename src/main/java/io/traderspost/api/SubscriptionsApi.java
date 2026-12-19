@@ -184,6 +184,262 @@ public class SubscriptionsApi {
   }
 
   /**
+   * Check a subscription before it goes live
+   * The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the subscription. (required)
+   * @param checkLiveReadinessInput  (optional)
+   * @return LiveReadiness
+   * @throws ApiException if fails to make API call
+   */
+  public LiveReadiness checkSubscriptionLiveReadiness(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput) throws ApiException {
+    return checkSubscriptionLiveReadiness(id, checkLiveReadinessInput, null);
+  }
+
+  /**
+   * Check a subscription before it goes live
+   * The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the subscription. (required)
+   * @param checkLiveReadinessInput  (optional)
+   * @param headers Optional headers to include in the request
+   * @return LiveReadiness
+   * @throws ApiException if fails to make API call
+   */
+  public LiveReadiness checkSubscriptionLiveReadiness(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<LiveReadiness> localVarResponse = checkSubscriptionLiveReadinessWithHttpInfo(id, checkLiveReadinessInput, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Check a subscription before it goes live
+   * The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the subscription. (required)
+   * @param checkLiveReadinessInput  (optional)
+   * @return ApiResponse&lt;LiveReadiness&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<LiveReadiness> checkSubscriptionLiveReadinessWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput) throws ApiException {
+    return checkSubscriptionLiveReadinessWithHttpInfo(id, checkLiveReadinessInput, null);
+  }
+
+  /**
+   * Check a subscription before it goes live
+   * The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the subscription. (required)
+   * @param checkLiveReadinessInput  (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;LiveReadiness&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<LiveReadiness> checkSubscriptionLiveReadinessWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = checkSubscriptionLiveReadinessRequestBuilder(id, checkLiveReadinessInput, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("checkSubscriptionLiveReadiness", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<LiveReadiness>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        LiveReadiness responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LiveReadiness>() {});
+        
+
+        return new ApiResponse<LiveReadiness>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder checkSubscriptionLiveReadinessRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling checkSubscriptionLiveReadiness");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/subscriptions/{id}/live-readiness"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(checkLiveReadinessInput);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Check the futures contracts of the subscriptions
+   * Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+   * @param subscriptionId Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)
+   * @return TickerRolloverCheck
+   * @throws ApiException if fails to make API call
+   */
+  public TickerRolloverCheck checkSubscriptionTickerRollover(@javax.annotation.Nullable UUID subscriptionId) throws ApiException {
+    return checkSubscriptionTickerRollover(subscriptionId, null);
+  }
+
+  /**
+   * Check the futures contracts of the subscriptions
+   * Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+   * @param subscriptionId Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)
+   * @param headers Optional headers to include in the request
+   * @return TickerRolloverCheck
+   * @throws ApiException if fails to make API call
+   */
+  public TickerRolloverCheck checkSubscriptionTickerRollover(@javax.annotation.Nullable UUID subscriptionId, Map<String, String> headers) throws ApiException {
+    ApiResponse<TickerRolloverCheck> localVarResponse = checkSubscriptionTickerRolloverWithHttpInfo(subscriptionId, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Check the futures contracts of the subscriptions
+   * Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+   * @param subscriptionId Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)
+   * @return ApiResponse&lt;TickerRolloverCheck&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<TickerRolloverCheck> checkSubscriptionTickerRolloverWithHttpInfo(@javax.annotation.Nullable UUID subscriptionId) throws ApiException {
+    return checkSubscriptionTickerRolloverWithHttpInfo(subscriptionId, null);
+  }
+
+  /**
+   * Check the futures contracts of the subscriptions
+   * Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+   * @param subscriptionId Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;TickerRolloverCheck&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<TickerRolloverCheck> checkSubscriptionTickerRolloverWithHttpInfo(@javax.annotation.Nullable UUID subscriptionId, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = checkSubscriptionTickerRolloverRequestBuilder(subscriptionId, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("checkSubscriptionTickerRollover", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<TickerRolloverCheck>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        TickerRolloverCheck responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<TickerRolloverCheck>() {});
+        
+
+        return new ApiResponse<TickerRolloverCheck>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder checkSubscriptionTickerRolloverRequestBuilder(@javax.annotation.Nullable UUID subscriptionId, Map<String, String> headers) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/subscriptions/ticker-rollover";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "subscription_id";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("subscription_id", subscriptionId));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Create a subscription
    * Connects a strategy to a broker account: one of your own, or one of another account that you may subscribe to (list those with &#x60;GET /v1/strategies?owned&#x3D;false&#x60;: the owner made it subscribable, and it is public, unlisted (reached by its id) or shared with you). Any other strategy is &#x60;strategy_unavailable&#x60;. Another account&#39;s strategy needs a broker that allows subscribing to other accounts&#39; strategies, and the subscription is still yours: its settings, the broker account it trades through and whether it is on are yours to change, and it is turned off if the owner removes your access or stops sharing the strategy. A live subscription also needs the write:trading:live scope, and a paper subscription that submits its own orders the write:trading:paper scope. Send &#x60;enabled&#x60; as false to create it disabled. With &#x60;dry_run&#x3D;true&#x60; nothing is saved and the answer is not the subscription: it is &#x60;would_create&#x60;, with the strategy_id, connection_account_id, mode and enabled as read, the settings as sent in &#x60;fields&#x60;, and &#x60;dropped_exit_legs&#x60;; there is no id and no trade_configuration. When the broker cannot attach the strategy&#39;s exit orders to entry orders the subscription is created without them and &#x60;dropped_exit_legs&#x60; says which. There is no check against a duplicate: a create that runs twice makes two subscriptions, and each signal then trades twice. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the subscriptions first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
    * @param createSubscriptionInput  (required)
@@ -192,8 +448,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsCreatePreviewed
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsCreatePreviewed subscriptionsCreate(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsCreate(createSubscriptionInput, idempotencyKey, dryRun, null);
+  public SubscriptionsCreatePreviewed createSubscription(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return createSubscription(createSubscriptionInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -206,8 +462,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsCreatePreviewed
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsCreatePreviewed subscriptionsCreate(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<SubscriptionsCreatePreviewed> localVarResponse = subscriptionsCreateWithHttpInfo(createSubscriptionInput, idempotencyKey, dryRun, headers);
+  public SubscriptionsCreatePreviewed createSubscription(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<SubscriptionsCreatePreviewed> localVarResponse = createSubscriptionWithHttpInfo(createSubscriptionInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -220,8 +476,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsCreatePreviewed&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsCreatePreviewed> subscriptionsCreateWithHttpInfo(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsCreateWithHttpInfo(createSubscriptionInput, idempotencyKey, dryRun, null);
+  public ApiResponse<SubscriptionsCreatePreviewed> createSubscriptionWithHttpInfo(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return createSubscriptionWithHttpInfo(createSubscriptionInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -234,8 +490,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsCreatePreviewed&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsCreatePreviewed> subscriptionsCreateWithHttpInfo(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsCreateRequestBuilder(createSubscriptionInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<SubscriptionsCreatePreviewed> createSubscriptionWithHttpInfo(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createSubscriptionRequestBuilder(createSubscriptionInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -246,7 +502,7 @@ public class SubscriptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsCreate", localVarResponse);
+          throw getApiException("createSubscription", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -282,10 +538,10 @@ public class SubscriptionsApi {
     }
   }
 
-  private HttpRequest.Builder subscriptionsCreateRequestBuilder(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder createSubscriptionRequestBuilder(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'createSubscriptionInput' is set
     if (createSubscriptionInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'createSubscriptionInput' when calling subscriptionsCreate");
+      throw new ApiException(400, "Missing the required parameter 'createSubscriptionInput' when calling createSubscription");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -341,8 +597,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsDeleteOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsDeleteOutcome subscriptionsDelete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsDelete(id, idempotencyKey, dryRun, null);
+  public SubscriptionsDeleteOutcome deleteSubscription(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteSubscription(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -355,8 +611,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsDeleteOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsDeleteOutcome subscriptionsDelete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<SubscriptionsDeleteOutcome> localVarResponse = subscriptionsDeleteWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public SubscriptionsDeleteOutcome deleteSubscription(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<SubscriptionsDeleteOutcome> localVarResponse = deleteSubscriptionWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -369,8 +625,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsDeleteOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsDeleteOutcome> subscriptionsDeleteWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsDeleteWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<SubscriptionsDeleteOutcome> deleteSubscriptionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteSubscriptionWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -383,8 +639,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsDeleteOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsDeleteOutcome> subscriptionsDeleteWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsDeleteRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<SubscriptionsDeleteOutcome> deleteSubscriptionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteSubscriptionRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -395,7 +651,7 @@ public class SubscriptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsDelete", localVarResponse);
+          throw getApiException("deleteSubscription", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -431,10 +687,10 @@ public class SubscriptionsApi {
     }
   }
 
-  private HttpRequest.Builder subscriptionsDeleteRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder deleteSubscriptionRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling subscriptionsDelete");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteSubscription");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -485,8 +741,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsDeleteManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsDeleteManyOutcome subscriptionsDeleteMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsDeleteMany(idsInput, idempotencyKey, dryRun, null);
+  public SubscriptionsDeleteManyOutcome deleteSubscriptions(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteSubscriptions(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -499,8 +755,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsDeleteManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsDeleteManyOutcome subscriptionsDeleteMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<SubscriptionsDeleteManyOutcome> localVarResponse = subscriptionsDeleteManyWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
+  public SubscriptionsDeleteManyOutcome deleteSubscriptions(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<SubscriptionsDeleteManyOutcome> localVarResponse = deleteSubscriptionsWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -513,8 +769,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsDeleteManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsDeleteManyOutcome> subscriptionsDeleteManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsDeleteManyWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<SubscriptionsDeleteManyOutcome> deleteSubscriptionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteSubscriptionsWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -527,8 +783,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsDeleteManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsDeleteManyOutcome> subscriptionsDeleteManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsDeleteManyRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<SubscriptionsDeleteManyOutcome> deleteSubscriptionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteSubscriptionsRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -539,7 +795,7 @@ public class SubscriptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsDeleteMany", localVarResponse);
+          throw getApiException("deleteSubscriptions", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -575,10 +831,10 @@ public class SubscriptionsApi {
     }
   }
 
-  private HttpRequest.Builder subscriptionsDeleteManyRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder deleteSubscriptionsRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'idsInput' is set
     if (idsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling subscriptionsDeleteMany");
+      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling deleteSubscriptions");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -634,8 +890,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsDisableOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsDisableOutcome subscriptionsDisable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsDisable(id, idempotencyKey, dryRun, null);
+  public SubscriptionsDisableOutcome disableSubscription(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableSubscription(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -648,8 +904,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsDisableOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsDisableOutcome subscriptionsDisable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<SubscriptionsDisableOutcome> localVarResponse = subscriptionsDisableWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public SubscriptionsDisableOutcome disableSubscription(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<SubscriptionsDisableOutcome> localVarResponse = disableSubscriptionWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -662,8 +918,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsDisableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsDisableOutcome> subscriptionsDisableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsDisableWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<SubscriptionsDisableOutcome> disableSubscriptionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableSubscriptionWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -676,8 +932,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsDisableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsDisableOutcome> subscriptionsDisableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsDisableRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<SubscriptionsDisableOutcome> disableSubscriptionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = disableSubscriptionRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -688,7 +944,7 @@ public class SubscriptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsDisable", localVarResponse);
+          throw getApiException("disableSubscription", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -724,10 +980,10 @@ public class SubscriptionsApi {
     }
   }
 
-  private HttpRequest.Builder subscriptionsDisableRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder disableSubscriptionRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling subscriptionsDisable");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling disableSubscription");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -778,8 +1034,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsDisableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsDisableManyOutcome subscriptionsDisableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsDisableMany(idsInput, idempotencyKey, dryRun, null);
+  public SubscriptionsDisableManyOutcome disableSubscriptions(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableSubscriptions(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -792,8 +1048,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsDisableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsDisableManyOutcome subscriptionsDisableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<SubscriptionsDisableManyOutcome> localVarResponse = subscriptionsDisableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
+  public SubscriptionsDisableManyOutcome disableSubscriptions(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<SubscriptionsDisableManyOutcome> localVarResponse = disableSubscriptionsWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -806,8 +1062,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsDisableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsDisableManyOutcome> subscriptionsDisableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsDisableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<SubscriptionsDisableManyOutcome> disableSubscriptionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableSubscriptionsWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -820,8 +1076,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsDisableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsDisableManyOutcome> subscriptionsDisableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsDisableManyRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<SubscriptionsDisableManyOutcome> disableSubscriptionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = disableSubscriptionsRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -832,7 +1088,7 @@ public class SubscriptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsDisableMany", localVarResponse);
+          throw getApiException("disableSubscriptions", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -868,10 +1124,10 @@ public class SubscriptionsApi {
     }
   }
 
-  private HttpRequest.Builder subscriptionsDisableManyRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder disableSubscriptionsRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'idsInput' is set
     if (idsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling subscriptionsDisableMany");
+      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling disableSubscriptions");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -927,8 +1183,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsEnableOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsEnableOutcome subscriptionsEnable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsEnable(id, idempotencyKey, dryRun, null);
+  public SubscriptionsEnableOutcome enableSubscription(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableSubscription(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -941,8 +1197,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsEnableOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsEnableOutcome subscriptionsEnable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<SubscriptionsEnableOutcome> localVarResponse = subscriptionsEnableWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public SubscriptionsEnableOutcome enableSubscription(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<SubscriptionsEnableOutcome> localVarResponse = enableSubscriptionWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -955,8 +1211,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsEnableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsEnableOutcome> subscriptionsEnableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsEnableWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<SubscriptionsEnableOutcome> enableSubscriptionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableSubscriptionWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -969,8 +1225,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsEnableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsEnableOutcome> subscriptionsEnableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsEnableRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<SubscriptionsEnableOutcome> enableSubscriptionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = enableSubscriptionRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -981,7 +1237,7 @@ public class SubscriptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsEnable", localVarResponse);
+          throw getApiException("enableSubscription", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1017,10 +1273,10 @@ public class SubscriptionsApi {
     }
   }
 
-  private HttpRequest.Builder subscriptionsEnableRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder enableSubscriptionRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling subscriptionsEnable");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling enableSubscription");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1071,8 +1327,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsEnableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsEnableManyOutcome subscriptionsEnableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsEnableMany(idsInput, idempotencyKey, dryRun, null);
+  public SubscriptionsEnableManyOutcome enableSubscriptions(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableSubscriptions(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1085,8 +1341,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsEnableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsEnableManyOutcome subscriptionsEnableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<SubscriptionsEnableManyOutcome> localVarResponse = subscriptionsEnableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
+  public SubscriptionsEnableManyOutcome enableSubscriptions(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<SubscriptionsEnableManyOutcome> localVarResponse = enableSubscriptionsWithHttpInfo(idsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -1099,8 +1355,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsEnableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsEnableManyOutcome> subscriptionsEnableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return subscriptionsEnableManyWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<SubscriptionsEnableManyOutcome> enableSubscriptionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableSubscriptionsWithHttpInfo(idsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1113,8 +1369,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsEnableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsEnableManyOutcome> subscriptionsEnableManyWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsEnableManyRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<SubscriptionsEnableManyOutcome> enableSubscriptionsWithHttpInfo(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = enableSubscriptionsRequestBuilder(idsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1125,7 +1381,7 @@ public class SubscriptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsEnableMany", localVarResponse);
+          throw getApiException("enableSubscriptions", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1161,10 +1417,10 @@ public class SubscriptionsApi {
     }
   }
 
-  private HttpRequest.Builder subscriptionsEnableManyRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder enableSubscriptionsRequestBuilder(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'idsInput' is set
     if (idsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling subscriptionsEnableMany");
+      throw new ApiException(400, "Missing the required parameter 'idsInput' when calling enableSubscriptions");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1218,8 +1474,8 @@ public class SubscriptionsApi {
    * @return Subscription
    * @throws ApiException if fails to make API call
    */
-  public Subscription subscriptionsGet(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return subscriptionsGet(id, null);
+  public Subscription getSubscription(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getSubscription(id, null);
   }
 
   /**
@@ -1230,8 +1486,8 @@ public class SubscriptionsApi {
    * @return Subscription
    * @throws ApiException if fails to make API call
    */
-  public Subscription subscriptionsGet(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    ApiResponse<Subscription> localVarResponse = subscriptionsGetWithHttpInfo(id, headers);
+  public Subscription getSubscription(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    ApiResponse<Subscription> localVarResponse = getSubscriptionWithHttpInfo(id, headers);
     return localVarResponse.getData();
   }
 
@@ -1242,8 +1498,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;Subscription&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Subscription> subscriptionsGetWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return subscriptionsGetWithHttpInfo(id, null);
+  public ApiResponse<Subscription> getSubscriptionWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getSubscriptionWithHttpInfo(id, null);
   }
 
   /**
@@ -1254,8 +1510,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;Subscription&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Subscription> subscriptionsGetWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsGetRequestBuilder(id, headers);
+  public ApiResponse<Subscription> getSubscriptionWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getSubscriptionRequestBuilder(id, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1266,7 +1522,7 @@ public class SubscriptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsGet", localVarResponse);
+          throw getApiException("getSubscription", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1302,10 +1558,10 @@ public class SubscriptionsApi {
     }
   }
 
-  private HttpRequest.Builder subscriptionsGetRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getSubscriptionRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling subscriptionsGet");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getSubscription");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1348,8 +1604,8 @@ public class SubscriptionsApi {
    * @return SubscriptionList
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionList subscriptionsList(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return subscriptionsList(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, null);
+  public SubscriptionList listSubscriptions(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listSubscriptions(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, null);
   }
 
   /**
@@ -1372,8 +1628,8 @@ public class SubscriptionsApi {
    * @return SubscriptionList
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionList subscriptionsList(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    ApiResponse<SubscriptionList> localVarResponse = subscriptionsListWithHttpInfo(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, headers);
+  public SubscriptionList listSubscriptions(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<SubscriptionList> localVarResponse = listSubscriptionsWithHttpInfo(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, headers);
     return localVarResponse.getData();
   }
 
@@ -1396,8 +1652,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionList> subscriptionsListWithHttpInfo(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return subscriptionsListWithHttpInfo(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, null);
+  public ApiResponse<SubscriptionList> listSubscriptionsWithHttpInfo(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listSubscriptionsWithHttpInfo(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, null);
   }
 
   /**
@@ -1420,8 +1676,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionList> subscriptionsListWithHttpInfo(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsListRequestBuilder(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, headers);
+  public ApiResponse<SubscriptionList> listSubscriptionsWithHttpInfo(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listSubscriptionsRequestBuilder(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1432,7 +1688,7 @@ public class SubscriptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsList", localVarResponse);
+          throw getApiException("listSubscriptions", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1468,7 +1724,7 @@ public class SubscriptionsApi {
     }
   }
 
-  private HttpRequest.Builder subscriptionsListRequestBuilder(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listSubscriptionsRequestBuilder(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1530,262 +1786,6 @@ public class SubscriptionsApi {
   }
 
   /**
-   * Check a subscription before it goes live
-   * The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the subscription. (required)
-   * @param checkLiveReadinessInput  (optional)
-   * @return LiveReadiness
-   * @throws ApiException if fails to make API call
-   */
-  public LiveReadiness subscriptionsLiveReadinessCheck(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput) throws ApiException {
-    return subscriptionsLiveReadinessCheck(id, checkLiveReadinessInput, null);
-  }
-
-  /**
-   * Check a subscription before it goes live
-   * The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the subscription. (required)
-   * @param checkLiveReadinessInput  (optional)
-   * @param headers Optional headers to include in the request
-   * @return LiveReadiness
-   * @throws ApiException if fails to make API call
-   */
-  public LiveReadiness subscriptionsLiveReadinessCheck(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<LiveReadiness> localVarResponse = subscriptionsLiveReadinessCheckWithHttpInfo(id, checkLiveReadinessInput, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Check a subscription before it goes live
-   * The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the subscription. (required)
-   * @param checkLiveReadinessInput  (optional)
-   * @return ApiResponse&lt;LiveReadiness&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<LiveReadiness> subscriptionsLiveReadinessCheckWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput) throws ApiException {
-    return subscriptionsLiveReadinessCheckWithHttpInfo(id, checkLiveReadinessInput, null);
-  }
-
-  /**
-   * Check a subscription before it goes live
-   * The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the subscription. (required)
-   * @param checkLiveReadinessInput  (optional)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;LiveReadiness&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<LiveReadiness> subscriptionsLiveReadinessCheckWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsLiveReadinessCheckRequestBuilder(id, checkLiveReadinessInput, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsLiveReadinessCheck", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<LiveReadiness>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        LiveReadiness responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LiveReadiness>() {});
-        
-
-        return new ApiResponse<LiveReadiness>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder subscriptionsLiveReadinessCheckRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling subscriptionsLiveReadinessCheck");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/subscriptions/{id}/live-readiness"
-        .replace("{id}", ApiClient.urlEncode(id.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(checkLiveReadinessInput);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Check the futures contracts of the subscriptions
-   * Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-   * @param subscriptionId Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)
-   * @return TickerRolloverCheck
-   * @throws ApiException if fails to make API call
-   */
-  public TickerRolloverCheck subscriptionsTickerRolloverCheck(@javax.annotation.Nullable UUID subscriptionId) throws ApiException {
-    return subscriptionsTickerRolloverCheck(subscriptionId, null);
-  }
-
-  /**
-   * Check the futures contracts of the subscriptions
-   * Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-   * @param subscriptionId Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)
-   * @param headers Optional headers to include in the request
-   * @return TickerRolloverCheck
-   * @throws ApiException if fails to make API call
-   */
-  public TickerRolloverCheck subscriptionsTickerRolloverCheck(@javax.annotation.Nullable UUID subscriptionId, Map<String, String> headers) throws ApiException {
-    ApiResponse<TickerRolloverCheck> localVarResponse = subscriptionsTickerRolloverCheckWithHttpInfo(subscriptionId, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Check the futures contracts of the subscriptions
-   * Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-   * @param subscriptionId Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)
-   * @return ApiResponse&lt;TickerRolloverCheck&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<TickerRolloverCheck> subscriptionsTickerRolloverCheckWithHttpInfo(@javax.annotation.Nullable UUID subscriptionId) throws ApiException {
-    return subscriptionsTickerRolloverCheckWithHttpInfo(subscriptionId, null);
-  }
-
-  /**
-   * Check the futures contracts of the subscriptions
-   * Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-   * @param subscriptionId Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;TickerRolloverCheck&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<TickerRolloverCheck> subscriptionsTickerRolloverCheckWithHttpInfo(@javax.annotation.Nullable UUID subscriptionId, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsTickerRolloverCheckRequestBuilder(subscriptionId, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsTickerRolloverCheck", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<TickerRolloverCheck>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        TickerRolloverCheck responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<TickerRolloverCheck>() {});
-        
-
-        return new ApiResponse<TickerRolloverCheck>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder subscriptionsTickerRolloverCheckRequestBuilder(@javax.annotation.Nullable UUID subscriptionId, Map<String, String> headers) throws ApiException {
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/subscriptions/ticker-rollover";
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "subscription_id";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("subscription_id", subscriptionId));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * Update a subscription
    * Only the members sent change. To switch &#x60;quantity_calculation_method&#x60;, send the new method with its value and the previous method&#39;s member as &#x60;null&#x60; in the same call (&#x60;quantity: null&#x60; when leaving &#x60;fixed_quantity&#x60;). Changing how orders are placed on a subscription that submits its own orders, switching &#x60;auto_submit&#x60; on, and moving it to another connection or mode need the write scope of the mode involved: write:trading:live for live, write:trading:paper for paper. With &#x60;dry_run&#x3D;true&#x60; it changes nothing and answers the subscription as it would be after the change (the same object the write answers) and &#x60;changed&#x60;, the members whose value would change, including ones that were not sent.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
    * @param id The id of the subscription. (required)
@@ -1795,8 +1795,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsUpdateOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsUpdateOutcome subscriptionsUpdate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput) throws ApiException {
-    return subscriptionsUpdate(id, idempotencyKey, dryRun, updateSubscriptionInput, null);
+  public SubscriptionsUpdateOutcome updateSubscription(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput) throws ApiException {
+    return updateSubscription(id, idempotencyKey, dryRun, updateSubscriptionInput, null);
   }
 
   /**
@@ -1810,8 +1810,8 @@ public class SubscriptionsApi {
    * @return SubscriptionsUpdateOutcome
    * @throws ApiException if fails to make API call
    */
-  public SubscriptionsUpdateOutcome subscriptionsUpdate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<SubscriptionsUpdateOutcome> localVarResponse = subscriptionsUpdateWithHttpInfo(id, idempotencyKey, dryRun, updateSubscriptionInput, headers);
+  public SubscriptionsUpdateOutcome updateSubscription(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<SubscriptionsUpdateOutcome> localVarResponse = updateSubscriptionWithHttpInfo(id, idempotencyKey, dryRun, updateSubscriptionInput, headers);
     return localVarResponse.getData();
   }
 
@@ -1825,8 +1825,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsUpdateOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsUpdateOutcome> subscriptionsUpdateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput) throws ApiException {
-    return subscriptionsUpdateWithHttpInfo(id, idempotencyKey, dryRun, updateSubscriptionInput, null);
+  public ApiResponse<SubscriptionsUpdateOutcome> updateSubscriptionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput) throws ApiException {
+    return updateSubscriptionWithHttpInfo(id, idempotencyKey, dryRun, updateSubscriptionInput, null);
   }
 
   /**
@@ -1840,8 +1840,8 @@ public class SubscriptionsApi {
    * @return ApiResponse&lt;SubscriptionsUpdateOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<SubscriptionsUpdateOutcome> subscriptionsUpdateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = subscriptionsUpdateRequestBuilder(id, idempotencyKey, dryRun, updateSubscriptionInput, headers);
+  public ApiResponse<SubscriptionsUpdateOutcome> updateSubscriptionWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateSubscriptionRequestBuilder(id, idempotencyKey, dryRun, updateSubscriptionInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1852,7 +1852,7 @@ public class SubscriptionsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("subscriptionsUpdate", localVarResponse);
+          throw getApiException("updateSubscription", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1888,10 +1888,10 @@ public class SubscriptionsApi {
     }
   }
 
-  private HttpRequest.Builder subscriptionsUpdateRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder updateSubscriptionRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling subscriptionsUpdate");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling updateSubscription");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();

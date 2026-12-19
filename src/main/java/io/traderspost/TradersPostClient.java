@@ -147,7 +147,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public AccountDetails get() throws ApiException {
-            return api.accountGet();
+            return api.getAccount();
         }
     }
 
@@ -167,7 +167,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public Broker get(@javax.annotation.Nonnull String id) throws ApiException {
-            return api.brokersGet(id);
+            return api.getBroker(id);
         }
 
         /**
@@ -179,7 +179,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public BrokerCapabilities getCapabilities(@javax.annotation.Nonnull String id, @javax.annotation.Nullable AssetClass assetClass) throws ApiException {
-            return api.brokersCapabilitiesGet(id, assetClass);
+            return api.getBrokerCapabilities(id, assetClass);
         }
 
         /**
@@ -191,7 +191,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public BrokerList list(@javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.brokersList(limit, cursor);
+            return api.listBrokers(limit, cursor);
         }
     }
 
@@ -214,7 +214,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsDeleteOutcome delete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsDelete(id, mode, idempotencyKey, dryRun);
+            return api.deleteConnectionAccount(id, mode, idempotencyKey, dryRun);
         }
 
         /**
@@ -227,7 +227,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsDeleteManyOutcome deleteMany(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsDeleteMany(connectionAccountsInput, idempotencyKey, dryRun);
+            return api.deleteConnectionAccounts(connectionAccountsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -241,7 +241,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsDisableOutcome disable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput) throws ApiException {
-            return api.connectionAccountsDisable(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
+            return api.disableConnectionAccount(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
         }
 
         /**
@@ -254,7 +254,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsDisableManyOutcome disableMany(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsDisableMany(connectionAccountsInput, idempotencyKey, dryRun);
+            return api.disableConnectionAccounts(connectionAccountsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -268,7 +268,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsEnableOutcome enable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput) throws ApiException {
-            return api.connectionAccountsEnable(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
+            return api.enableConnectionAccount(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
         }
 
         /**
@@ -281,7 +281,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsEnableManyOutcome enableMany(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsEnableMany(connectionAccountsInput, idempotencyKey, dryRun);
+            return api.enableConnectionAccounts(connectionAccountsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -293,7 +293,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccount get(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-            return api.connectionAccountsGet(id, mode);
+            return api.getConnectionAccount(id, mode);
         }
 
         /**
@@ -305,7 +305,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public BrokerAccount getBrokerAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-            return api.connectionAccountsBrokerAccountGet(id, mode);
+            return api.getConnectionAccountBrokerAccount(id, mode);
         }
 
         /**
@@ -321,7 +321,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountList list(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.connectionAccountsList(connectionId, mode, name, broker, limit, cursor);
+            return api.listConnectionAccounts(connectionId, mode, name, broker, limit, cursor);
         }
 
         /**
@@ -335,7 +335,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsLockOutcome lock(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput) throws ApiException {
-            return api.connectionAccountsLock(id, idempotencyKey, dryRun, lockConnectionInput);
+            return api.lockConnectionAccount(id, idempotencyKey, dryRun, lockConnectionInput);
         }
 
         /**
@@ -348,7 +348,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsLockManyOutcome lockMany(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsLockMany(lockConnectionsInput, idempotencyKey, dryRun);
+            return api.lockConnectionAccounts(lockConnectionsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -362,7 +362,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsResetOutcome reset(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsReset(id, resetConnectionAccountInput, idempotencyKey, dryRun);
+            return api.resetConnectionAccount(id, resetConnectionAccountInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -375,7 +375,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionVerification verify(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe) throws ApiException {
-            return api.connectionAccountsVerify(id, mode, probe);
+            return api.verifyConnectionAccount(id, mode, probe);
         }
     }
 
@@ -397,7 +397,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionsCreatePreviewed create(@javax.annotation.Nonnull CreateConnectionInput createConnectionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionsCreate(createConnectionInput, idempotencyKey, dryRun);
+            return api.createConnection(createConnectionInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -410,7 +410,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionsDeleteOutcome delete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionsDelete(id, idempotencyKey, dryRun);
+            return api.deleteConnection(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -423,7 +423,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionsDeleteManyOutcome deleteMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionsDeleteMany(idsInput, idempotencyKey, dryRun);
+            return api.deleteConnections(idsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -436,7 +436,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionsDisableOutcome disable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionsDisable(id, idempotencyKey, dryRun);
+            return api.disableConnection(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -449,7 +449,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionsDisableManyOutcome disableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionsDisableMany(idsInput, idempotencyKey, dryRun);
+            return api.disableConnections(idsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -462,7 +462,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionsEnableOutcome enable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionsEnable(id, idempotencyKey, dryRun);
+            return api.enableConnection(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -475,7 +475,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionsEnableManyOutcome enableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionsEnableMany(idsInput, idempotencyKey, dryRun);
+            return api.enableConnections(idsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -486,7 +486,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public Connection get(@javax.annotation.Nonnull UUID id) throws ApiException {
-            return api.connectionsGet(id);
+            return api.getConnection(id);
         }
 
         /**
@@ -501,7 +501,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionList list(@javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.connectionsList(name, broker, enabled, limit, cursor);
+            return api.listConnections(name, broker, enabled, limit, cursor);
         }
 
         /**
@@ -515,7 +515,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionsLockOutcome lock(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput) throws ApiException {
-            return api.connectionsLock(id, idempotencyKey, dryRun, lockConnectionInput);
+            return api.lockConnection(id, idempotencyKey, dryRun, lockConnectionInput);
         }
 
         /**
@@ -528,7 +528,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionsLockManyOutcome lockMany(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionsLockMany(lockConnectionsInput, idempotencyKey, dryRun);
+            return api.lockConnections(lockConnectionsInput, idempotencyKey, dryRun);
         }
     }
 
@@ -551,7 +551,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public OptionExpirations listExpirations(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-            return api.connectionAccountsOptionsExpirationsList(id, symbol, expirationType, mode);
+            return api.listConnectionAccountOptionExpirations(id, symbol, expirationType, mode);
         }
 
         /**
@@ -568,7 +568,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public OptionStrikes listStrikes(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nonnull String expirationDate, @javax.annotation.Nullable OptionType optionType, @javax.annotation.Nullable Integer strikeCount, @javax.annotation.Nullable ExpirationType expirationType, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-            return api.connectionAccountsOptionsStrikesList(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode);
+            return api.listConnectionAccountOptionStrikes(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode);
         }
     }
 
@@ -592,7 +592,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsOrdersCancelOutcome cancel(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsOrdersCancel(id, orderId, mode, idempotencyKey, dryRun);
+            return api.cancelConnectionAccountOrder(id, orderId, mode, idempotencyKey, dryRun);
         }
 
         /**
@@ -608,7 +608,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsOrdersCancelAllOutcome cancelAll(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsOrdersCancelAll(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
+            return api.cancelAllConnectionAccountOrders(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
         }
 
         /**
@@ -622,7 +622,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsOrdersCreatePreviewed create(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull CreateOrderInput createOrderInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsOrdersCreate(id, createOrderInput, idempotencyKey, dryRun);
+            return api.createConnectionAccountOrder(id, createOrderInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -635,7 +635,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public Order get(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-            return api.connectionAccountsOrdersGet(id, orderId, mode);
+            return api.getConnectionAccountOrder(id, orderId, mode);
         }
 
         /**
@@ -652,7 +652,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public OrderList list(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable OrderStatusFilter status, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.connectionAccountsOrdersList(id, mode, status, symbols, assetClasses, limit, cursor);
+            return api.listConnectionAccountOrders(id, mode, status, symbols, assetClasses, limit, cursor);
         }
 
         /**
@@ -667,7 +667,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsOrdersModifyOutcome modify(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String orderId, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ModifyOrderInput modifyOrderInput) throws ApiException {
-            return api.connectionAccountsOrdersModify(id, orderId, idempotencyKey, dryRun, modifyOrderInput);
+            return api.modifyConnectionAccountOrder(id, orderId, idempotencyKey, dryRun, modifyOrderInput);
         }
     }
 
@@ -692,7 +692,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsPositionsCloseOutcome close(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable AssetClass assetClass, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsPositionsClose(id, symbol, mode, assetClass, idempotencyKey, dryRun);
+            return api.closeConnectionAccountPosition(id, symbol, mode, assetClass, idempotencyKey, dryRun);
         }
 
         /**
@@ -708,7 +708,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public ConnectionAccountsPositionsCloseAllOutcome closeAll(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.connectionAccountsPositionsCloseAll(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
+            return api.closeAllConnectionAccountPositions(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
         }
 
         /**
@@ -722,7 +722,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public Position get(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable AssetClass assetClass) throws ApiException {
-            return api.connectionAccountsPositionsGet(id, symbol, mode, assetClass);
+            return api.getConnectionAccountPosition(id, symbol, mode, assetClass);
         }
 
         /**
@@ -739,7 +739,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public PositionList list(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String symbols, @javax.annotation.Nullable String assetClasses, @javax.annotation.Nullable String quoteCurrency, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.connectionAccountsPositionsList(id, mode, symbols, assetClasses, quoteCurrency, limit, cursor);
+            return api.listConnectionAccountPositions(id, mode, symbols, assetClasses, quoteCurrency, limit, cursor);
         }
     }
 
@@ -762,7 +762,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public Quote get(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbol, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-            return api.connectionAccountsQuotesGet(id, symbol, assetClass, mode);
+            return api.getConnectionAccountQuote(id, symbol, assetClass, mode);
         }
 
         /**
@@ -776,7 +776,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public QuoteList list(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-            return api.connectionAccountsQuotesList(id, symbols, assetClass, mode);
+            return api.listConnectionAccountQuotes(id, symbols, assetClass, mode);
         }
     }
 
@@ -796,7 +796,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SignalBuild build(@javax.annotation.Nonnull BuildSignalInput buildSignalInput) throws ApiException {
-            return api.signalsBuild(buildSignalInput);
+            return api.buildSignal(buildSignalInput);
         }
 
         /**
@@ -807,7 +807,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public Signal get(@javax.annotation.Nonnull UUID id) throws ApiException {
-            return api.signalsGet(id);
+            return api.getSignal(id);
         }
 
         /**
@@ -827,7 +827,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SignalList list(@javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable String status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.signalsList(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor);
+            return api.listSignals(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor);
         }
 
         /**
@@ -840,7 +840,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SignalsSubmitPreviewed submit(@javax.annotation.Nonnull SubmitSignalInput submitSignalInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.signalsSubmit(submitSignalInput, idempotencyKey, dryRun);
+            return api.submitSignal(submitSignalInput, idempotencyKey, dryRun);
         }
     }
 
@@ -862,7 +862,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesCreatePreviewed create(@javax.annotation.Nonnull CreateStrategyInput createStrategyInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.strategiesCreate(createStrategyInput, idempotencyKey, dryRun);
+            return api.createStrategy(createStrategyInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -875,7 +875,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesDeleteOutcome delete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.strategiesDelete(id, idempotencyKey, dryRun);
+            return api.deleteStrategy(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -889,7 +889,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesAccessDeleteManyOutcome deleteAccessMany(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.strategiesAccessDeleteMany(id, idsInput, idempotencyKey, dryRun);
+            return api.deleteStrategyAccesses(id, idsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -902,7 +902,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesDeleteManyOutcome deleteMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.strategiesDeleteMany(idsInput, idempotencyKey, dryRun);
+            return api.deleteStrategies(idsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -915,7 +915,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesDisableOutcome disable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.strategiesDisable(id, idempotencyKey, dryRun);
+            return api.disableStrategy(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -928,7 +928,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesDisableManyOutcome disableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.strategiesDisableMany(idsInput, idempotencyKey, dryRun);
+            return api.disableStrategies(idsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -941,7 +941,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesEnableOutcome enable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.strategiesEnable(id, idempotencyKey, dryRun);
+            return api.enableStrategy(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -954,7 +954,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesEnableManyOutcome enableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.strategiesEnableMany(idsInput, idempotencyKey, dryRun);
+            return api.enableStrategies(idsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -965,7 +965,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public Strategy get(@javax.annotation.Nonnull UUID id) throws ApiException {
-            return api.strategiesGet(id);
+            return api.getStrategy(id);
         }
 
         /**
@@ -976,7 +976,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public WebhookUrl getWebhook(@javax.annotation.Nonnull UUID id) throws ApiException {
-            return api.strategiesWebhookGet(id);
+            return api.getStrategyWebhook(id);
         }
 
         /**
@@ -990,7 +990,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesAccessGrantOutcome grantAccess(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull GrantStrategyAccessInput grantStrategyAccessInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.strategiesAccessGrant(id, grantStrategyAccessInput, idempotencyKey, dryRun);
+            return api.grantStrategyAccess(id, grantStrategyAccessInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -1012,7 +1012,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategyList list(@javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable String name, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable UUID webhookId, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable String visibility, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.strategiesList(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor);
+            return api.listStrategies(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor);
         }
 
         /**
@@ -1025,7 +1025,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategyAccessList listAccess(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.strategiesAccessList(id, limit, cursor);
+            return api.listStrategyAccess(id, limit, cursor);
         }
 
         /**
@@ -1038,7 +1038,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesWebhookRotateOutcome rotateWebhook(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.strategiesWebhookRotate(id, idempotencyKey, dryRun);
+            return api.rotateStrategyWebhook(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -1052,7 +1052,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StrategiesUpdateOutcome update(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateStrategyInput updateStrategyInput) throws ApiException {
-            return api.strategiesUpdate(id, idempotencyKey, dryRun, updateStrategyInput);
+            return api.updateStrategy(id, idempotencyKey, dryRun, updateStrategyInput);
         }
     }
 
@@ -1072,7 +1072,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public StreamingSession open(@javax.annotation.Nullable CreateStreamingSessionInput createStreamingSessionInput) throws ApiException {
-            return api.streamingSessionsCreate(createStreamingSessionInput);
+            return api.createStreamingSession(createStreamingSessionInput);
         }
     }
 
@@ -1093,7 +1093,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public LiveReadiness checkLiveReadiness(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable CheckLiveReadinessInput checkLiveReadinessInput) throws ApiException {
-            return api.subscriptionsLiveReadinessCheck(id, checkLiveReadinessInput);
+            return api.checkSubscriptionLiveReadiness(id, checkLiveReadinessInput);
         }
 
         /**
@@ -1104,7 +1104,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public TickerRolloverCheck checkTickerRollover(@javax.annotation.Nullable UUID subscriptionId) throws ApiException {
-            return api.subscriptionsTickerRolloverCheck(subscriptionId);
+            return api.checkSubscriptionTickerRollover(subscriptionId);
         }
 
         /**
@@ -1117,7 +1117,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SubscriptionsCreatePreviewed create(@javax.annotation.Nonnull CreateSubscriptionInput createSubscriptionInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.subscriptionsCreate(createSubscriptionInput, idempotencyKey, dryRun);
+            return api.createSubscription(createSubscriptionInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -1130,7 +1130,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SubscriptionsDeleteOutcome delete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.subscriptionsDelete(id, idempotencyKey, dryRun);
+            return api.deleteSubscription(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -1143,7 +1143,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SubscriptionsDeleteManyOutcome deleteMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.subscriptionsDeleteMany(idsInput, idempotencyKey, dryRun);
+            return api.deleteSubscriptions(idsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -1156,7 +1156,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SubscriptionsDisableOutcome disable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.subscriptionsDisable(id, idempotencyKey, dryRun);
+            return api.disableSubscription(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -1169,7 +1169,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SubscriptionsDisableManyOutcome disableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.subscriptionsDisableMany(idsInput, idempotencyKey, dryRun);
+            return api.disableSubscriptions(idsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -1182,7 +1182,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SubscriptionsEnableOutcome enable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.subscriptionsEnable(id, idempotencyKey, dryRun);
+            return api.enableSubscription(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -1195,7 +1195,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SubscriptionsEnableManyOutcome enableMany(@javax.annotation.Nonnull IdsInput idsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.subscriptionsEnableMany(idsInput, idempotencyKey, dryRun);
+            return api.enableSubscriptions(idsInput, idempotencyKey, dryRun);
         }
 
         /**
@@ -1206,7 +1206,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public Subscription get(@javax.annotation.Nonnull UUID id) throws ApiException {
-            return api.subscriptionsGet(id);
+            return api.getSubscription(id);
         }
 
         /**
@@ -1229,7 +1229,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SubscriptionList list(@javax.annotation.Nullable String name, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable Boolean owned, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable Boolean allowAnyTicker, @javax.annotation.Nullable Boolean enabled, @javax.annotation.Nullable ListOrder orderBy, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.subscriptionsList(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor);
+            return api.listSubscriptions(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor);
         }
 
         /**
@@ -1243,7 +1243,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public SubscriptionsUpdateOutcome update(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateSubscriptionInput updateSubscriptionInput) throws ApiException {
-            return api.subscriptionsUpdate(id, idempotencyKey, dryRun, updateSubscriptionInput);
+            return api.updateSubscription(id, idempotencyKey, dryRun, updateSubscriptionInput);
         }
     }
 
@@ -1263,7 +1263,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public Ticker get(@javax.annotation.Nonnull UUID id) throws ApiException {
-            return api.tickersGet(id);
+            return api.getTicker(id);
         }
 
         /**
@@ -1281,7 +1281,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public TickerList list(@javax.annotation.Nullable String query, @javax.annotation.Nullable Exchange exchange, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean includeContracts, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.tickersList(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor);
+            return api.listTickers(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor);
         }
     }
 
@@ -1303,7 +1303,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public TradesApproveOutcome approve(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.tradesApprove(id, idempotencyKey, dryRun);
+            return api.approveTrade(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -1314,7 +1314,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public Trade get(@javax.annotation.Nonnull UUID id) throws ApiException {
-            return api.tradesGet(id);
+            return api.getTrade(id);
         }
 
         /**
@@ -1339,7 +1339,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public TradeList list(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-            return api.tradesList(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor);
+            return api.listTrades(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor);
         }
 
         /**
@@ -1352,7 +1352,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public TradesMarkReadOutcome markRead(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.tradesMarkRead(id, idempotencyKey, dryRun);
+            return api.markTradeRead(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -1365,7 +1365,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public TradesRejectOutcome reject(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.tradesReject(id, idempotencyKey, dryRun);
+            return api.rejectTrade(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -1378,7 +1378,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public TradesRetryOutcome retry(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.tradesRetry(id, idempotencyKey, dryRun);
+            return api.retryTrade(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -1391,7 +1391,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public TradesUnqueueOutcome unqueue(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-            return api.tradesUnqueue(id, idempotencyKey, dryRun);
+            return api.unqueueTrade(id, idempotencyKey, dryRun);
         }
 
         /**
@@ -1405,7 +1405,7 @@ public final class TradersPostClient {
          * @throws ApiException if fails to make API call
          */
         public TradesUpdateOutcome update(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput) throws ApiException {
-            return api.tradesUpdate(id, idempotencyKey, dryRun, updateTradeInput);
+            return api.updateTrade(id, idempotencyKey, dryRun, updateTradeInput);
         }
     }
 }

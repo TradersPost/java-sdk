@@ -185,8 +185,8 @@ public class TradesApi {
    * @return TradesApproveOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesApproveOutcome tradesApprove(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return tradesApprove(id, idempotencyKey, dryRun, null);
+  public TradesApproveOutcome approveTrade(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return approveTrade(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -199,8 +199,8 @@ public class TradesApi {
    * @return TradesApproveOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesApproveOutcome tradesApprove(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<TradesApproveOutcome> localVarResponse = tradesApproveWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public TradesApproveOutcome approveTrade(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<TradesApproveOutcome> localVarResponse = approveTradeWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -213,8 +213,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesApproveOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesApproveOutcome> tradesApproveWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return tradesApproveWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<TradesApproveOutcome> approveTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return approveTradeWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -227,8 +227,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesApproveOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesApproveOutcome> tradesApproveWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = tradesApproveRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<TradesApproveOutcome> approveTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = approveTradeRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -239,7 +239,7 @@ public class TradesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("tradesApprove", localVarResponse);
+          throw getApiException("approveTrade", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -275,10 +275,10 @@ public class TradesApi {
     }
   }
 
-  private HttpRequest.Builder tradesApproveRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder approveTradeRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling tradesApprove");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling approveTrade");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -327,8 +327,8 @@ public class TradesApi {
    * @return Trade
    * @throws ApiException if fails to make API call
    */
-  public Trade tradesGet(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return tradesGet(id, null);
+  public Trade getTrade(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getTrade(id, null);
   }
 
   /**
@@ -339,8 +339,8 @@ public class TradesApi {
    * @return Trade
    * @throws ApiException if fails to make API call
    */
-  public Trade tradesGet(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    ApiResponse<Trade> localVarResponse = tradesGetWithHttpInfo(id, headers);
+  public Trade getTrade(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    ApiResponse<Trade> localVarResponse = getTradeWithHttpInfo(id, headers);
     return localVarResponse.getData();
   }
 
@@ -351,8 +351,8 @@ public class TradesApi {
    * @return ApiResponse&lt;Trade&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Trade> tradesGetWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
-    return tradesGetWithHttpInfo(id, null);
+  public ApiResponse<Trade> getTradeWithHttpInfo(@javax.annotation.Nonnull UUID id) throws ApiException {
+    return getTradeWithHttpInfo(id, null);
   }
 
   /**
@@ -363,8 +363,8 @@ public class TradesApi {
    * @return ApiResponse&lt;Trade&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Trade> tradesGetWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = tradesGetRequestBuilder(id, headers);
+  public ApiResponse<Trade> getTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getTradeRequestBuilder(id, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -375,7 +375,7 @@ public class TradesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("tradesGet", localVarResponse);
+          throw getApiException("getTrade", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -411,10 +411,10 @@ public class TradesApi {
     }
   }
 
-  private HttpRequest.Builder tradesGetRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getTradeRequestBuilder(@javax.annotation.Nonnull UUID id, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling tradesGet");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getTrade");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -459,8 +459,8 @@ public class TradesApi {
    * @return TradeList
    * @throws ApiException if fails to make API call
    */
-  public TradeList tradesList(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return tradesList(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, null);
+  public TradeList listTrades(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listTrades(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, null);
   }
 
   /**
@@ -485,8 +485,8 @@ public class TradesApi {
    * @return TradeList
    * @throws ApiException if fails to make API call
    */
-  public TradeList tradesList(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    ApiResponse<TradeList> localVarResponse = tradesListWithHttpInfo(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, headers);
+  public TradeList listTrades(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<TradeList> localVarResponse = listTradesWithHttpInfo(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, headers);
     return localVarResponse.getData();
   }
 
@@ -511,8 +511,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradeList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradeList> tradesListWithHttpInfo(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return tradesListWithHttpInfo(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, null);
+  public ApiResponse<TradeList> listTradesWithHttpInfo(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listTradesWithHttpInfo(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, null);
   }
 
   /**
@@ -537,8 +537,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradeList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradeList> tradesListWithHttpInfo(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = tradesListRequestBuilder(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, headers);
+  public ApiResponse<TradeList> listTradesWithHttpInfo(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listTradesRequestBuilder(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -549,7 +549,7 @@ public class TradesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("tradesList", localVarResponse);
+          throw getApiException("listTrades", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -585,7 +585,7 @@ public class TradesApi {
     }
   }
 
-  private HttpRequest.Builder tradesListRequestBuilder(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listTradesRequestBuilder(@javax.annotation.Nullable UUID id, @javax.annotation.Nullable UUID connectionAccountId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable UUID strategyId, @javax.annotation.Nullable UUID subscriptionId, @javax.annotation.Nullable UUID signalId, @javax.annotation.Nullable String symbol, @javax.annotation.Nullable TradeStatus status, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable DateRange dateRange, @javax.annotation.Nullable String start, @javax.annotation.Nullable String end, @javax.annotation.Nullable String fields, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -659,8 +659,8 @@ public class TradesApi {
    * @return TradesMarkReadOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesMarkReadOutcome tradesMarkRead(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return tradesMarkRead(id, idempotencyKey, dryRun, null);
+  public TradesMarkReadOutcome markTradeRead(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return markTradeRead(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -673,8 +673,8 @@ public class TradesApi {
    * @return TradesMarkReadOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesMarkReadOutcome tradesMarkRead(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<TradesMarkReadOutcome> localVarResponse = tradesMarkReadWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public TradesMarkReadOutcome markTradeRead(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<TradesMarkReadOutcome> localVarResponse = markTradeReadWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -687,8 +687,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesMarkReadOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesMarkReadOutcome> tradesMarkReadWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return tradesMarkReadWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<TradesMarkReadOutcome> markTradeReadWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return markTradeReadWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -701,8 +701,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesMarkReadOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesMarkReadOutcome> tradesMarkReadWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = tradesMarkReadRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<TradesMarkReadOutcome> markTradeReadWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = markTradeReadRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -713,7 +713,7 @@ public class TradesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("tradesMarkRead", localVarResponse);
+          throw getApiException("markTradeRead", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -749,10 +749,10 @@ public class TradesApi {
     }
   }
 
-  private HttpRequest.Builder tradesMarkReadRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder markTradeReadRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling tradesMarkRead");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling markTradeRead");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -803,8 +803,8 @@ public class TradesApi {
    * @return TradesRejectOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesRejectOutcome tradesReject(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return tradesReject(id, idempotencyKey, dryRun, null);
+  public TradesRejectOutcome rejectTrade(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return rejectTrade(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -817,8 +817,8 @@ public class TradesApi {
    * @return TradesRejectOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesRejectOutcome tradesReject(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<TradesRejectOutcome> localVarResponse = tradesRejectWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public TradesRejectOutcome rejectTrade(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<TradesRejectOutcome> localVarResponse = rejectTradeWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -831,8 +831,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesRejectOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesRejectOutcome> tradesRejectWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return tradesRejectWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<TradesRejectOutcome> rejectTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return rejectTradeWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -845,8 +845,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesRejectOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesRejectOutcome> tradesRejectWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = tradesRejectRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<TradesRejectOutcome> rejectTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = rejectTradeRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -857,7 +857,7 @@ public class TradesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("tradesReject", localVarResponse);
+          throw getApiException("rejectTrade", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -893,10 +893,10 @@ public class TradesApi {
     }
   }
 
-  private HttpRequest.Builder tradesRejectRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder rejectTradeRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling tradesReject");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling rejectTrade");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -947,8 +947,8 @@ public class TradesApi {
    * @return TradesRetryOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesRetryOutcome tradesRetry(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return tradesRetry(id, idempotencyKey, dryRun, null);
+  public TradesRetryOutcome retryTrade(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return retryTrade(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -961,8 +961,8 @@ public class TradesApi {
    * @return TradesRetryOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesRetryOutcome tradesRetry(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<TradesRetryOutcome> localVarResponse = tradesRetryWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public TradesRetryOutcome retryTrade(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<TradesRetryOutcome> localVarResponse = retryTradeWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -975,8 +975,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesRetryOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesRetryOutcome> tradesRetryWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return tradesRetryWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<TradesRetryOutcome> retryTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return retryTradeWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -989,8 +989,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesRetryOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesRetryOutcome> tradesRetryWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = tradesRetryRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<TradesRetryOutcome> retryTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = retryTradeRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1001,7 +1001,7 @@ public class TradesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("tradesRetry", localVarResponse);
+          throw getApiException("retryTrade", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1037,10 +1037,10 @@ public class TradesApi {
     }
   }
 
-  private HttpRequest.Builder tradesRetryRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder retryTradeRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling tradesRetry");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling retryTrade");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1091,8 +1091,8 @@ public class TradesApi {
    * @return TradesUnqueueOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesUnqueueOutcome tradesUnqueue(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return tradesUnqueue(id, idempotencyKey, dryRun, null);
+  public TradesUnqueueOutcome unqueueTrade(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return unqueueTrade(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1105,8 +1105,8 @@ public class TradesApi {
    * @return TradesUnqueueOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesUnqueueOutcome tradesUnqueue(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<TradesUnqueueOutcome> localVarResponse = tradesUnqueueWithHttpInfo(id, idempotencyKey, dryRun, headers);
+  public TradesUnqueueOutcome unqueueTrade(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<TradesUnqueueOutcome> localVarResponse = unqueueTradeWithHttpInfo(id, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -1119,8 +1119,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesUnqueueOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesUnqueueOutcome> tradesUnqueueWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return tradesUnqueueWithHttpInfo(id, idempotencyKey, dryRun, null);
+  public ApiResponse<TradesUnqueueOutcome> unqueueTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return unqueueTradeWithHttpInfo(id, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1133,8 +1133,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesUnqueueOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesUnqueueOutcome> tradesUnqueueWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = tradesUnqueueRequestBuilder(id, idempotencyKey, dryRun, headers);
+  public ApiResponse<TradesUnqueueOutcome> unqueueTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = unqueueTradeRequestBuilder(id, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1145,7 +1145,7 @@ public class TradesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("tradesUnqueue", localVarResponse);
+          throw getApiException("unqueueTrade", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1181,10 +1181,10 @@ public class TradesApi {
     }
   }
 
-  private HttpRequest.Builder tradesUnqueueRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder unqueueTradeRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling tradesUnqueue");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling unqueueTrade");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1236,8 +1236,8 @@ public class TradesApi {
    * @return TradesUpdateOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesUpdateOutcome tradesUpdate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput) throws ApiException {
-    return tradesUpdate(id, idempotencyKey, dryRun, updateTradeInput, null);
+  public TradesUpdateOutcome updateTrade(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput) throws ApiException {
+    return updateTrade(id, idempotencyKey, dryRun, updateTradeInput, null);
   }
 
   /**
@@ -1251,8 +1251,8 @@ public class TradesApi {
    * @return TradesUpdateOutcome
    * @throws ApiException if fails to make API call
    */
-  public TradesUpdateOutcome tradesUpdate(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<TradesUpdateOutcome> localVarResponse = tradesUpdateWithHttpInfo(id, idempotencyKey, dryRun, updateTradeInput, headers);
+  public TradesUpdateOutcome updateTrade(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<TradesUpdateOutcome> localVarResponse = updateTradeWithHttpInfo(id, idempotencyKey, dryRun, updateTradeInput, headers);
     return localVarResponse.getData();
   }
 
@@ -1266,8 +1266,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesUpdateOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesUpdateOutcome> tradesUpdateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput) throws ApiException {
-    return tradesUpdateWithHttpInfo(id, idempotencyKey, dryRun, updateTradeInput, null);
+  public ApiResponse<TradesUpdateOutcome> updateTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput) throws ApiException {
+    return updateTradeWithHttpInfo(id, idempotencyKey, dryRun, updateTradeInput, null);
   }
 
   /**
@@ -1281,8 +1281,8 @@ public class TradesApi {
    * @return ApiResponse&lt;TradesUpdateOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<TradesUpdateOutcome> tradesUpdateWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = tradesUpdateRequestBuilder(id, idempotencyKey, dryRun, updateTradeInput, headers);
+  public ApiResponse<TradesUpdateOutcome> updateTradeWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateTradeRequestBuilder(id, idempotencyKey, dryRun, updateTradeInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1293,7 +1293,7 @@ public class TradesApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("tradesUpdate", localVarResponse);
+          throw getApiException("updateTrade", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1329,10 +1329,10 @@ public class TradesApi {
     }
   }
 
-  private HttpRequest.Builder tradesUpdateRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder updateTradeRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable UpdateTradeInput updateTradeInput, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling tradesUpdate");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling updateTrade");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();

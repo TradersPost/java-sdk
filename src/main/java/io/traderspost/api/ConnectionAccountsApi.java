@@ -183,143 +183,6 @@ public class ConnectionAccountsApi {
   }
 
   /**
-   * Get the broker account
-   * The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the connection account. (required)
-   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
-   * @return BrokerAccount
-   * @throws ApiException if fails to make API call
-   */
-  public BrokerAccount connectionAccountsBrokerAccountGet(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsBrokerAccountGet(id, mode, null);
-  }
-
-  /**
-   * Get the broker account
-   * The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the connection account. (required)
-   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
-   * @param headers Optional headers to include in the request
-   * @return BrokerAccount
-   * @throws ApiException if fails to make API call
-   */
-  public BrokerAccount connectionAccountsBrokerAccountGet(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    ApiResponse<BrokerAccount> localVarResponse = connectionAccountsBrokerAccountGetWithHttpInfo(id, mode, headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Get the broker account
-   * The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the connection account. (required)
-   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
-   * @return ApiResponse&lt;BrokerAccount&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<BrokerAccount> connectionAccountsBrokerAccountGetWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsBrokerAccountGetWithHttpInfo(id, mode, null);
-  }
-
-  /**
-   * Get the broker account
-   * The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-   * @param id The id of the connection account. (required)
-   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;BrokerAccount&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<BrokerAccount> connectionAccountsBrokerAccountGetWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsBrokerAccountGetRequestBuilder(id, mode, headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      InputStream localVarResponseBody = null;
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsBrokerAccountGet", localVarResponse);
-        }
-        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
-        if (localVarResponseBody == null) {
-          return new ApiResponse<BrokerAccount>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponseBody.readAllBytes());
-        BrokerAccount responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<BrokerAccount>() {});
-        
-
-        return new ApiResponse<BrokerAccount>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-        if (localVarResponseBody != null) {
-          localVarResponseBody.close();
-        }
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder connectionAccountsBrokerAccountGetRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    // verify the required parameter 'id' is set
-    if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsBrokerAccountGet");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/connection-accounts/{id}/broker-account"
-        .replace("{id}", ApiClient.urlEncode(id.toString()));
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "mode";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("mode", mode));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * Delete a connection account
    * Deletes the connection account, and with it the connection record behind it. Send &#x60;mode&#x60; (paper or live) as a query parameter only for an id of a legacy connection that has both. An account with an entry lock cannot be deleted. This cannot be undone. Deleting one mode of an account whose connection record still holds both modes (a legacy record) deletes the whole record, so the account of the other mode goes too, so it needs the trading write scope of every mode the record holds. It needs &#x60;write:config&#x60; and the trading write scope (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) of each side it would stop, as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
    * @param id The id of the connection account. (required)
@@ -329,8 +192,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsDeleteOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsDeleteOutcome connectionAccountsDelete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsDelete(id, mode, idempotencyKey, dryRun, null);
+  public ConnectionAccountsDeleteOutcome deleteConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteConnectionAccount(id, mode, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -344,8 +207,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsDeleteOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsDeleteOutcome connectionAccountsDelete(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsDeleteOutcome> localVarResponse = connectionAccountsDeleteWithHttpInfo(id, mode, idempotencyKey, dryRun, headers);
+  public ConnectionAccountsDeleteOutcome deleteConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsDeleteOutcome> localVarResponse = deleteConnectionAccountWithHttpInfo(id, mode, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -359,8 +222,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsDeleteOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsDeleteOutcome> connectionAccountsDeleteWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsDeleteWithHttpInfo(id, mode, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionAccountsDeleteOutcome> deleteConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteConnectionAccountWithHttpInfo(id, mode, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -374,8 +237,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsDeleteOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsDeleteOutcome> connectionAccountsDeleteWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsDeleteRequestBuilder(id, mode, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionAccountsDeleteOutcome> deleteConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteConnectionAccountRequestBuilder(id, mode, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -386,7 +249,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsDelete", localVarResponse);
+          throw getApiException("deleteConnectionAccount", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -422,10 +285,10 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsDeleteRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder deleteConnectionAccountRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsDelete");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteConnectionAccount");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -478,8 +341,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsDeleteManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsDeleteManyOutcome connectionAccountsDeleteMany(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsDeleteMany(connectionAccountsInput, idempotencyKey, dryRun, null);
+  public ConnectionAccountsDeleteManyOutcome deleteConnectionAccounts(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteConnectionAccounts(connectionAccountsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -492,8 +355,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsDeleteManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsDeleteManyOutcome connectionAccountsDeleteMany(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsDeleteManyOutcome> localVarResponse = connectionAccountsDeleteManyWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, headers);
+  public ConnectionAccountsDeleteManyOutcome deleteConnectionAccounts(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsDeleteManyOutcome> localVarResponse = deleteConnectionAccountsWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -506,8 +369,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsDeleteManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsDeleteManyOutcome> connectionAccountsDeleteManyWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsDeleteManyWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionAccountsDeleteManyOutcome> deleteConnectionAccountsWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return deleteConnectionAccountsWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -520,8 +383,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsDeleteManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsDeleteManyOutcome> connectionAccountsDeleteManyWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsDeleteManyRequestBuilder(connectionAccountsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionAccountsDeleteManyOutcome> deleteConnectionAccountsWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteConnectionAccountsRequestBuilder(connectionAccountsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -532,7 +395,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsDeleteMany", localVarResponse);
+          throw getApiException("deleteConnectionAccounts", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -568,10 +431,10 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsDeleteManyRequestBuilder(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder deleteConnectionAccountsRequestBuilder(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'connectionAccountsInput' is set
     if (connectionAccountsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'connectionAccountsInput' when calling connectionAccountsDeleteMany");
+      throw new ApiException(400, "Missing the required parameter 'connectionAccountsInput' when calling deleteConnectionAccounts");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -628,8 +491,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsDisableOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsDisableOutcome connectionAccountsDisable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput) throws ApiException {
-    return connectionAccountsDisable(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, null);
+  public ConnectionAccountsDisableOutcome disableConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput) throws ApiException {
+    return disableConnectionAccount(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, null);
   }
 
   /**
@@ -643,8 +506,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsDisableOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsDisableOutcome connectionAccountsDisable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsDisableOutcome> localVarResponse = connectionAccountsDisableWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, headers);
+  public ConnectionAccountsDisableOutcome disableConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsDisableOutcome> localVarResponse = disableConnectionAccountWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, headers);
     return localVarResponse.getData();
   }
 
@@ -658,8 +521,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsDisableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsDisableOutcome> connectionAccountsDisableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput) throws ApiException {
-    return connectionAccountsDisableWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, null);
+  public ApiResponse<ConnectionAccountsDisableOutcome> disableConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput) throws ApiException {
+    return disableConnectionAccountWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, null);
   }
 
   /**
@@ -673,8 +536,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsDisableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsDisableOutcome> connectionAccountsDisableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsDisableRequestBuilder(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, headers);
+  public ApiResponse<ConnectionAccountsDisableOutcome> disableConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = disableConnectionAccountRequestBuilder(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -685,7 +548,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsDisable", localVarResponse);
+          throw getApiException("disableConnectionAccount", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -721,10 +584,10 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsDisableRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder disableConnectionAccountRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsDisable");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling disableConnectionAccount");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -781,8 +644,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsDisableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsDisableManyOutcome connectionAccountsDisableMany(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsDisableMany(connectionAccountsInput, idempotencyKey, dryRun, null);
+  public ConnectionAccountsDisableManyOutcome disableConnectionAccounts(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableConnectionAccounts(connectionAccountsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -795,8 +658,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsDisableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsDisableManyOutcome connectionAccountsDisableMany(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsDisableManyOutcome> localVarResponse = connectionAccountsDisableManyWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, headers);
+  public ConnectionAccountsDisableManyOutcome disableConnectionAccounts(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsDisableManyOutcome> localVarResponse = disableConnectionAccountsWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -809,8 +672,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsDisableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsDisableManyOutcome> connectionAccountsDisableManyWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsDisableManyWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionAccountsDisableManyOutcome> disableConnectionAccountsWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return disableConnectionAccountsWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -823,8 +686,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsDisableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsDisableManyOutcome> connectionAccountsDisableManyWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsDisableManyRequestBuilder(connectionAccountsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionAccountsDisableManyOutcome> disableConnectionAccountsWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = disableConnectionAccountsRequestBuilder(connectionAccountsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -835,7 +698,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsDisableMany", localVarResponse);
+          throw getApiException("disableConnectionAccounts", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -871,10 +734,10 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsDisableManyRequestBuilder(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder disableConnectionAccountsRequestBuilder(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'connectionAccountsInput' is set
     if (connectionAccountsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'connectionAccountsInput' when calling connectionAccountsDisableMany");
+      throw new ApiException(400, "Missing the required parameter 'connectionAccountsInput' when calling disableConnectionAccounts");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -931,8 +794,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsEnableOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsEnableOutcome connectionAccountsEnable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput) throws ApiException {
-    return connectionAccountsEnable(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, null);
+  public ConnectionAccountsEnableOutcome enableConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput) throws ApiException {
+    return enableConnectionAccount(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, null);
   }
 
   /**
@@ -946,8 +809,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsEnableOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsEnableOutcome connectionAccountsEnable(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsEnableOutcome> localVarResponse = connectionAccountsEnableWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, headers);
+  public ConnectionAccountsEnableOutcome enableConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsEnableOutcome> localVarResponse = enableConnectionAccountWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, headers);
     return localVarResponse.getData();
   }
 
@@ -961,8 +824,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsEnableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsEnableOutcome> connectionAccountsEnableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput) throws ApiException {
-    return connectionAccountsEnableWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, null);
+  public ApiResponse<ConnectionAccountsEnableOutcome> enableConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput) throws ApiException {
+    return enableConnectionAccountWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, null);
   }
 
   /**
@@ -976,8 +839,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsEnableOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsEnableOutcome> connectionAccountsEnableWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsEnableRequestBuilder(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, headers);
+  public ApiResponse<ConnectionAccountsEnableOutcome> enableConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = enableConnectionAccountRequestBuilder(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -988,7 +851,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsEnable", localVarResponse);
+          throw getApiException("enableConnectionAccount", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1024,10 +887,10 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsEnableRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder enableConnectionAccountRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable ConnectionAccountModeBodyInput connectionAccountModeBodyInput, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsEnable");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling enableConnectionAccount");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1084,8 +947,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsEnableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsEnableManyOutcome connectionAccountsEnableMany(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsEnableMany(connectionAccountsInput, idempotencyKey, dryRun, null);
+  public ConnectionAccountsEnableManyOutcome enableConnectionAccounts(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableConnectionAccounts(connectionAccountsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1098,8 +961,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsEnableManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsEnableManyOutcome connectionAccountsEnableMany(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsEnableManyOutcome> localVarResponse = connectionAccountsEnableManyWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, headers);
+  public ConnectionAccountsEnableManyOutcome enableConnectionAccounts(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsEnableManyOutcome> localVarResponse = enableConnectionAccountsWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -1112,8 +975,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsEnableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsEnableManyOutcome> connectionAccountsEnableManyWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsEnableManyWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionAccountsEnableManyOutcome> enableConnectionAccountsWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return enableConnectionAccountsWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1126,8 +989,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsEnableManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsEnableManyOutcome> connectionAccountsEnableManyWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsEnableManyRequestBuilder(connectionAccountsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionAccountsEnableManyOutcome> enableConnectionAccountsWithHttpInfo(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = enableConnectionAccountsRequestBuilder(connectionAccountsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1138,7 +1001,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsEnableMany", localVarResponse);
+          throw getApiException("enableConnectionAccounts", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1174,10 +1037,10 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsEnableManyRequestBuilder(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder enableConnectionAccountsRequestBuilder(@javax.annotation.Nonnull ConnectionAccountsInput connectionAccountsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'connectionAccountsInput' is set
     if (connectionAccountsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'connectionAccountsInput' when calling connectionAccountsEnableMany");
+      throw new ApiException(400, "Missing the required parameter 'connectionAccountsInput' when calling enableConnectionAccounts");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1232,8 +1095,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccount
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccount connectionAccountsGet(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsGet(id, mode, null);
+  public ConnectionAccount getConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return getConnectionAccount(id, mode, null);
   }
 
   /**
@@ -1245,8 +1108,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccount
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccount connectionAccountsGet(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccount> localVarResponse = connectionAccountsGetWithHttpInfo(id, mode, headers);
+  public ConnectionAccount getConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccount> localVarResponse = getConnectionAccountWithHttpInfo(id, mode, headers);
     return localVarResponse.getData();
   }
 
@@ -1258,8 +1121,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccount&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccount> connectionAccountsGetWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode) throws ApiException {
-    return connectionAccountsGetWithHttpInfo(id, mode, null);
+  public ApiResponse<ConnectionAccount> getConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return getConnectionAccountWithHttpInfo(id, mode, null);
   }
 
   /**
@@ -1271,8 +1134,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccount&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccount> connectionAccountsGetWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsGetRequestBuilder(id, mode, headers);
+  public ApiResponse<ConnectionAccount> getConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getConnectionAccountRequestBuilder(id, mode, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1283,7 +1146,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsGet", localVarResponse);
+          throw getApiException("getConnectionAccount", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1319,15 +1182,152 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsGetRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getConnectionAccountRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsGet");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getConnectionAccount");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
     String localVarPath = "/v1/connection-accounts/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "mode";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("mode", mode));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json, application/problem+json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get the broker account
+   * The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the connection account. (required)
+   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
+   * @return BrokerAccount
+   * @throws ApiException if fails to make API call
+   */
+  public BrokerAccount getConnectionAccountBrokerAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return getConnectionAccountBrokerAccount(id, mode, null);
+  }
+
+  /**
+   * Get the broker account
+   * The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the connection account. (required)
+   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
+   * @param headers Optional headers to include in the request
+   * @return BrokerAccount
+   * @throws ApiException if fails to make API call
+   */
+  public BrokerAccount getConnectionAccountBrokerAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    ApiResponse<BrokerAccount> localVarResponse = getConnectionAccountBrokerAccountWithHttpInfo(id, mode, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get the broker account
+   * The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the connection account. (required)
+   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
+   * @return ApiResponse&lt;BrokerAccount&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<BrokerAccount> getConnectionAccountBrokerAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+    return getConnectionAccountBrokerAccountWithHttpInfo(id, mode, null);
+  }
+
+  /**
+   * Get the broker account
+   * The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+   * @param id The id of the connection account. (required)
+   * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;BrokerAccount&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<BrokerAccount> getConnectionAccountBrokerAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getConnectionAccountBrokerAccountRequestBuilder(id, mode, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getConnectionAccountBrokerAccount", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<BrokerAccount>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        BrokerAccount responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<BrokerAccount>() {});
+        
+
+        return new ApiResponse<BrokerAccount>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getConnectionAccountBrokerAccountRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getConnectionAccountBrokerAccount");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/connection-accounts/{id}/broker-account"
         .replace("{id}", ApiClient.urlEncode(id.toString()));
 
     List<Pair> localVarQueryParams = new ArrayList<>();
@@ -1373,8 +1373,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountList
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountList connectionAccountsList(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return connectionAccountsList(connectionId, mode, name, broker, limit, cursor, null);
+  public ConnectionAccountList listConnectionAccounts(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listConnectionAccounts(connectionId, mode, name, broker, limit, cursor, null);
   }
 
   /**
@@ -1390,8 +1390,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountList
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountList connectionAccountsList(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountList> localVarResponse = connectionAccountsListWithHttpInfo(connectionId, mode, name, broker, limit, cursor, headers);
+  public ConnectionAccountList listConnectionAccounts(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountList> localVarResponse = listConnectionAccountsWithHttpInfo(connectionId, mode, name, broker, limit, cursor, headers);
     return localVarResponse.getData();
   }
 
@@ -1407,8 +1407,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountList> connectionAccountsListWithHttpInfo(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
-    return connectionAccountsListWithHttpInfo(connectionId, mode, name, broker, limit, cursor, null);
+  public ApiResponse<ConnectionAccountList> listConnectionAccountsWithHttpInfo(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor) throws ApiException {
+    return listConnectionAccountsWithHttpInfo(connectionId, mode, name, broker, limit, cursor, null);
   }
 
   /**
@@ -1424,8 +1424,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountList> connectionAccountsListWithHttpInfo(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsListRequestBuilder(connectionId, mode, name, broker, limit, cursor, headers);
+  public ApiResponse<ConnectionAccountList> listConnectionAccountsWithHttpInfo(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listConnectionAccountsRequestBuilder(connectionId, mode, name, broker, limit, cursor, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1436,7 +1436,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsList", localVarResponse);
+          throw getApiException("listConnectionAccounts", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1472,7 +1472,7 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsListRequestBuilder(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder listConnectionAccountsRequestBuilder(@javax.annotation.Nullable UUID connectionId, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable String name, @javax.annotation.Nullable String broker, @javax.annotation.Nullable Integer limit, @javax.annotation.Nullable String cursor, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1529,8 +1529,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsLockOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsLockOutcome connectionAccountsLock(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput) throws ApiException {
-    return connectionAccountsLock(id, idempotencyKey, dryRun, lockConnectionInput, null);
+  public ConnectionAccountsLockOutcome lockConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput) throws ApiException {
+    return lockConnectionAccount(id, idempotencyKey, dryRun, lockConnectionInput, null);
   }
 
   /**
@@ -1544,8 +1544,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsLockOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsLockOutcome connectionAccountsLock(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsLockOutcome> localVarResponse = connectionAccountsLockWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput, headers);
+  public ConnectionAccountsLockOutcome lockConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsLockOutcome> localVarResponse = lockConnectionAccountWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput, headers);
     return localVarResponse.getData();
   }
 
@@ -1559,8 +1559,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsLockOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsLockOutcome> connectionAccountsLockWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput) throws ApiException {
-    return connectionAccountsLockWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput, null);
+  public ApiResponse<ConnectionAccountsLockOutcome> lockConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput) throws ApiException {
+    return lockConnectionAccountWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput, null);
   }
 
   /**
@@ -1574,8 +1574,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsLockOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsLockOutcome> connectionAccountsLockWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsLockRequestBuilder(id, idempotencyKey, dryRun, lockConnectionInput, headers);
+  public ApiResponse<ConnectionAccountsLockOutcome> lockConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = lockConnectionAccountRequestBuilder(id, idempotencyKey, dryRun, lockConnectionInput, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1586,7 +1586,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsLock", localVarResponse);
+          throw getApiException("lockConnectionAccount", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1622,10 +1622,10 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsLockRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder lockConnectionAccountRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, @javax.annotation.Nullable LockConnectionInput lockConnectionInput, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsLock");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling lockConnectionAccount");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1682,8 +1682,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsLockManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsLockManyOutcome connectionAccountsLockMany(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsLockMany(lockConnectionsInput, idempotencyKey, dryRun, null);
+  public ConnectionAccountsLockManyOutcome lockConnectionAccounts(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return lockConnectionAccounts(lockConnectionsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1696,8 +1696,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsLockManyOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsLockManyOutcome connectionAccountsLockMany(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsLockManyOutcome> localVarResponse = connectionAccountsLockManyWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun, headers);
+  public ConnectionAccountsLockManyOutcome lockConnectionAccounts(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsLockManyOutcome> localVarResponse = lockConnectionAccountsWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -1710,8 +1710,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsLockManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsLockManyOutcome> connectionAccountsLockManyWithHttpInfo(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsLockManyWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionAccountsLockManyOutcome> lockConnectionAccountsWithHttpInfo(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return lockConnectionAccountsWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1724,8 +1724,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsLockManyOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsLockManyOutcome> connectionAccountsLockManyWithHttpInfo(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsLockManyRequestBuilder(lockConnectionsInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionAccountsLockManyOutcome> lockConnectionAccountsWithHttpInfo(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = lockConnectionAccountsRequestBuilder(lockConnectionsInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1736,7 +1736,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsLockMany", localVarResponse);
+          throw getApiException("lockConnectionAccounts", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1772,10 +1772,10 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsLockManyRequestBuilder(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder lockConnectionAccountsRequestBuilder(@javax.annotation.Nonnull LockConnectionsInput lockConnectionsInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'lockConnectionsInput' is set
     if (lockConnectionsInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'lockConnectionsInput' when calling connectionAccountsLockMany");
+      throw new ApiException(400, "Missing the required parameter 'lockConnectionsInput' when calling lockConnectionAccounts");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1832,8 +1832,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsResetOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsResetOutcome connectionAccountsReset(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsReset(id, resetConnectionAccountInput, idempotencyKey, dryRun, null);
+  public ConnectionAccountsResetOutcome resetConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return resetConnectionAccount(id, resetConnectionAccountInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1847,8 +1847,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionAccountsResetOutcome
    * @throws ApiException if fails to make API call
    */
-  public ConnectionAccountsResetOutcome connectionAccountsReset(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionAccountsResetOutcome> localVarResponse = connectionAccountsResetWithHttpInfo(id, resetConnectionAccountInput, idempotencyKey, dryRun, headers);
+  public ConnectionAccountsResetOutcome resetConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionAccountsResetOutcome> localVarResponse = resetConnectionAccountWithHttpInfo(id, resetConnectionAccountInput, idempotencyKey, dryRun, headers);
     return localVarResponse.getData();
   }
 
@@ -1862,8 +1862,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsResetOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsResetOutcome> connectionAccountsResetWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
-    return connectionAccountsResetWithHttpInfo(id, resetConnectionAccountInput, idempotencyKey, dryRun, null);
+  public ApiResponse<ConnectionAccountsResetOutcome> resetConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun) throws ApiException {
+    return resetConnectionAccountWithHttpInfo(id, resetConnectionAccountInput, idempotencyKey, dryRun, null);
   }
 
   /**
@@ -1877,8 +1877,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionAccountsResetOutcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionAccountsResetOutcome> connectionAccountsResetWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsResetRequestBuilder(id, resetConnectionAccountInput, idempotencyKey, dryRun, headers);
+  public ApiResponse<ConnectionAccountsResetOutcome> resetConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = resetConnectionAccountRequestBuilder(id, resetConnectionAccountInput, idempotencyKey, dryRun, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1889,7 +1889,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsReset", localVarResponse);
+          throw getApiException("resetConnectionAccount", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -1925,14 +1925,14 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsResetRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder resetConnectionAccountRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull ResetConnectionAccountInput resetConnectionAccountInput, @javax.annotation.Nullable String idempotencyKey, @javax.annotation.Nullable Boolean dryRun, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsReset");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling resetConnectionAccount");
     }
     // verify the required parameter 'resetConnectionAccountInput' is set
     if (resetConnectionAccountInput == null) {
-      throw new ApiException(400, "Missing the required parameter 'resetConnectionAccountInput' when calling connectionAccountsReset");
+      throw new ApiException(400, "Missing the required parameter 'resetConnectionAccountInput' when calling resetConnectionAccount");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1989,8 +1989,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionVerification
    * @throws ApiException if fails to make API call
    */
-  public ConnectionVerification connectionAccountsVerify(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe) throws ApiException {
-    return connectionAccountsVerify(id, mode, probe, null);
+  public ConnectionVerification verifyConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe) throws ApiException {
+    return verifyConnectionAccount(id, mode, probe, null);
   }
 
   /**
@@ -2003,8 +2003,8 @@ public class ConnectionAccountsApi {
    * @return ConnectionVerification
    * @throws ApiException if fails to make API call
    */
-  public ConnectionVerification connectionAccountsVerify(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe, Map<String, String> headers) throws ApiException {
-    ApiResponse<ConnectionVerification> localVarResponse = connectionAccountsVerifyWithHttpInfo(id, mode, probe, headers);
+  public ConnectionVerification verifyConnectionAccount(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe, Map<String, String> headers) throws ApiException {
+    ApiResponse<ConnectionVerification> localVarResponse = verifyConnectionAccountWithHttpInfo(id, mode, probe, headers);
     return localVarResponse.getData();
   }
 
@@ -2017,8 +2017,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionVerification&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionVerification> connectionAccountsVerifyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe) throws ApiException {
-    return connectionAccountsVerifyWithHttpInfo(id, mode, probe, null);
+  public ApiResponse<ConnectionVerification> verifyConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe) throws ApiException {
+    return verifyConnectionAccountWithHttpInfo(id, mode, probe, null);
   }
 
   /**
@@ -2031,8 +2031,8 @@ public class ConnectionAccountsApi {
    * @return ApiResponse&lt;ConnectionVerification&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ConnectionVerification> connectionAccountsVerifyWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = connectionAccountsVerifyRequestBuilder(id, mode, probe, headers);
+  public ApiResponse<ConnectionVerification> verifyConnectionAccountWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = verifyConnectionAccountRequestBuilder(id, mode, probe, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -2043,7 +2043,7 @@ public class ConnectionAccountsApi {
       InputStream localVarResponseBody = null;
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("connectionAccountsVerify", localVarResponse);
+          throw getApiException("verifyConnectionAccount", localVarResponse);
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
@@ -2079,10 +2079,10 @@ public class ConnectionAccountsApi {
     }
   }
 
-  private HttpRequest.Builder connectionAccountsVerifyRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder verifyConnectionAccountRequestBuilder(@javax.annotation.Nonnull UUID id, @javax.annotation.Nullable TradingMode mode, @javax.annotation.Nullable Boolean probe, Map<String, String> headers) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
-      throw new ApiException(400, "Missing the required parameter 'id' when calling connectionAccountsVerify");
+      throw new ApiException(400, "Missing the required parameter 'id' when calling verifyConnectionAccount");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
