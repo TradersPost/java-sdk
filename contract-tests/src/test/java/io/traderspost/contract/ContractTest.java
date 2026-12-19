@@ -9,12 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.traderspost.ApiClient;
 import io.traderspost.ApiException;
-import io.traderspost.TradersPost;
-import io.traderspost.api.AccountApi;
-import io.traderspost.api.StrategiesApi;
-import io.traderspost.model.Account;
+import io.traderspost.TradersPostClient;
 import io.traderspost.model.StrategiesEnableOutcome;
 import io.traderspost.model.StrategiesEnablePreviewed;
 import io.traderspost.model.StrategiesEnableWritten;
@@ -28,7 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Runs the generated client against the mock TradersPost API (contract/server.js). Set CONTRACT_BASE_URL to its address; without
+ * Runs the client against the mock TradersPost API (contract/server.js). Set CONTRACT_BASE_URL to its address; without
  * it the tests are skipped, so a plain local test run stays green. CI sets it and fails if it is missing.
  */
 class ContractTest {
@@ -46,10 +42,8 @@ class ContractTest {
         get("/__reset");
     }
 
-    private ApiClient client(String token) {
-        ApiClient client = TradersPost.client(token);
-        client.updateBaseUri(baseUrl);
-        return client;
+    private TradersPostClient client(String token) {
+        return new TradersPostClient(token, baseUrl);
     }
 
     private JsonNode get(String path) throws Exception {
@@ -59,7 +53,7 @@ class ContractTest {
 
     @Test
     void accountGetWithTheRightTokenParsesTheAccount() throws Exception {
-        Account account = new AccountApi(client(TOKEN)).accountGet();
+        var account = client(TOKEN).account().get();
 
         assertEquals("9a4c2e17-3d58-4b60-a1f9-7c0e5d8b3a26", account.getId());
         assertEquals("Wage Capital", account.getName());
@@ -74,7 +68,7 @@ class ContractTest {
 
     @Test
     void accountGetWithAWrongTokenRaisesTheTypedApiException() throws Exception {
-        ApiException error = assertThrows(ApiException.class, () -> new AccountApi(client("wrong-token")).accountGet());
+        ApiException error = assertThrows(ApiException.class, () -> client("wrong-token").account().get());
 
         assertEquals(401, error.getCode());
         assertEquals("invalid_token", MAPPER.readTree(error.getResponseBody()).get("code").asText());
@@ -82,10 +76,10 @@ class ContractTest {
 
     @Test
     void strategiesEnableSendsTheIdempotencyKeyAndParsesTheResult() throws Exception {
-        // The id parameter of the generated method is a UUID, so "strat-1" cannot be used here; the mock accepts any id.
+        // The id parameter of the method is a UUID, so "strat-1" cannot be used here; the mock accepts any id.
         UUID id = UUID.fromString("5b1f0c3e-6d2a-4e8b-9a47-0c1d2e3f4a5b");
 
-        StrategiesEnableOutcome outcome = new StrategiesApi(client(TOKEN)).strategiesEnable(id, "key-123", null);
+        StrategiesEnableOutcome outcome = client(TOKEN).strategies().enable(id, "key-123", null);
 
         StrategiesEnableWritten written = outcome.getStrategiesEnableWritten();
         assertNotNull(written);
@@ -107,7 +101,7 @@ class ContractTest {
     void strategiesEnableWithDryRunPicksThePreviewedBranch() throws Exception {
         UUID id = UUID.fromString("5b1f0c3e-6d2a-4e8b-9a47-0c1d2e3f4a5b");
 
-        StrategiesEnableOutcome outcome = new StrategiesApi(client(TOKEN)).strategiesEnable(id, null, true);
+        StrategiesEnableOutcome outcome = client(TOKEN).strategies().enable(id, null, true);
 
         assertInstanceOf(StrategiesEnablePreviewed.class, outcome.getActualInstance());
         StrategiesEnablePreviewed previewed = outcome.getStrategiesEnablePreviewed();

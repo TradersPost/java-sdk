@@ -20,7 +20,7 @@ import io.traderspost.Pair;
 
 import io.traderspost.model.Problem;
 import io.traderspost.model.Quote;
-import io.traderspost.model.Quotes;
+import io.traderspost.model.QuoteList;
 import io.traderspost.model.TickerAssetClass;
 import io.traderspost.model.TradingMode;
 import java.util.UUID;
@@ -327,10 +327,10 @@ public class QuotesApi {
    * @param symbols The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \&quot;SPY 261120C185\&quot; with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on &#x60;symbols&#x60;. (required)
    * @param assetClass Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)
    * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
-   * @return Quotes
+   * @return QuoteList
    * @throws ApiException if fails to make API call
    */
-  public Quotes connectionAccountsQuotesList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+  public QuoteList connectionAccountsQuotesList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
     return connectionAccountsQuotesList(id, symbols, assetClass, mode, null);
   }
 
@@ -342,11 +342,11 @@ public class QuotesApi {
    * @param assetClass Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)
    * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
    * @param headers Optional headers to include in the request
-   * @return Quotes
+   * @return QuoteList
    * @throws ApiException if fails to make API call
    */
-  public Quotes connectionAccountsQuotesList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
-    ApiResponse<Quotes> localVarResponse = connectionAccountsQuotesListWithHttpInfo(id, symbols, assetClass, mode, headers);
+  public QuoteList connectionAccountsQuotesList(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+    ApiResponse<QuoteList> localVarResponse = connectionAccountsQuotesListWithHttpInfo(id, symbols, assetClass, mode, headers);
     return localVarResponse.getData();
   }
 
@@ -357,10 +357,10 @@ public class QuotesApi {
    * @param symbols The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \&quot;SPY 261120C185\&quot; with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on &#x60;symbols&#x60;. (required)
    * @param assetClass Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)
    * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
-   * @return ApiResponse&lt;Quotes&gt;
+   * @return ApiResponse&lt;QuoteList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Quotes> connectionAccountsQuotesListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
+  public ApiResponse<QuoteList> connectionAccountsQuotesListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode) throws ApiException {
     return connectionAccountsQuotesListWithHttpInfo(id, symbols, assetClass, mode, null);
   }
 
@@ -372,10 +372,10 @@ public class QuotesApi {
    * @param assetClass Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)
    * @param mode Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)
    * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;Quotes&gt;
+   * @return ApiResponse&lt;QuoteList&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Quotes> connectionAccountsQuotesListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
+  public ApiResponse<QuoteList> connectionAccountsQuotesListWithHttpInfo(@javax.annotation.Nonnull UUID id, @javax.annotation.Nonnull String symbols, @javax.annotation.Nullable TickerAssetClass assetClass, @javax.annotation.Nullable TradingMode mode, Map<String, String> headers) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = connectionAccountsQuotesListRequestBuilder(id, symbols, assetClass, mode, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -391,7 +391,7 @@ public class QuotesApi {
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
-          return new ApiResponse<Quotes>(
+          return new ApiResponse<QuoteList>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -401,10 +401,10 @@ public class QuotesApi {
         
         
         String responseBody = new String(localVarResponseBody.readAllBytes());
-        Quotes responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Quotes>() {});
+        QuoteList responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<QuoteList>() {});
         
 
-        return new ApiResponse<Quotes>(
+        return new ApiResponse<QuoteList>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
             responseValue

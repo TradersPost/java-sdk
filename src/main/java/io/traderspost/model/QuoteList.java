@@ -36,11 +36,11 @@ import io.traderspost.ApiClient;
  * The broker&#39;s own current quotes of many symbols, read live in one call. A symbol the broker has no quote for is listed in &#x60;missing&#x60; and the quotes it did return still come back, in the order asked. A symbol asked twice is quoted once.
  */
 @JsonPropertyOrder({
-  Quotes.JSON_PROPERTY_DATA,
-  Quotes.JSON_PROPERTY_MISSING
+  QuoteList.JSON_PROPERTY_DATA,
+  QuoteList.JSON_PROPERTY_MISSING
 })
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.28.0")
-public class Quotes {
+public class QuoteList {
   public static final String JSON_PROPERTY_DATA = "data";
   @javax.annotation.Nonnull
   private List<Quote> data = new ArrayList<>();
@@ -49,15 +49,15 @@ public class Quotes {
   @javax.annotation.Nonnull
   private List<String> missing = new ArrayList<>();
 
-  public Quotes() { 
+  public QuoteList() { 
   }
 
-  public Quotes data(@javax.annotation.Nonnull List<Quote> data) {
+  public QuoteList data(@javax.annotation.Nonnull List<Quote> data) {
     this.data = data;
     return this;
   }
 
-  public Quotes addDataItem(Quote dataItem) {
+  public QuoteList addDataItem(Quote dataItem) {
     if (this.data == null) {
       this.data = new ArrayList<>();
     }
@@ -84,12 +84,12 @@ public class Quotes {
   }
 
 
-  public Quotes missing(@javax.annotation.Nonnull List<String> missing) {
+  public QuoteList missing(@javax.annotation.Nonnull List<String> missing) {
     this.missing = missing;
     return this;
   }
 
-  public Quotes addMissingItem(String missingItem) {
+  public QuoteList addMissingItem(String missingItem) {
     if (this.missing == null) {
       this.missing = new ArrayList<>();
     }
@@ -117,7 +117,7 @@ public class Quotes {
 
 
   /**
-   * Return true if this Quotes object is equal to o.
+   * Return true if this QuoteList object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -127,9 +127,9 @@ public class Quotes {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    Quotes quotes = (Quotes) o;
-    return Objects.equals(this.data, quotes.data) &&
-        Objects.equals(this.missing, quotes.missing);
+    QuoteList quoteList = (QuoteList) o;
+    return Objects.equals(this.data, quoteList.data) &&
+        Objects.equals(this.missing, quoteList.missing);
   }
 
   @Override
@@ -140,7 +140,7 @@ public class Quotes {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class Quotes {\n");
+    sb.append("class QuoteList {\n");
     sb.append("    data: ").append(toIndentedString(data)).append("\n");
     sb.append("    missing: ").append(toIndentedString(missing)).append("\n");
     sb.append("}");

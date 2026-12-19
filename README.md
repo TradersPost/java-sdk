@@ -1,6 +1,6 @@
 # TradersPost Java SDK
 
-The Java client for the [TradersPost API](https://docs.traderspost.io), generated from the API's OpenAPI description. Use it to
+The Java client for the [TradersPost API](https://docs.traderspost.io). Use it to
 read and change your account, strategies, subscriptions, orders and positions from Java code.
 
 | | |
@@ -33,18 +33,16 @@ cover reading, configuration and paper trading. Keep tokens out of source contro
 ## Quick start
 
 ```java
-import io.traderspost.ApiClient;
 import io.traderspost.ApiException;
-import io.traderspost.TradersPost;
-import io.traderspost.api.StrategiesApi;
+import io.traderspost.TradersPostClient;
 import io.traderspost.model.Strategy;
 
 public class Main {
     public static void main(String[] args) throws ApiException {
-        ApiClient client = TradersPost.client(System.getenv("TRADERSPOST_TOKEN"));
+        var client = new TradersPostClient(System.getenv("TRADERSPOST_TOKEN"));
 
-        var strategies = new StrategiesApi(client)
-            .strategiesList(true, null, null, null, null, null, null, null, null, null, null, null);
+        var strategies = client.strategies()
+            .list(true, null, null, null, null, null, null, null, null, null, null, null);
 
         for (Strategy strategy : strategies.getData()) {
             System.out.println(strategy.getName());
@@ -53,9 +51,27 @@ public class Main {
 }
 ```
 
-## Generated client
+## The client
 
-This SDK is the code OpenAPI Generator writes from the API description, as it is: one class or module per tag of the API (`strategies`, `orders`, `connection-accounts`) with one method per operation. It does not retry, paginate or add an `Idempotency-Key` for you: send the header on a write you may repeat (see the API's idempotency rules) and pass `next_cursor` back as `cursor` to read the next page.
+`new TradersPostClient(token)` is the whole entry point (pass a base URL as the second argument to use another server). It sends
+the bearer token and `User-Agent: traderspost-java/<version>` on every request. The API's operations are grouped like the API
+itself, one accessor per group, and each method has the name the `tp` command line gives the operation:
+
+```java
+var client = new TradersPostClient(System.getenv("TRADERSPOST_TOKEN"));
+
+client.account().get();                                  // the account of the token
+client.strategies().list(true, null, null, null, null, null, null, null, null, null, null, null);
+client.strategies().enable(strategyId, "key-123", null); // id, Idempotency-Key, dry run
+client.orders().list(accountId, null, null, null, null, null, null);
+```
+
+The accessors are `account()`, `brokers()`, `connectionAccounts()`, `connections()`, `options()`, `orders()`, `positions()`,
+`quotes()`, `signals()`, `strategies()`, `streaming()`, `subscriptions()`, `tickers()` and `trades()`. Parameters are positional
+and in the order the API reference lists them (pass `null` for an optional one you do not need). A call the API refuses throws
+`io.traderspost.ApiException`: `getCode()` is the HTTP status and `getResponseBody()` the `application/problem+json` body. The
+client does not retry, paginate or add an `Idempotency-Key` for you: send the header on a write you may repeat (see the API's
+idempotency rules) and pass `next_cursor` back as `cursor` to read the next page.
 
 ## Safe trading
 

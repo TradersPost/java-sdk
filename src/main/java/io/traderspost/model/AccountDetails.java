@@ -33,14 +33,14 @@ import io.traderspost.ApiClient;
  * The account a credential was granted for.
  */
 @JsonPropertyOrder({
-  Account.JSON_PROPERTY_ID,
-  Account.JSON_PROPERTY_NAME,
-  Account.JSON_PROPERTY_STATUS,
-  Account.JSON_PROPERTY_TIMEZONE,
-  Account.JSON_PROPERTY_IS_ACTIVE
+  AccountDetails.JSON_PROPERTY_ID,
+  AccountDetails.JSON_PROPERTY_NAME,
+  AccountDetails.JSON_PROPERTY_STATUS,
+  AccountDetails.JSON_PROPERTY_TIMEZONE,
+  AccountDetails.JSON_PROPERTY_IS_ACTIVE
 })
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.28.0")
-public class Account {
+public class AccountDetails {
   public static final String JSON_PROPERTY_ID = "id";
   @javax.annotation.Nonnull
   private String id;
@@ -108,10 +108,10 @@ public class Account {
   @javax.annotation.Nonnull
   private Boolean isActive;
 
-  public Account() { 
+  public AccountDetails() { 
   }
 
-  public Account id(@javax.annotation.Nonnull String id) {
+  public AccountDetails id(@javax.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -135,7 +135,7 @@ public class Account {
   }
 
 
-  public Account name(@javax.annotation.Nonnull String name) {
+  public AccountDetails name(@javax.annotation.Nonnull String name) {
     this.name = name;
     return this;
   }
@@ -159,7 +159,7 @@ public class Account {
   }
 
 
-  public Account status(@javax.annotation.Nonnull StatusEnum status) {
+  public AccountDetails status(@javax.annotation.Nonnull StatusEnum status) {
     this.status = status;
     return this;
   }
@@ -183,7 +183,7 @@ public class Account {
   }
 
 
-  public Account timezone(@javax.annotation.Nonnull String timezone) {
+  public AccountDetails timezone(@javax.annotation.Nonnull String timezone) {
     this.timezone = timezone;
     return this;
   }
@@ -207,7 +207,7 @@ public class Account {
   }
 
 
-  public Account isActive(@javax.annotation.Nonnull Boolean isActive) {
+  public AccountDetails isActive(@javax.annotation.Nonnull Boolean isActive) {
     this.isActive = isActive;
     return this;
   }
@@ -232,7 +232,7 @@ public class Account {
 
 
   /**
-   * Return true if this Account object is equal to o.
+   * Return true if this AccountDetails object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -242,12 +242,12 @@ public class Account {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    Account account = (Account) o;
-    return Objects.equals(this.id, account.id) &&
-        Objects.equals(this.name, account.name) &&
-        Objects.equals(this.status, account.status) &&
-        Objects.equals(this.timezone, account.timezone) &&
-        Objects.equals(this.isActive, account.isActive);
+    AccountDetails accountDetails = (AccountDetails) o;
+    return Objects.equals(this.id, accountDetails.id) &&
+        Objects.equals(this.name, accountDetails.name) &&
+        Objects.equals(this.status, accountDetails.status) &&
+        Objects.equals(this.timezone, accountDetails.timezone) &&
+        Objects.equals(this.isActive, accountDetails.isActive);
   }
 
   @Override
@@ -258,7 +258,7 @@ public class Account {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class Account {\n");
+    sb.append("class AccountDetails {\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    status: ").append(toIndentedString(status)).append("\n");

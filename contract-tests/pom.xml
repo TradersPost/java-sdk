@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Contract tests: they run the generated client against the mock TradersPost API in contract/server.js. This is a separate
+<!-- Contract tests: they run the client against the mock TradersPost API in contract/server.js. This is a separate
      project because the root pom.xml is generated and cannot carry them. Install the root artifact first (mvn install). -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">

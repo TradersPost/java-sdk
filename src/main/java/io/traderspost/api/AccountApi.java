@@ -18,7 +18,7 @@ import io.traderspost.ApiResponse;
 import io.traderspost.Configuration;
 import io.traderspost.Pair;
 
-import io.traderspost.model.Account;
+import io.traderspost.model.AccountDetails;
 import io.traderspost.model.Problem;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -166,10 +166,10 @@ public class AccountApi {
   /**
    * Get the account
    * The account the credential was granted for.  Needs the &#x60;read:account&#x60; scope.
-   * @return Account
+   * @return AccountDetails
    * @throws ApiException if fails to make API call
    */
-  public Account accountGet() throws ApiException {
+  public AccountDetails accountGet() throws ApiException {
     return accountGet(null);
   }
 
@@ -177,21 +177,21 @@ public class AccountApi {
    * Get the account
    * The account the credential was granted for.  Needs the &#x60;read:account&#x60; scope.
    * @param headers Optional headers to include in the request
-   * @return Account
+   * @return AccountDetails
    * @throws ApiException if fails to make API call
    */
-  public Account accountGet(Map<String, String> headers) throws ApiException {
-    ApiResponse<Account> localVarResponse = accountGetWithHttpInfo(headers);
+  public AccountDetails accountGet(Map<String, String> headers) throws ApiException {
+    ApiResponse<AccountDetails> localVarResponse = accountGetWithHttpInfo(headers);
     return localVarResponse.getData();
   }
 
   /**
    * Get the account
    * The account the credential was granted for.  Needs the &#x60;read:account&#x60; scope.
-   * @return ApiResponse&lt;Account&gt;
+   * @return ApiResponse&lt;AccountDetails&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Account> accountGetWithHttpInfo() throws ApiException {
+  public ApiResponse<AccountDetails> accountGetWithHttpInfo() throws ApiException {
     return accountGetWithHttpInfo(null);
   }
 
@@ -199,10 +199,10 @@ public class AccountApi {
    * Get the account
    * The account the credential was granted for.  Needs the &#x60;read:account&#x60; scope.
    * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;Account&gt;
+   * @return ApiResponse&lt;AccountDetails&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Account> accountGetWithHttpInfo(Map<String, String> headers) throws ApiException {
+  public ApiResponse<AccountDetails> accountGetWithHttpInfo(Map<String, String> headers) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = accountGetRequestBuilder(headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -218,7 +218,7 @@ public class AccountApi {
         }
         localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
         if (localVarResponseBody == null) {
-          return new ApiResponse<Account>(
+          return new ApiResponse<AccountDetails>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -228,10 +228,10 @@ public class AccountApi {
         
         
         String responseBody = new String(localVarResponseBody.readAllBytes());
-        Account responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Account>() {});
+        AccountDetails responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<AccountDetails>() {});
         
 
-        return new ApiResponse<Account>(
+        return new ApiResponse<AccountDetails>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
             responseValue
