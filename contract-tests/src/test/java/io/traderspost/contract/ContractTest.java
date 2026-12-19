@@ -9,14 +9,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.traderspost.generated.ApiClient;
-import io.traderspost.generated.ApiException;
-import io.traderspost.generated.api.AccountApi;
-import io.traderspost.generated.api.StrategiesApi;
-import io.traderspost.generated.model.Account;
-import io.traderspost.generated.model.StrategiesEnableOutcome;
-import io.traderspost.generated.model.StrategiesEnablePreviewed;
-import io.traderspost.generated.model.StrategiesEnableWritten;
+import io.traderspost.ApiClient;
+import io.traderspost.ApiException;
+import io.traderspost.TradersPost;
+import io.traderspost.api.AccountApi;
+import io.traderspost.api.StrategiesApi;
+import io.traderspost.model.Account;
+import io.traderspost.model.StrategiesEnableOutcome;
+import io.traderspost.model.StrategiesEnablePreviewed;
+import io.traderspost.model.StrategiesEnableWritten;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -46,9 +47,8 @@ class ContractTest {
     }
 
     private ApiClient client(String token) {
-        ApiClient client = new ApiClient();
+        ApiClient client = TradersPost.client(token);
         client.updateBaseUri(baseUrl);
-        client.setRequestInterceptor(request -> request.header("Authorization", "Bearer " + token));
         return client;
     }
 
@@ -69,6 +69,7 @@ class ContractTest {
         JsonNode seen = get("/__requests");
         assertEquals(1, seen.size());
         assertEquals("Bearer " + TOKEN, seen.get(0).get("headers").get("authorization").asText());
+        assertTrue(seen.get(0).get("headers").get("user-agent").asText().startsWith("traderspost-java/"));
     }
 
     @Test

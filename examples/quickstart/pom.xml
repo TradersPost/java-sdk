@@ -5,7 +5,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.traderspost</groupId>
-    <artifactId>traderspost-sdk-quickstart</artifactId>
+    <artifactId>traderspost-java-quickstart</artifactId>
     <version>0.0.0</version>
     <packaging>jar</packaging>
 
@@ -18,7 +18,7 @@
     <dependencies>
         <dependency>
             <groupId>io.traderspost</groupId>
-            <artifactId>traderspost-sdk</artifactId>
+            <artifactId>traderspost-java</artifactId>
             <version>0.1.0</version>
         </dependency>
     </dependencies>

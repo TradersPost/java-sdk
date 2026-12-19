@@ -2,22 +2,22 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.traderspost</groupId>
-    <artifactId>traderspost-sdk</artifactId>
+    <artifactId>traderspost-java</artifactId>
     <packaging>jar</packaging>
-    <name>traderspost-sdk</name>
+    <name>traderspost-java</name>
     <version>0.1.0</version>
-    <url>https://github.com/TradersPost/java-sdk</url>
-    <description>OpenAPI Java</description>
+    <url>https://github.com/TradersPost/traderspost-java</url>
+    <description>Java client for the TradersPost API</description>
     <scm>
-        <connection>scm:git:git@github.com:TradersPost/java-sdk.git</connection>
-        <developerConnection>scm:git:git@github.com:TradersPost/java-sdk.git</developerConnection>
-        <url>https://github.com/TradersPost/java-sdk</url>
+        <connection>scm:git:git@github.com:TradersPost/traderspost-java.git</connection>
+        <developerConnection>scm:git:git@github.com:TradersPost/traderspost-java.git</developerConnection>
+        <url>https://github.com/TradersPost/traderspost-java</url>
     </scm>
 
     <licenses>
         <license>
-            <name>Unlicense</name>
-            <url>http://unlicense.org</url>
+            <name>Apache-2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
             <distribution>repo</distribution>
         </license>
     </licenses>

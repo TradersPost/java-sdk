@@ -5,14 +5,20 @@ read and change your account, strategies, subscriptions, orders and positions fr
 
 | | |
 |---|---|
-| Package | Maven coordinates are not chosen yet (the generated artifact is `io.traderspost:traderspost-sdk`) |
+| Package | Maven artifact `io.traderspost:traderspost-java` (packages `io.traderspost`, `io.traderspost.api`, `io.traderspost.model`) |
 | Requires | Java 11 or newer (the client uses `java.net.http`) |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
 | Status | **Preview.** Not published to Maven Central yet. |
 
 ## Install
 
-Maven coordinates are not chosen yet; build with `mvn install` and depend on the artifact from your local repository.
+```xml
+<dependency>
+  <groupId>io.traderspost</groupId>
+  <artifactId>traderspost-java</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
 
 ## Authentication
 
@@ -27,15 +33,15 @@ cover reading, configuration and paper trading. Keep tokens out of source contro
 ## Quick start
 
 ```java
-import io.traderspost.generated.ApiClient;
-import io.traderspost.generated.ApiException;
-import io.traderspost.generated.api.StrategiesApi;
-import io.traderspost.generated.model.Strategy;
+import io.traderspost.ApiClient;
+import io.traderspost.ApiException;
+import io.traderspost.TradersPost;
+import io.traderspost.api.StrategiesApi;
+import io.traderspost.model.Strategy;
 
 public class Main {
     public static void main(String[] args) throws ApiException {
-        ApiClient client = new ApiClient()
-            .setRequestInterceptor(request -> request.header("Authorization", "Bearer " + System.getenv("TRADERSPOST_TOKEN")));
+        ApiClient client = TradersPost.client(System.getenv("TRADERSPOST_TOKEN"));
 
         var strategies = new StrategiesApi(client)
             .strategiesList(true, null, null, null, null, null, null, null, null, null, null, null);
