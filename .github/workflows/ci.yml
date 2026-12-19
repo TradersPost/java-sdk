@@ -36,6 +36,11 @@ jobs:
           cache: maven
       - name: Compile, package and run the tests
         run: mvn -q -B package
+      - name: The README Quick start is the example, and it compiles
+        run: |
+          node contract/check-readme.js README.md examples/quickstart/src/main/java/Main.java java
+          mvn -q -B install -DskipTests
+          mvn -q -B -f examples/quickstart/pom.xml compile
       - name: Start the contract mock of the TradersPost API
         run: |
           nohup node contract/server.js 8089 > mock.log 2>&1 &
