@@ -598,4 +598,82 @@ class StreamingTest {
         assertNull(update.getFill(), "the one field of an order that may be absent");
         assertEquals("acc", update.getSource().getConnectionAccountId());
     }
+
+    /** Frames the real gateway sent (ids replaced): every kind and every order event, replayed through a stream as they are on the wire. */
+    @Test
+    void framesTheRealGatewaySentAreReadAsTypedEvents() throws Exception {
+        com.fasterxml.jackson.databind.JsonNode frames;
+        try (java.io.InputStream in = getClass().getResourceAsStream("/real-frames.json")) {
+            frames = new com.fasterxml.jackson.databind.ObjectMapper().readTree(in);
+        }
+        com.fasterxml.jackson.databind.node.ObjectNode hello = (com.fasterxml.jackson.databind.node.ObjectNode) frames.get(0).deepCopy();
+        hello.put("expires_at", clock.now().atOffset(ZoneOffset.UTC).plusMinutes(15).toString());
+        connector.hello = hello.toString();
+        StreamSession stream = start(builder().subscribe(StreamSubscription.ordersAndPositions()));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        StreamEvent.Hello seen = await(stream, StreamEvent.Hello.class);
+        assertEquals("ses_sanitized", seen.getSessionId());
+        for (int i = 1; i < frames.size(); i++) {
+            socket.server(frames.get(i).toString());
+        }
+        List<StreamEvent> events = new ArrayList<>();
+        while (events.size() < frames.size() - 1) {
+            StreamEvent event = stream.poll(Duration.ofSeconds(5));
+            assertNotNull(event, "a frame produced no event");
+            events.add(event);
+        }
+        for (StreamEvent event : events) {
+            assertFalse(event instanceof StreamEvent.Unknown, "a real frame was not understood: " + event.getRaw());
+        }
+
+        assertEquals(StreamMessageType.SUBSCRIBED, events.get(0).getType());
+        assertEquals("sub_1", ((StreamEvent.Acknowledgement) events.get(0)).getSubscriptionId());
+
+        StreamEvent.Snapshot orders = (StreamEvent.Snapshot) events.get(1);
+        assertEquals("orders", orders.getStream());
+        assertEquals(1, orders.getOrders().size());
+        assertEquals("new", orders.getOrders().get(0).getStatus().getValue());
+        assertEquals("46472.3", orders.getOrders().get(0).getLimitPrice());
+        assertNotNull(orders.getOrders().get(0).getReplaces());
+        assertEquals(1, orders.getSeq());
+        assertEquals(1, orders.getPart());
+
+        StreamEvent.Snapshot positions = (StreamEvent.Snapshot) events.get(2);
+        assertEquals(1, positions.getPositions().size());
+        assertEquals("0.001995", positions.getPositions().get(0).getQuantity());
+        assertEquals("92.813186", positions.getPositions().get(0).getMarketValue());
+
+        StreamEvent.QuoteUpdate quote = (StreamEvent.QuoteUpdate) events.get(3);
+        assertEquals("BTC-USD", quote.getQuote().getSymbol());
+        assertEquals("46523.05", quote.getQuote().getBid());
+        assertNull(quote.getQuote().getMark());
+        assertEquals("crypto-com", quote.getSource().getBrokerSlug());
+
+        String[] kinds = {"created", "updated", "replaced", "canceled", "filled"};
+        for (int i = 0; i < kinds.length; i++) {
+            StreamEvent.OrderUpdate order = (StreamEvent.OrderUpdate) events.get(4 + i);
+            assertEquals(kinds[i], order.getEvent());
+            assertNotNull(order.getOrder().getId());
+            assertEquals("BTC-USD", order.getOrder().getSymbol());
+            assertEquals("alpaca", order.getSource().getBrokerSlug());
+            assertEquals(io.traderspost.model.TradingMode.PAPER, order.getSource().getMode());
+            assertEquals(i == 4 ? "0.001" : "0", order.getOrder().getFilledQuantity());
+            assertEquals(i == 4, order.getFill() != null);
+        }
+        StreamEvent.OrderUpdate filled = (StreamEvent.OrderUpdate) events.get(8);
+        assertEquals("filled", filled.getOrder().getStatus().getValue());
+        assertEquals("46548", filled.getFill().getPrice());
+        assertEquals("0.001", filled.getFill().getQuantity());
+        assertNotNull(filled.getFill().getExecutionId());
+        assertEquals("replaced", ((StreamEvent.OrderUpdate) events.get(6)).getOrder().getStatus().getValue());
+        assertNotNull(((StreamEvent.OrderUpdate) events.get(6)).getOrder().getReplacedBy());
+
+        StreamEvent.PositionUpdate position = (StreamEvent.PositionUpdate) events.get(9);
+        assertEquals("BTC-USD", position.getPosition().getSymbol());
+        assertEquals("long", position.getPosition().getSide());
+        assertEquals("0.0029925", position.getPosition().getQuantity());
+        assertFalse(position.getPosition().isClosed());
+        assertNull(position.getPosition().getAverageEntryPrice());
+        assertEquals("crypto", position.getPosition().getAssetClass());
+    }
 }
