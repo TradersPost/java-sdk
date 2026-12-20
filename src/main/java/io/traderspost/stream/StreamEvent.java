@@ -685,7 +685,8 @@ public abstract class StreamEvent {
         }
 
         /**
-         * How many times in a row the connection failed (0 after one that stayed up).
+         * Which reconnect this is, counting from 1: 1 is the first reconnect after a connection that stayed up, and the number rises by one for each
+         * attempt that failed in a row.
          *
          * @return the attempt
          */

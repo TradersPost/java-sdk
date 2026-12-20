@@ -252,11 +252,17 @@ class StreamingTest {
         connector.plan.add(new StreamConnectException("full", 503, Duration.ofSeconds(7), null));
         StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
 
-        assertEquals(Duration.ofSeconds(1), await(stream, StreamEvent.Reconnecting.class).getDelay());
+        StreamEvent.Reconnecting first = await(stream, StreamEvent.Reconnecting.class);
+        assertEquals(Duration.ofSeconds(1), first.getDelay());
+        assertEquals(1, first.getAttempt(), "attempt 1 is the first reconnect");
         clock.advance(Duration.ofSeconds(1));
-        assertEquals(Duration.ofSeconds(2), await(stream, StreamEvent.Reconnecting.class).getDelay());
+        StreamEvent.Reconnecting second = await(stream, StreamEvent.Reconnecting.class);
+        assertEquals(Duration.ofSeconds(2), second.getDelay());
+        assertEquals(2, second.getAttempt());
         clock.advance(Duration.ofSeconds(2));
-        assertEquals(Duration.ofSeconds(7), await(stream, StreamEvent.Reconnecting.class).getDelay(), "Retry-After wins");
+        StreamEvent.Reconnecting third = await(stream, StreamEvent.Reconnecting.class);
+        assertEquals(Duration.ofSeconds(7), third.getDelay(), "Retry-After wins");
+        assertEquals(3, third.getAttempt());
         clock.advance(Duration.ofSeconds(7));
         connector.awaitConnection(0);
         assertNotNull(await(stream, StreamEvent.Hello.class));

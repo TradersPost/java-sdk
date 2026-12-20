@@ -328,7 +328,7 @@ oldest (`4409`).
 `Snapshot`, `AccountStatus`, `SourceStatus`, `Hello`, `Goodbye`, `ErrorMessage`, `AccessChanged`, `Acknowledgement` for `subscribed`,
 `unsubscribed`, `modified`, `reauthorized` and `pong`). A message of a type this SDK does not know arrives as `StreamEvent.Unknown` with its
 raw JSON (`getRaw()`), and unknown fields are ignored: a stream never fails on something new. `getType()`, `StreamState` and the channels are
-tolerant enum classes, like every enum of the SDK. The client adds two events of its own: `Reconnecting` (the delay, the close code, why)
+tolerant enum classes, like every enum of the SDK. The client adds two events of its own: `Reconnecting` (the attempt, counting from 1: attempt 1 is the first reconnect; the delay, the close code, why)
 and `Ended`.
 
 **Subscriptions.** `quotes(...)`, `ordersAndPositions()`, and `subscribe(StreamSubscription)` for the filters

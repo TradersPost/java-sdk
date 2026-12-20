@@ -143,10 +143,10 @@ final class Link implements Runnable {
                     owner.deliver(new StreamEvent.Ended(endpoint, outcome.code, outcome.reason, outcome.cause), this::keepAlive);
                     return;
                 }
-                attempt = outcome.stable ? 0 : attempt + 1;
+                attempt = outcome.stable ? 1 : attempt + 1;
                 Duration delay = delay(outcome, attempt - 1);
                 Instant until = config.clock.now().plus(delay);
-                owner.deliver(new StreamEvent.Reconnecting(endpoint, Math.max(0, attempt - 1), delay, outcome.code, outcome.reason), this::keepAlive);
+                owner.deliver(new StreamEvent.Reconnecting(endpoint, attempt, delay, outcome.code, outcome.reason), this::keepAlive);
                 if (!sleep(until)) {
                     return;
                 }
