@@ -1,2 +1,280 @@
-# java-Java-sdk
- SDK for the TradersPost API
+# TradersPost Java SDK
+
+The Java client for the [TradersPost API](https://docs.traderspost.io). Use it to
+read and change your account, strategies, subscriptions, orders and positions from Java code.
+
+| | |
+|---|---|
+| Package | Maven artifact `io.traderspost:traderspost-java` (packages `io.traderspost` for the client and its errors, `io.traderspost.model` for the data) |
+| Requires | Java 11 or newer (the client uses `java.net.http`) |
+| API | `https://api.traderspost.io`, version 1 (`/v1`) |
+| Status | **Preview.** Not published to Maven Central yet. |
+
+## Install
+
+Until the first release is on Maven Central, build it from source and install it into your local repository (JDK 11 or newer and Maven; it
+takes about a minute, as it also builds the Javadoc and the sources jar):
+
+```sh
+git clone https://github.com/TradersPost/traderspost-java.git
+cd traderspost-java
+mvn install -DskipTests
+```
+
+Then depend on it:
+
+```xml
+<dependency>
+  <groupId>io.traderspost</groupId>
+  <artifactId>traderspost-java</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+## Authentication
+
+Every call sends `Authorization: Bearer <token>`. A token is one of:
+
+- a **personal API token**, made in your account settings, for your own account;
+- an **OAuth access token**, which a trader's approval gives your app, for the accounts that approved it.
+
+A token acts for one account and carries the scopes it was given. Live trading needs `write:trading:live`; the default scopes
+cover reading, configuration and paper trading. Keep tokens out of source control: read them from the environment. When you
+give no token the client reads `TRADERSPOST_TOKEN`; with neither it fails when it is built (an `IllegalArgumentException`),
+never with an empty bearer on the first call.
+
+**Do not point the examples at production by accident.** The client talks to `https://api.traderspost.io` unless `baseUrl(...)` is
+set or the `TRADERSPOST_BASE_URL` environment variable is: set it to a test server or a mock (`export
+TRADERSPOST_BASE_URL=http://localhost:8080`) and every client the process builds goes there, with no change to the code. A
+personal token for paper trading only cannot place a live order whatever the address.
+
+## Quick start
+
+```java
+import io.traderspost.TradersPostClient;
+import io.traderspost.model.Strategy;
+
+public class Main {
+    public static void main(String[] args) {
+        var client = TradersPostClient.builder()
+            .token(System.getenv("TRADERSPOST_TOKEN"))
+            .build();
+
+        var strategies = client.strategies()
+            .list()
+            .owned(true)
+            .execute();
+
+        for (Strategy strategy : strategies.getData()) {
+            System.out.println(strategy.getName());
+        }
+    }
+}
+```
+
+## The client
+
+The API's operations are grouped like the API itself, one accessor per group, and each method has the name the `tp` command line
+gives the operation. Required parameters are arguments; the optional ones (filters, `limit`, your own `Idempotency-Key`) are set
+by name on the request the method returns, which `execute()` sends. A call answers the model of the result and throws nothing
+you have to declare:
+
+```java
+var client = TradersPostClient.builder().build();
+
+client.account().get();                                          // the account of the token
+client.strategies().list().owned(true).limit(10).execute();      // one page of strategies
+client.strategies().get(strategyId);                             // one strategy
+client.strategies().enable(strategyId).execute();                // a write: answers what it did
+client.orders().list(accountId).execute();
+```
+
+The accessors are `account()`, `brokers()`, `connectionAccounts()`, `connections()`, `options()`, `orders()`, `positions()`,
+`quotes()`, `signals()`, `strategies()`, `streaming()`, `subscriptions()`, `tickers()` and `trades()`. Each answers an
+interface (`TradersPostClient.StrategiesResource`...), and `io.traderspost.internal` is the generated plumbing underneath: it is
+not part of the API and may change in any release.
+
+## Configuration
+
+```java
+var client = TradersPostClient.builder()
+    .token(System.getenv("TRADERSPOST_TOKEN"))   // default: the TRADERSPOST_TOKEN environment variable
+    .baseUrl("https://api.traderspost.io")       // default
+    .timeout(Duration.ofSeconds(30))             // default: how long one attempt may take
+    .maxRetries(2)                               // default; 0 turns retries off
+    .httpClient(myHttpClient)                    // your java.net.http.HttpClient: proxy, executor, TLS, or a fake
+    .userAgentSuffix("my-bot/1.2")               // appended to User-Agent: traderspost-java/<version>
+    .build();
+```
+
+`new TradersPostClient(token)` is the same with the defaults. `baseUrl` must be an `http` or `https` URL with a host (and is
+`TRADERSPOST_BASE_URL` when you do not set it): anything else throws an `IllegalArgumentException` from `build()`, not from the first
+call. The client is immutable and safe to share between threads: make one and reuse it. It is `AutoCloseable`: `close()` ends the
+threads of the `HttpClient` the SDK made for itself on JDK 21 and later, and does nothing on JDK 11 to 20 or for an `HttpClient` you
+passed in (that one is yours to close).
+
+Ids are `String`s everywhere, in the models and in the arguments, so `strategy.getId()` goes straight into `strategies().get(...)`.
+The API's enums (`OrderSide`, `StrategyStyle`...) are final classes with constants (`OrderSide.BUY`), not Java `enum`s, so a value the
+API adds after your release does not fail the call: it reads as a value that keeps the text the API sent (`getValue()`), and a model you
+read, change and send back carries it unchanged. Compare with `equals` (`side.equals(OrderSide.BUY)`) or switch on the text
+(`switch (side.getValue()) { case "buy": ... }`); `isKnown()` says whether it is one of the constants, and `values()` lists them.
+`toString()` of a model is one line, `Strategy(id=..., name=...)`, safe to log.
+
+### The answer's headers
+
+`execute()` answers the model. When you need what came with it (the request id, the rate limit, whether the answer is the stored
+one of an earlier call with the same key) end the request with `executeWithResponse()`, which answers a `Response<T>`:
+
+```java
+Response<OrderCreated> answer = client.orders().create(accountId, order).idempotencyKey(key).executeWithResponse();
+answer.getBody();               // what execute() answers
+answer.getStatusCode();         // 200, 201...
+answer.getRequestId();          // Optional<String> from X-Request-Id
+answer.isIdempotentReplayed();  // Idempotent-Replayed: true
+answer.getHeader("X-RateLimit-Remaining");
+```
+
+A `symbols` filter takes a `List<String>` or the comma separated `String`. Filters named `start` and `end` take a `String` (a date or a date and time) or a `java.time.LocalDate`; they need
+`dateRange(DateRange.CUSTOM)`.
+
+## Pagination
+
+A list answers one page (`getData()` and `getPagination()`, whose `getNextCursor()` is the `cursor` of the next page). To walk
+every item without handling cursors, end the request with `autoPagingIterable()` instead of `execute()`: it is an `Iterable`
+that fetches the next page only when the loop needs it, and it keeps the filters you set.
+
+```java
+for (Strategy strategy : client.strategies().list().owned(true).autoPagingIterable()) {
+    System.out.println(strategy.getName());
+}
+```
+
+An error from the API while paging throws the `TradersPostException` from the loop.
+
+## Dry runs
+
+An operation that changes something and can be previewed comes as two methods: `enable` does it and answers the result,
+`previewEnable` sends nothing to change anything and answers what it would do (a dry run). Both take the same arguments, and
+neither answers a union you have to take apart:
+
+```java
+var plan = client.strategies().previewEnable(strategyId).execute();   // what would change
+var done = client.strategies().enable(strategyId).execute();          // what changed
+```
+
+Preview an order before you send it with `client.orders().previewCreate(accountId, order).execute()`.
+
+## Errors
+
+Every call that does not succeed throws a `TradersPostException`, which is unchecked. It carries `getStatus()` (the HTTP status,
+0 when nothing answered), `getCode()` (the API's problem code: `not_found`, `validation_failed`, `rate_limited`...),
+`getMessage()` (the problem's detail), `getProblem()` (the parsed `application/problem+json`), `getRequestId()` (quote it to
+support), `getRetryAfter()` and `getHeaders()`. The message never holds headers or the body, so it is safe to log.
+
+| Exception | When |
+|---|---|
+| `TradersPostAuthenticationException` | 401: the token is missing, wrong or expired |
+| `TradersPostPermissionException` | 403, and 402 when the plan does not include the API |
+| `TradersPostNotFoundException` | 404 |
+| `TradersPostConflictException` | 409, including an `Idempotency-Key` whose first call is still running |
+| `TradersPostValidationException` | 422: `getErrors()` lists each field and its message |
+| `TradersPostRateLimitException` | 429: `getRetryAfter()` |
+| `TradersPostServerException` | 5xx |
+| `TradersPostConnectionException` | no answer; `TradersPostTimeoutException` is the one that timed out |
+
+```java
+try {
+    client.orders().create(accountId, order).execute();
+} catch (TradersPostValidationException error) {
+    for (FieldError field : error.getErrors()) {
+        System.out.println(field.getField() + ": " + field.getMessage());
+    }
+} catch (TradersPostRateLimitException error) {
+    System.out.println("slow down for " + error.getRetryAfter());
+} catch (TradersPostAuthenticationException error) {
+    System.out.println("check the token");
+} catch (TradersPostNotFoundException error) {
+    System.out.println("no such account");
+} catch (TradersPostException error) {
+    System.out.println(error.getStatus() + " " + error.getCode() + " " + error.getRequestId());
+}
+```
+
+## Retries and idempotency
+
+Every write (POST, PUT, PATCH, DELETE) is sent with an `Idempotency-Key`: a random UUID the client makes, or the one you set
+with `.idempotencyKey("...")` on the request. A missed order is better than a duplicate one, so the client retries (twice by default; `maxRetries`) only what is safe:
+
+- **Reads** are retried after a 429, 502, 503 or 504 and after any connection failure.
+- **Orders, modifies and closes** (`orders().create`, `orders().modify`, `positions().close` and `closeAll`, and their previews'
+  siblings) are sent once: the API never repeats them, so the client retries them (with the same key) only after a 429, which the API answers before
+  it did anything, or after a connection that failed before the request was sent (refused, unresolved host, connect timeout). A 503 or a connection loss on them throws, and you read the order or the position before you act again.
+- **Other writes** are retried only after a 429, a 503 that carries `Retry-After` (and does not say `outcome_unknown` or
+  `Idempotency-Key-Kept: true`), or a connection that failed before the request was sent. A write is never retried after a
+  bare 502, a 503 without `Retry-After`, a 504 or a timeout waiting for the answer: it may have been applied, so you get the
+  exception and read the state.
+
+The wait is `Retry-After` (at most 30 seconds) or an exponential backoff with jitter. A retry carries the same
+`Idempotency-Key`, so a write the first attempt did apply is not applied twice (the API answers the first result,
+`Idempotent-Replayed`). A 4xx answer other than 429 is never retried.
+
+To repeat a write safely from another process, or after a crash, keep the key with the intent and send it again.
+
+## Testing your code
+
+The resources are interfaces and `TradersPostClient` is not final, so code that takes the resource it needs can be tested with a
+mock (here Mockito) or a fake, without a network:
+
+```java
+static List<String> ownedNames(TradersPostClient.StrategiesResource strategies) {
+    var names = new ArrayList<String>();
+    for (Strategy strategy : strategies.list().owned(true).execute().getData()) {
+        names.add(strategy.getName());
+    }
+    return names;
+}
+
+@Test
+void listsTheOwnedStrategies() {
+    var strategies = mock(TradersPostClient.StrategiesResource.class);
+    var request = mock(TradersPostClient.StrategiesResource.ListRequest.class);
+    when(strategies.list()).thenReturn(request);
+    when(request.owned(true)).thenReturn(request);
+    when(request.execute()).thenReturn(new StrategyList().data(List.of(new Strategy().name("Momentum"))));
+
+    assertEquals(List.of("Momentum"), ownedNames(strategies));
+}
+```
+
+To test the real client against canned answers, pass your own `java.net.http.HttpClient` (a subclass that answers what you
+queue) to `.httpClient(...)`: the client's retries and `Idempotency-Key` sit outside it, so it sees exactly what would go on
+the wire. The repository's `contract-tests` do both.
+
+## Versioning
+
+The SDK follows semantic versioning. Until 1.0 a minor release may change the API; a patch release never does. Models are
+regenerated from the API description, so a new field of the API appears as a new getter. Classes in `io.traderspost.internal`
+and the classes `io.traderspost.model.*Written`, `*Previewed` and `*Outcome` are the generator's plumbing, not API: use the
+methods of the client, which answer the result and the preview themselves.
+
+## Safe trading
+
+- Preview a write before you send it: `previewCreate` for an order, `previewEnable` for a strategy (see Dry runs).
+- Orders are never placed twice: a retried order carries the same `Idempotency-Key`, and you can set your own.
+- Decimal amounts (quantities, prices) are **strings**, so nothing is rounded on the way: `new CreateOrderInput().quantity("10")`.
+- Errors are `application/problem+json` (RFC 9457) with a stable `code`, available as `getCode()`.
+
+## Documentation
+
+- [API reference and guides](https://docs.traderspost.io)
+- [The `tp` command line](https://github.com/TradersPost/traderspost-cli), for the same API from a terminal
+
+## Licence
+
+Licensed under the [Apache License 2.0](LICENSE).
+
+## About this repository
+
+Most of it is generated by a pinned OpenAPI Generator from the API description and is rewritten on every sync: do not edit
+generated files by hand, because a sync replaces them. It is kept in step with the API by pull requests from the TradersPost
+team. Report a problem with this SDK by [opening an issue](../../issues); for the API or your account, contact TradersPost support. Security problems: see [SECURITY.md](SECURITY.md).
