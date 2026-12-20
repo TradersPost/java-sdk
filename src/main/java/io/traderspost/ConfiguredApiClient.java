@@ -35,6 +35,7 @@ final class ConfiguredApiClient extends ApiClient {
 
     private final HttpClient http;
     private final HttpClient owned;
+    private final HttpClient base;
 
     ConfiguredApiClient(String token, String baseUrl, String userAgent, Duration timeout, int maxRetries, HttpClient httpClient) {
         super();
@@ -45,6 +46,7 @@ final class ConfiguredApiClient extends ApiClient {
             .header("Authorization", "Bearer " + token)
             .header("User-Agent", userAgent));
         this.owned = httpClient != null ? null : HttpClient.newBuilder().connectTimeout(timeout).build();
+        this.base = httpClient != null ? httpClient : owned;
         this.http = new RetryingHttpClient(httpClient != null ? httpClient : owned, maxRetries, URI.create(baseUrl).getHost());
     }
 
@@ -84,6 +86,11 @@ final class ConfiguredApiClient extends ApiClient {
         } catch (ReflectiveOperationException | RuntimeException notAvailable) {
             // Before JDK 21 the client has no close; its threads end when it is garbage collected.
         }
+    }
+
+    /** The plain {@code HttpClient} (yours, or the one the SDK made), for the WebSockets of a stream: they are not retried like requests. */
+    HttpClient webSocketClient() {
+        return base;
     }
 
     @Override

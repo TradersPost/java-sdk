@@ -3,6 +3,7 @@ package io.traderspost;
 
 import io.traderspost.internal.api.*;
 import io.traderspost.internal.model.*;
+import io.traderspost.stream.StreamBuilder;
 import io.traderspost.model.*;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -186,6 +187,16 @@ public class TradersPostClient implements AutoCloseable {
     /** The operations of the "Trades" group of the API. */
     public TradesResource trades() {
         return trades;
+    }
+
+    /**
+     * Streams quotes, orders and positions over WebSockets, which the client keeps open and reconnects for you. Say what you want and open it:
+     * {@code client.stream().quotes("AAPL").ordersAndPositions().open()}. See {@link StreamBuilder}.
+     *
+     * @return a builder of a stream
+     */
+    public StreamBuilder stream() {
+        return new StreamBuilder(() -> streaming().open().execute(), connection.webSocketClient());
     }
 
     /** Ends the threads of the HTTP client the SDK made for itself (JDK 21 and later). A client you passed in is yours to close. */

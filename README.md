@@ -53,6 +53,8 @@ personal token for paper trading only cannot place a live order whatever the add
 ```java
 import io.traderspost.TradersPostClient;
 import io.traderspost.model.Strategy;
+import io.traderspost.stream.StreamEvent;
+import io.traderspost.stream.StreamSession;
 
 public class Main {
     public static void main(String[] args) {
@@ -67,6 +69,21 @@ public class Main {
 
         for (Strategy strategy : strategies.getData()) {
             System.out.println(strategy.getName());
+        }
+
+        // Live quotes over a WebSocket (the token needs the stream:market scope). The client opens the sessions, subscribes,
+        // pings and reconnects by itself; close it when you are done.
+        try (StreamSession stream = client.stream().quotes("AAPL", "MSFT").open()) {
+            int seen = 0;
+            for (StreamEvent event : stream) {
+                if (event instanceof StreamEvent.QuoteUpdate) {
+                    var quote = ((StreamEvent.QuoteUpdate) event).getQuote();
+                    System.out.println(quote.getSymbol() + " " + quote.getBid() + " / " + quote.getAsk());
+                    if (++seen == 5) {
+                        break;
+                    }
+                }
+            }
         }
     }
 }
@@ -219,6 +236,72 @@ The wait is `Retry-After` (at most 30 seconds) or an exponential backoff with ji
 `Idempotent-Replayed`). A 4xx answer other than 429 is never retried.
 
 To repeat a write safely from another process, or after a crash, keep the key with the intent and send it again.
+
+## Streaming
+
+The client streams quotes, orders and positions over WebSockets (`java.net.http.WebSocket`: no extra dependency, Java 11 or newer). Say what you
+want, open the stream, and read the events in a loop; the client opens the sessions, connects, subscribes, pings, renews the session and
+reconnects by itself:
+
+```java
+try (StreamSession stream = client.stream()
+        .quotes("AAPL", "MSFT")        // the market endpoint (scope stream:market)
+        .ordersAndPositions()          // the trading endpoint (scope stream:trading)
+        .open()) {
+    for (StreamEvent event : stream) {
+        if (event instanceof StreamEvent.QuoteUpdate) {
+            var quote = ((StreamEvent.QuoteUpdate) event).getQuote();
+            System.out.println(quote.getSymbol() + " " + quote.getBid());
+        } else if (event instanceof StreamEvent.OrderUpdate) {
+            var update = (StreamEvent.OrderUpdate) event;
+            System.out.println(update.getEvent() + " " + update.getOrder().getSymbol());
+        } else if (event instanceof StreamEvent.Snapshot) {
+            // replace what you hold with it: the full state of the orders or the positions of an account
+        } else if (event instanceof StreamEvent.Reconnecting) {
+            // the socket dropped: the client connects again after getDelay(), with a new session
+        } else if (event instanceof StreamEvent.Ended) {
+            System.out.println("over: " + ((StreamEvent.Ended) event).getReason());
+        }
+    }
+}
+```
+
+`StreamSession` is `AutoCloseable` and `Iterable<StreamEvent>`: the loop ends when the stream is closed or when every endpoint has ended.
+Also `next()` and `poll(Duration)` (blocking), and `publisher()` for a `java.util.concurrent.Flow.Publisher<StreamEvent>`; they all read the
+same queue, so use one. Open one stream per process: a plan allows a few connections for each endpoint, and a newer connection replaces the
+oldest (`4409`).
+
+**Events.** Every message of the API is a typed event with its decimals as strings (`QuoteUpdate`, `OrderUpdate`, `PositionUpdate`,
+`Snapshot`, `AccountStatus`, `SourceStatus`, `Hello`, `Goodbye`, `ErrorMessage`, `AccessChanged`, `Acknowledgement` for `subscribed`,
+`unsubscribed`, `modified`, `reauthorized` and `pong`). A message of a type this SDK does not know arrives as `StreamEvent.Unknown` with its
+raw JSON (`getRaw()`), and unknown fields are ignored: a stream never fails on something new. `getType()`, `StreamState` and the channels are
+tolerant enum classes, like every enum of the SDK. The client adds two events of its own: `Reconnecting` (the delay, the close code, why)
+and `Ended`.
+
+**Subscriptions.** `quotes(...)`, `ordersAndPositions()`, and `subscribe(StreamSubscription)` for the filters
+(`StreamSubscription.quotes("AAPL").minIntervalMs(250)`, `.accounts(id)`, `.sources("massive")`). `session.subscribe(...)` adds one to a
+running stream. They are sent after every `hello`, so a reconnect restores them. `snapshot` events replace what you hold after a reconnect.
+
+**What the client does for you.** A new session for every connection (a ticket works once; `client.streaming().open()` is called for it).
+`Authorization: Bearer <ticket>` and the subprotocol `traderspost.v1`. A JSON `ping` every 20 seconds and a reconnect after 60 seconds
+of silence. The session is renewed with `reauthorize` three minutes before it ends, without dropping the socket. Reconnects wait
+`min(30 s, 1 s * 2^n)` plus up to a second of jitter, honour `goodbye.reconnect_after_ms` (with up to 50% jitter) and the `Retry-After` of a
+refused handshake, and start again from one second after a connection that stayed up. The waits end at once on `close()`.
+
+**Close codes.** `4403` (access removed), `4400` (the client sent something wrong) and `4410` (idle, nothing subscribed) end that endpoint
+with an `Ended` event and no reconnect. `4409` (a newer connection replaced this one) ends it too, because two programs that both reconnect
+would replace each other for ever: `reconnectWhenReplaced(true)` on the builder opts in. A session the API refuses (`401`, `403`, `422`
+such as `streaming_not_available`) ends the endpoint with the typed exception in `Ended.getCause()`. Anything else reconnects.
+
+**A slow consumer.** The queue holds 1000 events (`queueCapacity`). When it is full, `Overflow.BLOCK` (the default) stops reading from the
+socket until you catch up: nothing is lost by the SDK, the server notices (it sends only the latest quote of each symbol, and about 2 MiB
+behind it closes the socket with `4509`, which the client answers by reconnecting and recovering from the snapshots). While it is blocked the
+socket is read one message ahead and no further, and the JDK cannot answer the server's pings: keep the loop moving. `Overflow.DROP_OLDEST` keeps reading and drops the oldest
+event instead (`getDroppedEvents()` counts them); a dropped order is repaired by the next snapshot.
+
+**Options and tests.** `heartbeat(...)`, `renewLead(...)`, `backoff(...)`, `httpClient(...)` (proxy, TLS) on the builder. For tests,
+`connector(...)` takes a `WebSocketConnector` and `clock(...)` a `StreamClock`: with fakes a stream runs with no network and no real time.
+The threads are daemon threads, named `traderspost-stream-*`. No ticket or token is ever put in an event, an exception message or a log.
 
 ## Testing your code
 
