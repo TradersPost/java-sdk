@@ -10,8 +10,9 @@
     <packaging>jar</packaging>
 
     <properties>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
+        <!-- release, not source and target: on a newer JDK those compile against its own classes, and javac warns. -->
+        <maven.compiler.release>11</maven.compiler.release>
+        <traderspost.strict>false</traderspost.strict>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -24,7 +25,7 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-            <version>5.11.0</version>
+            <version>5.25.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -38,9 +39,37 @@
     <build>
         <plugins>
             <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.10.1</version>
+                <configuration>
+                    <!-- A warning fails the build only with -Dtraderspost.strict=true (our CI and sdk:build, on pinned JDKs). -->
+                    <showWarnings>true</showWarnings>
+                    <failOnWarning>${traderspost.strict}</failOnWarning>
+                    <compilerArgs>
+                        <arg>-Xlint:all</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <!-- Puts the path of the Mockito jar in ${org.mockito:mockito-core:jar}, for the agent below. -->
+            <plugin>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.6.1</version>
+                <executions>
+                    <execution>
+                        <id>mockito-agent-path</id>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
                 <configuration>
+                    <!-- Mockito's agent is started with the JVM: loading it later is what JDK 21 warns about and a later JDK refuses.
+                         -Xshare:off because the agent appends to the boot class path, which the class data sharing archive does not support. -->
+                    <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
                     <!-- Set on purpose: the SDK must ignore them (only TRADERSPOST_TOKEN is read), and a test checks that. -->
                     <environmentVariables>
                         <TRADERSPOST_BASE_URL>http://127.0.0.1:1</TRADERSPOST_BASE_URL>

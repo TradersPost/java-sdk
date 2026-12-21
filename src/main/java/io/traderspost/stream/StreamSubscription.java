@@ -80,7 +80,10 @@ public final class StreamSubscription {
     }
 
     /**
-     * Takes the quotes from these market data feeds of TradersPost ({@code massive}) too, or instead of an account's.
+     * Takes the quotes from these market data feeds of TradersPost ({@code massive}, {@code traderspost}; the {@code hello} of the market
+     * socket lists them) too, or instead of an account's. Naming only sources leaves the accounts empty, so this works with no account
+     * at all: the quotes arrive with {@link StreamSource#getSource()} set and no account. (A TradersPost Paper account streams quotes itself, tagged
+     * with its own id, so it needs no source.)
      *
      * @param sources the ids of the feeds
      * @return a copy of this subscription that also names them

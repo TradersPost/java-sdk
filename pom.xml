@@ -72,7 +72,24 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.10.1</version>
                 <configuration>
-                    <showWarnings>false</showWarnings>
+                    <!-- A warning fails the build only with -Dtraderspost.strict=true (our CI and sdk:build, on pinned JDKs): a consumer
+                         building with a newer JDK, which may add lint warnings, must not break. -->
+                    <showWarnings>true</showWarnings>
+                    <failOnWarning>${traderspost.strict}</failOnWarning>
+                    <compilerArgs>
+                        <arg>-Xlint:all</arg>
+                        <!-- Categories that fire only from code we cannot change, each disabled by name (not -Xlint:none):
+                             serial, deprecation: the generator's own sources (the oneOf serializers have no serialVersionUID,
+                               ApiException holds a non-serializable field, ApiClient calls ObjectMapper.setSerializationInclusion).
+                             exports, requires-automatic, requires-transitive-automatic: module-info requires jsr305 (the @Nullable
+                               annotations of the generated models), which is an automatic module and not re-exported; Jackson's
+                               modules are automatic on JDK 11 as well. -->
+                        <arg>-Xlint:-serial</arg>
+                        <arg>-Xlint:-deprecation</arg>
+                        <arg>-Xlint:-exports</arg>
+                        <arg>-Xlint:-requires-automatic</arg>
+                        <arg>-Xlint:-requires-transitive-automatic</arg>
+                    </compilerArgs>
                 </configuration>
             </plugin>
             <plugin>
@@ -116,6 +133,26 @@
     </build>
 
     <profiles>
+        <!-- javac 11 rejects the lint category this-escape (new in JDK 21), which the generated oneOf models trigger
+             (their constructors call setActualInstance). -->
+        <profile>
+            <id>jdk21-lint</id>
+            <activation>
+                <jdk>[21,)</jdk>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <compilerArgs combine.children="append">
+                                <arg>-Xlint:-this-escape</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>sign-artifacts</id>
             <build>
@@ -181,6 +218,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
+        <!-- release as well: on a newer JDK, source and target alone compile against that JDK's own classes, and javac warns. -->
+        <maven.compiler.release>11</maven.compiler.release>
+        <traderspost.strict>false</traderspost.strict>
         <jackson-version>2.21.8</jackson-version>
         <jackson-annotations-version>2.21</jackson-annotations-version>
         <jakarta-annotation-version>1.3.5</jakarta-annotation-version>

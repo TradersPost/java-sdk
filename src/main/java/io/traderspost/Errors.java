@@ -40,6 +40,8 @@ final class Errors {
     private Errors() {
     }
 
+    // The scope is held only for its close(): nothing in the body refers to it.
+    @SuppressWarnings("try")
     static <T> T call(RequestOptions options, Call<T> call) {
         try (CallContext.Scope scope = CallContext.enter(options)) {
             return call.call();
@@ -48,6 +50,8 @@ final class Errors {
         }
     }
 
+    // The scope is held only for its close(): nothing in the body refers to it.
+    @SuppressWarnings("try")
     static void run(RequestOptions options, Run run) {
         try (CallContext.Scope scope = CallContext.enter(options)) {
             run.run();
