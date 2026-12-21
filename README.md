@@ -5,16 +5,19 @@ read and change your account, strategies, subscriptions, orders and positions fr
 
 | | |
 |---|---|
-| Package | Maven artifact `io.traderspost:traderspost-java` (packages `io.traderspost` for the client and its errors, `io.traderspost.model` for the data) |
-| Requires | Java 11 or newer (the client uses `java.net.http`) |
+| Package | Maven artifact `io.traderspost:traderspost-java` (packages `io.traderspost` for the client and its errors, `io.traderspost.model` for the data, `io.traderspost.stream` for streaming) |
+| Requires | Java 11 or newer (the client uses `java.net.http`); built and tested on JDK 11 and 21 |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
 | Status | **Preview.** Not published to Maven Central yet. |
 
-> **A TradersPost Paper account cannot hold a resting order, so there is nothing to modify or cancel, and it does not stream.** TradersPost Paper fills every order at once,
-> whatever its limit price: `orders().modify` and `orders().cancel` have nothing to act on, and the account never appears in a stream. With only
-> TradersPost Paper accounts the session is refused with `422 no_streamable_accounts` (an `Ended` event whose `getCause()` is a
-> `TradersPostValidationException`). Read its orders and positions with `GET` instead. To try resting orders, `modify`, `cancel` or a stream, use a broker's own
-> paper account (Alpaca Paper, for instance).
+> **A TradersPost Paper account is an account like any other that streams quotes, but not orders or positions.** TradersPost Paper fills every order at once,
+> whatever its limit price, so `orders().modify` and `orders().cancel` have nothing to act on and there is no orders or positions stream for it: naming it for them
+> is refused as for any account without that channel. Its quotes arrive with the Paper account's id (`StreamSubscription.quotes("AAPL")` takes them for all
+> your accounts, or name it with `.accounts(id)`). A token with only a Paper account and `stream:market` gets a market-only session: the market endpoint, no trading
+> endpoint, and `ordersAndPositions()` then ends the trading endpoint with an `Ended` event that says the session has no trading endpoint, while the market
+> endpoint keeps running. For orders and positions use a broker account that streams (a broker's own paper account, Alpaca Paper for instance, does), or poll
+> with `GET`. TradersPost's own quote feeds stay available by name with `.sources("massive")`. The `422 no_streamable_accounts` refusal (an `Ended` event whose
+> `getCause()` is a `TradersPostValidationException`) now happens only for a token with `stream:trading` alone when no account carries orders and positions.
 
 ## Install
 
@@ -49,7 +52,7 @@ cover reading, configuration and paper trading. Keep tokens out of source contro
 give no token the client reads `TRADERSPOST_TOKEN`; with neither it fails when it is built (a `TradersPostConfigurationException`),
 never with an empty bearer on the first call.
 
-**Do not point the examples at production by accident.** The client talks to `https://api.traderspost.io` unless `baseUrl(...)` is set, and no environment variable changes that (a stray one could send a trading token to another server): the only variable the SDK reads is `TRADERSPOST_TOKEN`. Pass a test server or a mock explicitly, for example `.baseUrl(System.getenv("MY_APP_API_URL"))` from a variable of your own. A personal token for paper trading only cannot place a live order whatever the address.
+**Do not point the examples at production by accident.** The client talks to `https://api.traderspost.io` unless `baseUrl(...)` is set, and no environment variable changes that (a stray one could send a trading token to another server): `builder()` and the constructors read `TRADERSPOST_TOKEN` and nothing else (only the opt-in `fromEnvironment()` reads the two addresses, see below). Pass a test server or a mock explicitly, for example `.baseUrl(System.getenv("MY_APP_API_URL"))` from a variable of your own. A personal token for paper trading only cannot place a live order whatever the address.
 
 ## Quick start
 
@@ -332,21 +335,18 @@ try {
 }
 ```
 
-Without your own key, `error.getIdempotencyKey()` is the one the client made; send it again the same way. A 409 for a key whose first call is still running means wait and ask again. See [Safe retries](public-api-conventions.md#safe-retries-with-idempotency-key) for the API's rules.
+Without your own key, `error.getIdempotencyKey()` is the one the client made; send it again the same way. A 409 for a key whose first call is still running means wait and ask again. See [Safe retries](https://docs.traderspost.io/docs/developer-resources/public-api-conventions#safe-retries-with-idempotency-key) for the API's rules.
 
 ## Streaming
 
-> **A TradersPost Paper account cannot hold a resting order, so there is nothing to modify or cancel, and it does not stream.** TradersPost Paper fills every order at once,
-> whatever its limit price: `orders().modify` and `orders().cancel` have nothing to act on, and the account never appears in a stream. With only
-> TradersPost Paper accounts the session is refused with `422 no_streamable_accounts` (an `Ended` event whose `getCause()` is a
-> `TradersPostValidationException`). Read its orders and positions with `GET` instead. To try resting orders, `modify`, `cancel` or a stream, use a broker's own
-> paper account (Alpaca Paper, for instance).
-
-> **A TradersPost Paper account cannot hold a resting order, so there is nothing to modify or cancel, and it does not stream.** TradersPost Paper fills every order at once,
-> whatever its limit price; `orders().modify` and `orders().cancel` have nothing to act on, and the account never appears in a stream: with only
-> TradersPost Paper accounts the session is refused with `422 no_streamable_accounts` (an `Ended` event whose `getCause()` is a
-> `TradersPostValidationException`). Read its orders and positions with `GET` instead. To try resting orders, `modify`, `cancel` or a stream, use a broker's own
-> paper account (Alpaca Paper, for instance).
+> **A TradersPost Paper account is an account like any other that streams quotes, but not orders or positions.** TradersPost Paper fills every order at once,
+> whatever its limit price, so `orders().modify` and `orders().cancel` have nothing to act on and there is no orders or positions stream for it: naming it for them
+> is refused as for any account without that channel. Its quotes arrive with the Paper account's id (`StreamSubscription.quotes("AAPL")` takes them for all
+> your accounts, or name it with `.accounts(id)`). A token with only a Paper account and `stream:market` gets a market-only session: the market endpoint, no trading
+> endpoint, and `ordersAndPositions()` then ends the trading endpoint with an `Ended` event that says the session has no trading endpoint, while the market
+> endpoint keeps running. For orders and positions use a broker account that streams (a broker's own paper account, Alpaca Paper for instance, does), or poll
+> with `GET`. TradersPost's own quote feeds stay available by name with `.sources("massive")`. The `422 no_streamable_accounts` refusal (an `Ended` event whose
+> `getCause()` is a `TradersPostValidationException`) now happens only for a token with `stream:trading` alone when no account carries orders and positions.
 
 The client streams quotes, orders and positions over WebSockets (`java.net.http.WebSocket`: no extra dependency, Java 11 or newer). Say what you
 want, open the stream, and read the events in a loop; the client opens the sessions, connects, subscribes, pings, renews the session and
@@ -403,6 +403,23 @@ try (StreamSession stream = client.stream().subscribe(apple).ordersAndPositions(
     boolean stopped = stream.unsubscribe(apple);
 }
 ```
+
+**Market data only.** A Paper account is an account that streams `quotes`, so a token that has only Paper accounts gets a session with the market endpoint alone. Subscribe to quotes as usual (all your accounts by default) and each quote is tagged with the Paper account's id:
+
+```java
+try (StreamSession stream = client.stream()
+        .subscribe(StreamSubscription.quotes("AAPL"))
+        .open()) {
+    for (StreamEvent event : stream) {
+        if (event instanceof StreamEvent.QuoteUpdate) {
+            var update = (StreamEvent.QuoteUpdate) event;
+            System.out.println(update.getSource().getConnectionAccountId() + " " + update.getQuote().getLast());
+        }
+    }
+}
+```
+
+TradersPost's own feeds (`massive`, `traderspost`, listed as `sources` in the market socket's `hello`) can be named too, with no account at all: `StreamSubscription.quotes("AAPL").sources("massive")`. Those quotes arrive with `getSource().getSource()` set to the feed id and no account.
 
 **What an event guarantees.** A message that lacks a field the protocol guarantees for its type arrives as `Unknown` (with its raw JSON) instead of a
 half-filled typed event, so these are never null and need no check: `QuoteUpdate` (`getQuote()`, `getSource()`), `OrderUpdate` (`getOrder()`, `getEvent()`, `getSeq()`,

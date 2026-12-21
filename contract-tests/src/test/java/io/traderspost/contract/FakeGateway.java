@@ -11,7 +11,7 @@ import java.util.concurrent.*;
 import java.util.function.BiConsumer;
 
 /** A tiny RFC 6455 server speaking enough of traderspost.v1 for tests (the JDK has no server-side WebSocket). */
-public class FakeGateway implements Closeable {
+public final class FakeGateway implements Closeable {
     static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
     public interface Script { void afterSubscribe(Conn c) throws Exception; }
 

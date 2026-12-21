@@ -53,6 +53,8 @@ class StreamingTest {
     private volatile boolean ticketsExpire;
     /** How many times the stream asked for a session, whether or not it got one. */
     private final AtomicInteger asked = new AtomicInteger();
+    /** When false, the session has only the market endpoint, as for a token whose only account is a TradersPost Paper account (channels: quotes). */
+    private volatile boolean tradingEndpoint = true;
 
     private static TradersPostException failure(int status, Duration retryAfter) {
         return io.traderspost.TestExceptions.api(status, retryAfter);
@@ -80,9 +82,12 @@ class StreamingTest {
             }
             int n = sessions.incrementAndGet();
             OffsetDateTime ends = ticketsExpire ? clock.now().atOffset(ZoneOffset.UTC).plusSeconds(60) : null;
-            return new StreamingSession().subprotocol("traderspost.v1").endpoints(new StreamingEndpoints()
-                .market(new StreamingEndpoint().url("wss://stream.test/stream/market").ticket("market-ticket-" + n).expiresAt(ends))
-                .trading(new StreamingEndpoint().url("wss://stream.test/stream/trading").ticket("trading-ticket-" + n).expiresAt(ends)));
+            StreamingEndpoints endpoints = new StreamingEndpoints()
+                .market(new StreamingEndpoint().url("wss://stream.test/stream/market").ticket("market-ticket-" + n).expiresAt(ends));
+            if (tradingEndpoint) {
+                endpoints.trading(new StreamingEndpoint().url("wss://stream.test/stream/trading").ticket("trading-ticket-" + n).expiresAt(ends));
+            }
+            return new StreamingSession().subprotocol("traderspost.v1").endpoints(endpoints);
         }, null).connector(connector).clock(clock).random(() -> 0.0);
     }
 
@@ -167,6 +172,86 @@ class StreamingTest {
         assertEquals(2, snapshot.getParts());
         assertEquals("subscribe", snapshot.getReason());
         assertEquals("958.50", snapshot.getPositions().get(0).getMarketValue());
+    }
+
+    @Test
+    void aMarketOnlySessionWithAPaperAccountDeliversItsQuotesTaggedWithItsId() throws Exception {
+        tradingEndpoint = false;
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        until(() -> socket.count("\"op\":\"subscribe\"") == 1);
+        String subscribe = socket.sent.get(0);
+        assertTrue(subscribe.contains("\"channels\":[\"quotes\"]") && !subscribe.contains("\"accounts\"") && !subscribe.contains("\"sources\""), subscribe);
+
+        String paper = "5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148";
+        socket.server("{\"type\":\"quote\",\"subscriptions\":[\"sub_1\"],\"source\":{\"connection_account_id\":\"" + paper + "\",\"mode\":\"paper\",\"broker_slug\":\"traderspost\",\"platform_broker_slug\":\"traderspost\"},"
+            + "\"data\":{\"symbol\":\"AAPL\",\"asset_class\":\"us_equity\",\"bid\":\"191.68\",\"ask\":\"191.71\",\"last\":\"191.695\",\"mark\":null,\"quoted_at\":\"2026-01-02T15:04:05Z\",\"status\":\"realtime\"},\"ts\":\"2026-01-02T15:04:06Z\"}");
+
+        StreamEvent.QuoteUpdate quote = await(stream, StreamEvent.QuoteUpdate.class);
+        assertEquals(paper, quote.getSource().getConnectionAccountId());
+        assertEquals("traderspost", quote.getSource().getBrokerSlug());
+        assertEquals("191.695", quote.getQuote().getLast());
+        assertEquals(1, connector.connections.size(), "no trading socket was opened");
+    }
+
+    @Test
+    void aHelloListingAPaperAccountWithOnlyTheQuotesChannelParses() throws Exception {
+        tradingEndpoint = false;
+        connector.hello = "{\"type\":\"hello\",\"ts\":\"2026-01-02T15:04:06Z\",\"protocol\":\"traderspost.stream.v1\",\"session_id\":\"ses_1\",\"expires_at\":\"" + clock.now().atOffset(ZoneOffset.UTC).plusMinutes(15)
+            + "\",\"heartbeat_interval_ms\":25000,\"accounts\":[{\"connection_account_id\":\"5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148\",\"mode\":\"paper\",\"broker_slug\":\"traderspost\",\"platform_broker_slug\":\"traderspost\",\"channels\":[\"quotes\"]}],\"sources\":[{\"source\":\"massive\",\"channels\":[\"quotes\"]}]}";
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        connector.awaitConnection(0);
+        assertNotNull(await(stream, StreamEvent.Hello.class));
+        assertFalse(stream.isOver());
+    }
+
+    @Test
+    void aSourcesOnlySubscriptionStillDeliversTheQuotesOfAFeedWithNoAccount() throws Exception {
+        tradingEndpoint = false;
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL").sources("massive")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        until(() -> socket.count("\"op\":\"subscribe\"") == 1);
+        String subscribe = socket.sent.get(0);
+        assertTrue(subscribe.contains("\"channels\":[\"quotes\"]") && subscribe.contains("\"sources\":[\"massive\"]") && !subscribe.contains("\"accounts\""), subscribe);
+
+        socket.server("{\"type\":\"quote\",\"subscriptions\":[\"sub_1\"],\"source\":{\"source\":\"massive\"},"
+            + "\"data\":{\"symbol\":\"AAPL\",\"asset_class\":\"us_equity\",\"bid\":\"191.68\",\"ask\":\"191.71\",\"last\":\"191.695\",\"mark\":null,\"quoted_at\":\"2026-01-02T15:04:05Z\",\"status\":\"realtime\",\"source\":\"massive\"},\"ts\":\"2026-01-02T15:04:06Z\"}");
+
+        StreamEvent.QuoteUpdate quote = await(stream, StreamEvent.QuoteUpdate.class);
+        assertEquals("massive", quote.getSource().getSource());
+        assertNull(quote.getSource().getConnectionAccountId());
+    }
+
+    @Test
+    void ordersAndPositionsWithoutATradingEndpointEndThatEndpointWithAClearReasonAndTheMarketKeepsRunning() throws Exception {
+        tradingEndpoint = false;
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL").sources("massive")).subscribe(StreamSubscription.ordersAndPositions()));
+
+        StreamEvent.Ended ended = await(stream, StreamEvent.Ended.class);
+
+        assertEquals(StreamEndpoint.TRADING, ended.getEndpoint());
+        assertTrue(ended.getReason().contains("no trading endpoint") && !ended.getReason().contains("cannot stream") && ended.getReason().contains("carries quotes only"), ended.getReason());
+        assertNull(ended.getCause());
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        assertEquals("market-ticket-1", socket.ticket);
+        socket.server(QUOTE);
+        assertNotNull(await(stream, StreamEvent.QuoteUpdate.class));
+        assertFalse(stream.isOver());
+    }
+
+    @Test
+    void aStreamOfOrdersAndPositionsAloneEndsAtOnceWhenTheSessionHasNoTradingEndpoint() throws Exception {
+        tradingEndpoint = false;
+        StreamSession stream = start(builder().subscribe(StreamSubscription.ordersAndPositions()));
+
+        StreamEvent.Ended ended = await(stream, StreamEvent.Ended.class);
+
+        assertTrue(ended.getReason().contains("no trading endpoint") && !ended.getReason().contains("cannot stream") && ended.getReason().contains("carries quotes only"), ended.getReason());
+        assertNull(stream.poll(Duration.ofSeconds(30)), "the iteration ends: nothing is left to wait for");
+        assertTrue(stream.isOver());
+        assertEquals(0, connector.connections.size());
     }
 
     @Test

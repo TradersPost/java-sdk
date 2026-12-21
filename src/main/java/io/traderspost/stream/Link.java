@@ -112,14 +112,17 @@ final class Link implements Runnable {
 
     /** Asks the link to stop this subscription; false when it is not one of its own. */
     boolean remove(StreamSubscription subscription) {
-        for (StreamSubscription held : subscriptions) {
-            if (held == subscription && !leaving.contains(subscription)) {
-                leaving.add(subscription);
-                wake();
-                return true;
+        // Under the lock the link thread takes a leaver out of both lists with, so a second call never sees it in the held list after it left `leaving`.
+        synchronized (leaving) {
+            for (StreamSubscription held : subscriptions) {
+                if (held == subscription && !leaving.contains(subscription)) {
+                    leaving.add(subscription);
+                    wake();
+                    return true;
+                }
             }
+            return false;
         }
-        return false;
     }
 
     void wake() {
@@ -210,7 +213,10 @@ final class Link implements Runnable {
         }
         StreamingEndpoint target = endpoint == StreamEndpoint.MARKET ? session.getEndpoints().getMarket() : session.getEndpoints().getTrading();
         if (target == null) {
-            return new Outcome(0, "The token has no scope for the " + endpoint.getName() + " endpoint.", true, null, null, false);
+            String reason = endpoint == StreamEndpoint.TRADING
+                ? "The session has no trading endpoint: the token lacks the stream:trading scope, or none of its accounts carries orders and positions (TradersPost Paper carries quotes only; a broker's own paper account streams orders). Poll the orders and positions over REST."
+                : "The session has no market endpoint: the token lacks the stream:market scope.";
+            return new Outcome(0, reason, true, null, null, false);
         }
         int mine = ++generation;
         inbox.clear();
@@ -420,19 +426,27 @@ final class Link implements Runnable {
 
     /** Takes the subscriptions asked to leave out of the list (so a reconnect does not restore them) and tells the server of the ones it has. */
     private void takeLeaving(WebSocketConnector.Connection connection) {
-        StreamSubscription leaver;
-        while ((leaver = leaving.poll()) != null) {
+        while (true) {
+            StreamSubscription leaver;
             int index = -1;
-            for (int i = 0; i < subscriptions.size(); i++) {
-                if (subscriptions.get(i) == leaver) {
-                    index = i;
-                    break;
+            synchronized (leaving) {
+                leaver = leaving.poll();
+                if (leaver == null) {
+                    return;
+                }
+                for (int i = 0; i < subscriptions.size(); i++) {
+                    if (subscriptions.get(i) == leaver) {
+                        index = i;
+                        break;
+                    }
+                }
+                if (index >= 0) {
+                    subscriptions.remove(index);
                 }
             }
             if (index < 0) {
                 continue;
             }
-            subscriptions.remove(index);
             if (index < sent) {
                 sent--;
                 String id = serverIds.remove(leaver);
