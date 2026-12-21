@@ -8,7 +8,7 @@ read and change your account, strategies, subscriptions, orders and positions fr
 | Package | Maven artifact `io.traderspost:traderspost-sdk` (packages `io.traderspost` for the client and its errors, `io.traderspost.model` for the data, `io.traderspost.stream` for streaming) |
 | Requires | Java 11 or newer (the client uses `java.net.http`); built and tested on JDK 11 and 21 |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
-| Status | **Preview.** Version 0.2.0 is published to Maven Central. |
+| Status | **Preview.** Version 0.3.0 is published to Maven Central. |
 
 ## Install
 
@@ -18,14 +18,14 @@ Requires JDK 11 or newer. With Maven:
 <dependency>
   <groupId>io.traderspost</groupId>
   <artifactId>traderspost-sdk</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 
 With Gradle:
 
 ```kotlin
-implementation("io.traderspost:traderspost-sdk:0.2.0")
+implementation("io.traderspost:traderspost-sdk:0.3.0")
 ```
 
 ## Authentication

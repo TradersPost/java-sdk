@@ -24,7 +24,7 @@ import java.util.NoSuchElementException;
  */
 public class TradersPostClient implements AutoCloseable {
     /** The version of this SDK, sent in the User-Agent. */
-    public static final String VERSION = "0.2.0";
+    public static final String VERSION = "0.3.0";
 
     /** The User-Agent every request carries. */
     public static final String USER_AGENT = "traderspost-java/" + VERSION;
