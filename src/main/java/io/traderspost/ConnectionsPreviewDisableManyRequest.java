@@ -12,22 +12,10 @@ import java.util.NoSuchElementException;
 public class ConnectionsPreviewDisableManyRequest {
     private final ConnectionsApi api;
     private final IdsInput body;
-    private String idempotencyKey;
 
     ConnectionsPreviewDisableManyRequest(ConnectionsApi api, IdsInput body) {
         this.api = api;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public ConnectionsPreviewDisableManyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -48,7 +36,7 @@ public class ConnectionsPreviewDisableManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public ConnectionTogglePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.disableConnections(body, idempotencyKey, true)).getActualInstance(), ConnectionsDisableManyPreviewed.class, ConnectionsDisableManyPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.disableConnections(body, null, true)).getActualInstance(), ConnectionsDisableManyPreviewed.class, ConnectionsDisableManyPreviewed::getPreview);
     }
 
     /**
@@ -69,6 +57,6 @@ public class ConnectionsPreviewDisableManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<ConnectionTogglePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.disableConnectionsWithHttpInfo(body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionsDisableManyPreviewed.class, ConnectionsDisableManyPreviewed::getPreview));
+        return Errors.response(options, () -> api.disableConnectionsWithHttpInfo(body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionsDisableManyPreviewed.class, ConnectionsDisableManyPreviewed::getPreview));
     }
 }

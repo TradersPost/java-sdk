@@ -164,8 +164,7 @@ final class Link implements Runnable {
     /** The wait before the next connection: what the server asked or the back-off gives, and never less than the minimum. */
     private Duration delay(Outcome outcome, int attempt) {
         Duration wanted = wanted(outcome, attempt);
-        Duration floor = config.backoffBase.compareTo(StreamConfig.MINIMUM_WAIT) > 0 ? config.backoffBase : StreamConfig.MINIMUM_WAIT;
-        return wanted.compareTo(floor) < 0 ? floor : wanted;
+        return wanted.compareTo(StreamConfig.MINIMUM_WAIT) < 0 ? StreamConfig.MINIMUM_WAIT : wanted;
     }
 
     private Duration wanted(Outcome outcome, int attempt) {

@@ -25,9 +25,9 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.net.ssl.SSLContext;
@@ -59,12 +59,21 @@ final class GuardedHttpClient extends HttpClient {
     /** The mark of an error answer: whether the write may have been applied. */
     static final String OUTCOME_UNKNOWN = "X-TradersPost-Outcome-Unknown";
 
-    /** Ends reads that outlast their deadline: closing the stream wakes the thread that waits in it. */
-    private static final ScheduledExecutorService WATCHDOG = Executors.newSingleThreadScheduledExecutor(task -> {
-        Thread thread = new Thread(task, "traderspost-body-deadline");
-        thread.setDaemon(true);
-        return thread;
-    });
+    /**
+     * Ends reads that outlast their deadline: closing the stream wakes the thread that waits in it. A deadline that was not needed is
+     * cancelled and leaves the queue at once; otherwise every call would keep its task for the whole timeout (30 s by default).
+     */
+    private static final ScheduledExecutorService WATCHDOG = watchdog();
+
+    private static ScheduledExecutorService watchdog() {
+        ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(1, task -> {
+            Thread thread = new Thread(task, "traderspost-body-deadline");
+            thread.setDaemon(true);
+            return thread;
+        });
+        executor.setRemoveOnCancelPolicy(true);
+        return executor;
+    }
 
     private final HttpClient delegate;
     private final String host;
@@ -109,11 +118,16 @@ final class GuardedHttpClient extends HttpClient {
         boolean never = request.headers().firstValue(NEVER_RETRIED).isPresent();
         HttpRequest keyed = prepared(request);
         boolean write = isWrite(keyed);
-        String key = write ? keyed.headers().firstValue("Idempotency-Key").orElse(null) : null;
+        String key = write && !isPreview(keyed) ? keyed.headers().firstValue("Idempotency-Key").orElse(null) : null;
 
         RequestOptions options = CallContext.current();
-        if (!write && options != null && options.getIdempotencyKey() != null) {
-            throw new TradersPostInvalidArgumentException("An idempotency key is for a write (POST, PUT, PATCH, DELETE); this call is a read.");
+        if (options != null && options.getIdempotencyKey() != null) {
+            if (!write) {
+                throw new TradersPostInvalidArgumentException("An idempotency key is for a write (POST, PUT, PATCH, DELETE); this call is a read.");
+            }
+            if (isPreview(keyed)) {
+                throw new TradersPostInvalidArgumentException("A preview changes nothing, so it takes no idempotency key.");
+            }
         }
         long started = System.nanoTime();
         boolean answered = false;
@@ -390,9 +404,15 @@ final class GuardedHttpClient extends HttpClient {
         return method.equals("POST") || method.equals("PUT") || method.equals("PATCH") || method.equals("DELETE");
     }
 
-    /** The request with an {@code Idempotency-Key} when it is a write that has none, and without the header that marks it never to be repeated. */
+    /** Whether the request is a dry run (a preview): it changes nothing, so it carries no {@code Idempotency-Key}. */
+    static boolean isPreview(HttpRequest request) {
+        String query = request.uri().getRawQuery();
+        return query != null && ("&" + query + "&").contains("&dry_run=true&");
+    }
+
+    /** The request with an {@code Idempotency-Key} when it is a write (not a preview) that has none, and without the header that marks it never to be repeated. */
     static HttpRequest prepared(HttpRequest request) {
-        boolean missingKey = isWrite(request) && request.headers().firstValue("Idempotency-Key").isEmpty();
+        boolean missingKey = isWrite(request) && !isPreview(request) && request.headers().firstValue("Idempotency-Key").isEmpty();
         if (!missingKey && request.headers().firstValue(NEVER_RETRIED).isEmpty()) {
             return request;
         }

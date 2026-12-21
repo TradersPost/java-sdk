@@ -120,16 +120,18 @@ public final class StreamBuilder {
 
     /**
      * Connects the sockets to another gateway: a relay, a proxy or a gateway of your own (a local development gateway, a test double).
-     * The scheme, host and port of every session address the API hands out are replaced by these and the path is kept, so
+     * The scheme, host and port of every session address the API hands out are replaced by these and its path is kept, so
      * {@code gatewayUrl("wss://relay.internal:8443")} turns {@code wss://stream.traderspost.io/v1/trading} into
-     * {@code wss://relay.internal:8443/v1/trading}. {@code http} and {@code ws} give a plain {@code ws} socket, {@code https} and
+     * {@code wss://relay.internal:8443/v1/trading}. A path on the gateway is kept in front of the stream path, the way the path of
+     * the client's {@code baseUrl} is in front of the REST paths: {@code gatewayUrl("wss://proxy.example/tp")} gives
+     * {@code wss://proxy.example/tp/v1/trading} (a trailing slash makes no difference). {@code http} and {@code ws} give a plain {@code ws} socket, {@code https} and
      * {@code wss} a TLS one. The ticket is sent to that host, so name only a gateway you trust. No environment variable is read for it. The REST calls (the sessions) go to the
      * client's {@code baseUrl}, not here.
      *
      * <p>A gateway behind your own certificate authority needs that CA in the {@link javax.net.ssl.SSLContext} of the
      * {@link #httpClient(HttpClient)} (see the Java SDK page of the documentation for the recipe).
      *
-     * @param gatewayUrl a ws, wss, http or https address with a host and no path, query or credentials
+     * @param gatewayUrl a ws, wss, http or https address with a host, an optional path, and no query or credentials
      * @return this builder
      * @throws io.traderspost.TradersPostConfigurationException when the address is not one of those
      */

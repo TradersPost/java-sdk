@@ -15,7 +15,6 @@ public class PositionsPreviewCloseAllRequest {
     private TradingMode mode;
     private String symbols;
     private String assetClasses;
-    private String idempotencyKey;
 
     PositionsPreviewCloseAllRequest(PositionsApi api, String id) {
         this.api = api;
@@ -66,17 +65,6 @@ public class PositionsPreviewCloseAllRequest {
     }
 
     /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public PositionsPreviewCloseAllRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
-    }
-
-    /**
      * Sends the request.
      *
      * @return the answer of the API
@@ -94,7 +82,7 @@ public class PositionsPreviewCloseAllRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public PositionsClosePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.closeAllConnectionAccountPositions(id, mode, symbols, assetClasses, idempotencyKey, true, Errors.NEVER_RETRIED)).getActualInstance(), ConnectionAccountsPositionsCloseAllPreviewed.class, ConnectionAccountsPositionsCloseAllPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.closeAllConnectionAccountPositions(id, mode, symbols, assetClasses, null, true, Errors.NEVER_RETRIED)).getActualInstance(), ConnectionAccountsPositionsCloseAllPreviewed.class, ConnectionAccountsPositionsCloseAllPreviewed::getPreview);
     }
 
     /**
@@ -115,6 +103,6 @@ public class PositionsPreviewCloseAllRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<PositionsClosePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.closeAllConnectionAccountPositionsWithHttpInfo(id, mode, symbols, assetClasses, idempotencyKey, true, Errors.NEVER_RETRIED), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsPositionsCloseAllPreviewed.class, ConnectionAccountsPositionsCloseAllPreviewed::getPreview));
+        return Errors.response(options, () -> api.closeAllConnectionAccountPositionsWithHttpInfo(id, mode, symbols, assetClasses, null, true, Errors.NEVER_RETRIED), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsPositionsCloseAllPreviewed.class, ConnectionAccountsPositionsCloseAllPreviewed::getPreview));
     }
 }

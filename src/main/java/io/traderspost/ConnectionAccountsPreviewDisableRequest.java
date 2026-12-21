@@ -12,23 +12,11 @@ import java.util.NoSuchElementException;
 public class ConnectionAccountsPreviewDisableRequest {
     private final ConnectionAccountsApi api;
     private final String id;
-    private String idempotencyKey;
     private ConnectionAccountModeInput body;
 
     ConnectionAccountsPreviewDisableRequest(ConnectionAccountsApi api, String id) {
         this.api = api;
         this.id = id;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public ConnectionAccountsPreviewDisableRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -60,7 +48,7 @@ public class ConnectionAccountsPreviewDisableRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public ConnectionAccountTogglePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.disableConnectionAccount(id, idempotencyKey, true, body)).getActualInstance(), ConnectionAccountsDisablePreviewed.class, ConnectionAccountsDisablePreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.disableConnectionAccount(id, null, true, body)).getActualInstance(), ConnectionAccountsDisablePreviewed.class, ConnectionAccountsDisablePreviewed::getPreview);
     }
 
     /**
@@ -81,6 +69,6 @@ public class ConnectionAccountsPreviewDisableRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<ConnectionAccountTogglePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.disableConnectionAccountWithHttpInfo(id, idempotencyKey, true, body), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsDisablePreviewed.class, ConnectionAccountsDisablePreviewed::getPreview));
+        return Errors.response(options, () -> api.disableConnectionAccountWithHttpInfo(id, null, true, body), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsDisablePreviewed.class, ConnectionAccountsDisablePreviewed::getPreview));
     }
 }

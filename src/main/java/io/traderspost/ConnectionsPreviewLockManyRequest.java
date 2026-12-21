@@ -12,22 +12,10 @@ import java.util.NoSuchElementException;
 public class ConnectionsPreviewLockManyRequest {
     private final ConnectionsApi api;
     private final LockConnectionsInput body;
-    private String idempotencyKey;
 
     ConnectionsPreviewLockManyRequest(ConnectionsApi api, LockConnectionsInput body) {
         this.api = api;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public ConnectionsPreviewLockManyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -48,7 +36,7 @@ public class ConnectionsPreviewLockManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public LockPreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.lockConnections(body, idempotencyKey, true)).getActualInstance(), ConnectionsLockManyPreviewed.class, ConnectionsLockManyPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.lockConnections(body, null, true)).getActualInstance(), ConnectionsLockManyPreviewed.class, ConnectionsLockManyPreviewed::getPreview);
     }
 
     /**
@@ -69,6 +57,6 @@ public class ConnectionsPreviewLockManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<LockPreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.lockConnectionsWithHttpInfo(body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionsLockManyPreviewed.class, ConnectionsLockManyPreviewed::getPreview));
+        return Errors.response(options, () -> api.lockConnectionsWithHttpInfo(body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionsLockManyPreviewed.class, ConnectionsLockManyPreviewed::getPreview));
     }
 }

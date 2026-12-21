@@ -12,22 +12,10 @@ import java.util.NoSuchElementException;
 public class StrategiesPreviewRotateWebhookRequest {
     private final StrategiesApi api;
     private final String id;
-    private String idempotencyKey;
 
     StrategiesPreviewRotateWebhookRequest(StrategiesApi api, String id) {
         this.api = api;
         this.id = id;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public StrategiesPreviewRotateWebhookRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -48,7 +36,7 @@ public class StrategiesPreviewRotateWebhookRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public WebhookRotationPreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.rotateStrategyWebhook(id, idempotencyKey, true)).getActualInstance(), StrategiesWebhookRotatePreviewed.class, StrategiesWebhookRotatePreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.rotateStrategyWebhook(id, null, true)).getActualInstance(), StrategiesWebhookRotatePreviewed.class, StrategiesWebhookRotatePreviewed::getPreview);
     }
 
     /**
@@ -69,6 +57,6 @@ public class StrategiesPreviewRotateWebhookRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<WebhookRotationPreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.rotateStrategyWebhookWithHttpInfo(id, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesWebhookRotatePreviewed.class, StrategiesWebhookRotatePreviewed::getPreview));
+        return Errors.response(options, () -> api.rotateStrategyWebhookWithHttpInfo(id, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesWebhookRotatePreviewed.class, StrategiesWebhookRotatePreviewed::getPreview));
     }
 }

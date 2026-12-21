@@ -12,22 +12,10 @@ import java.util.NoSuchElementException;
 public class SignalsPreviewSubmitRequest {
     private final SignalsApi api;
     private final SubmitSignalInput body;
-    private String idempotencyKey;
 
     SignalsPreviewSubmitRequest(SignalsApi api, SubmitSignalInput body) {
         this.api = api;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public SignalsPreviewSubmitRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -48,7 +36,7 @@ public class SignalsPreviewSubmitRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public SignalDryRun execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.submitSignal(body, idempotencyKey, true)).getActualInstance(), SignalsSubmitPreviewed.class, SignalsSubmitPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.submitSignal(body, null, true)).getActualInstance(), SignalsSubmitPreviewed.class, SignalsSubmitPreviewed::getPreview);
     }
 
     /**
@@ -69,6 +57,6 @@ public class SignalsPreviewSubmitRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<SignalDryRun> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.submitSignalWithHttpInfo(body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), SignalsSubmitPreviewed.class, SignalsSubmitPreviewed::getPreview));
+        return Errors.response(options, () -> api.submitSignalWithHttpInfo(body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), SignalsSubmitPreviewed.class, SignalsSubmitPreviewed::getPreview));
     }
 }

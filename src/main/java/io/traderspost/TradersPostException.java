@@ -17,7 +17,7 @@ import java.util.Optional;
  * TradersPostException
  * +-- TradersPostApiException             the API answered with an error status (any status not named below, 405 or 410 say)
  * |   +-- TradersPostBadRequestException      400
- * |   |   +-- TradersPostValidationException  422 (lists the refused fields)
+ * |   +-- TradersPostValidationException      422 (lists the refused fields)
  * |   +-- TradersPostAuthenticationException  401
  * |   +-- TradersPostPaymentRequiredException 402
  * |   +-- TradersPostPermissionException      403 (keeps the required scopes)

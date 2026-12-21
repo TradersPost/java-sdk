@@ -13,24 +13,12 @@ public class OrdersPreviewModifyRequest {
     private final OrdersApi api;
     private final String id;
     private final String orderId;
-    private String idempotencyKey;
     private ModifyOrderInput body;
 
     OrdersPreviewModifyRequest(OrdersApi api, String id, String orderId) {
         this.api = api;
         this.id = id;
         this.orderId = orderId;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public OrdersPreviewModifyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -62,7 +50,7 @@ public class OrdersPreviewModifyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public OrderModifyPreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.modifyConnectionAccountOrder(id, orderId, idempotencyKey, true, body, Errors.NEVER_RETRIED)).getActualInstance(), ConnectionAccountsOrdersModifyPreviewed.class, ConnectionAccountsOrdersModifyPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.modifyConnectionAccountOrder(id, orderId, null, true, body, Errors.NEVER_RETRIED)).getActualInstance(), ConnectionAccountsOrdersModifyPreviewed.class, ConnectionAccountsOrdersModifyPreviewed::getPreview);
     }
 
     /**
@@ -83,6 +71,6 @@ public class OrdersPreviewModifyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<OrderModifyPreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.modifyConnectionAccountOrderWithHttpInfo(id, orderId, idempotencyKey, true, body, Errors.NEVER_RETRIED), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsOrdersModifyPreviewed.class, ConnectionAccountsOrdersModifyPreviewed::getPreview));
+        return Errors.response(options, () -> api.modifyConnectionAccountOrderWithHttpInfo(id, orderId, null, true, body, Errors.NEVER_RETRIED), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsOrdersModifyPreviewed.class, ConnectionAccountsOrdersModifyPreviewed::getPreview));
     }
 }

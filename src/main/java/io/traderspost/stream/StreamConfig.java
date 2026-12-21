@@ -27,14 +27,14 @@ final class StreamConfig {
     Duration stableAfter = Duration.ofSeconds(30);
     Duration connectTimeout = Duration.ofSeconds(10);
     Duration closeTimeout = Duration.ofSeconds(5);
-    /** Scheme, host and port of the gateway to connect to instead of the session's own, or null. Validated by the builder. */
+    /** Scheme, host, port and path (the prefix of every stream path, no trailing slash) of the gateway to connect to instead of the session's own, or null. Validated by the builder. */
     URI gateway;
     boolean reconnectWhenReplaced;
     int queueCapacity = 1000;
     Overflow overflow = Overflow.BLOCK;
 
     /** No reconnect, whatever the server or the settings say, comes sooner than this after the last: there is no tight loop. */
-    static final Duration MINIMUM_WAIT = Duration.ofMillis(250);
+    static final Duration MINIMUM_WAIT = Duration.ofSeconds(1);
 
     /** A ticket is shared with the other endpoint only while it has at least this long to live. */
     private static final Duration TICKET_MARGIN = Duration.ofSeconds(10);
@@ -71,7 +71,7 @@ final class StreamConfig {
         return expires != null && expires.toInstant().isAfter(clock.now().plus(TICKET_MARGIN));
     }
 
-    /** The address to connect to for a session's: the session's own, or its path on the gateway. */
+    /** The address to connect to for a session's: the session's own, or its path on the gateway, behind the path the gateway has (a proxy at {@code /tp}). */
     URI address(String sessionUrl) {
         URI session = URI.create(sessionUrl);
         if (gateway == null) {
@@ -79,13 +79,13 @@ final class StreamConfig {
         }
         String scheme = "http".equals(gateway.getScheme()) || "ws".equals(gateway.getScheme()) ? "ws" : "wss";
         try {
-            return new URI(scheme, null, gateway.getHost(), gateway.getPort(), session.getPath(), session.getQuery(), null);
+            return new URI(scheme, null, gateway.getHost(), gateway.getPort(), (gateway.getPath() == null ? "" : gateway.getPath()) + session.getPath(), session.getQuery(), null);
         } catch (URISyntaxException invalid) {
             throw new io.traderspost.TradersPostConfigurationException("The session's streaming address cannot be moved to the gateway " + gateway + ".", invalid);
         }
     }
 
-    /** Reads a gateway URL: ws, wss, http or https, with a host and no path, query, fragment or credentials. */
+    /** Reads a gateway URL: ws, wss, http or https, with a host, and a path if it has one (kept as it is, less its trailing slashes), and no query, fragment or credentials. */
     static URI parseGateway(String text) {
         String trimmed = text == null ? "" : text.trim();
         URI parsed;
@@ -95,19 +95,19 @@ final class StreamConfig {
             throw invalidGateway(trimmed);
         }
         String scheme = parsed.getScheme() == null ? "" : parsed.getScheme().toLowerCase(java.util.Locale.ROOT);
-        boolean pathless = parsed.getRawPath() == null || parsed.getRawPath().isEmpty() || "/".equals(parsed.getRawPath());
         if (!(scheme.equals("ws") || scheme.equals("wss") || scheme.equals("http") || scheme.equals("https")) || parsed.getHost() == null
-            || !pathless || parsed.getRawQuery() != null || parsed.getRawFragment() != null || parsed.getRawUserInfo() != null) {
+            || parsed.getRawQuery() != null || parsed.getRawFragment() != null || parsed.getRawUserInfo() != null) {
             throw invalidGateway(trimmed);
         }
         try {
-            return new URI(scheme, null, parsed.getHost(), parsed.getPort(), null, null, null);
+            String path = parsed.getPath() == null ? "" : parsed.getPath().replaceAll("/+$", "");
+            return new URI(scheme, null, parsed.getHost(), parsed.getPort(), path.isEmpty() ? null : path, null, null);
         } catch (URISyntaxException invalid) {
             throw invalidGateway(trimmed);
         }
     }
 
     private static io.traderspost.TradersPostConfigurationException invalidGateway(String text) {
-        return new io.traderspost.TradersPostConfigurationException("The gateway URL \"" + text + "\" is not a ws, wss, http or https address without a path.");
+        return new io.traderspost.TradersPostConfigurationException("The gateway URL \"" + text + "\" is not a ws, wss, http or https address with a host (and no query, fragment or credentials).");
     }
 }

@@ -2,16 +2,16 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.traderspost</groupId>
-    <artifactId>traderspost-java</artifactId>
+    <artifactId>traderspost-sdk</artifactId>
     <packaging>jar</packaging>
-    <name>traderspost-java</name>
+    <name>traderspost-sdk</name>
     <version>0.2.0</version>
-    <url>https://github.com/TradersPost/traderspost-java</url>
-    <description>Java client for the TradersPost API</description>
+    <url>https://github.com/TradersPost/traderspost-java-sdk</url>
+    <description>The TradersPost API client for Java.</description>
     <scm>
-        <connection>scm:git:git@github.com:TradersPost/traderspost-java.git</connection>
-        <developerConnection>scm:git:git@github.com:TradersPost/traderspost-java.git</developerConnection>
-        <url>https://github.com/TradersPost/traderspost-java</url>
+        <connection>scm:git:git@github.com:TradersPost/traderspost-java-sdk.git</connection>
+        <developerConnection>scm:git:git@github.com:TradersPost/traderspost-java-sdk.git</developerConnection>
+        <url>https://github.com/TradersPost/traderspost-java-sdk</url>
     </scm>
 
     <licenses>
@@ -169,6 +169,26 @@
                                 </goals>
                             </execution>
                         </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <!-- The deploy to Maven Central through the Central Portal, run by the publish workflow with this profile and sign-artifacts: the
+             plugin replaces the deploy goal, uploads the bundle and waits until Central has published it. -->
+        <profile>
+            <id>central</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>true</autoPublish>
+                            <waitUntil>published</waitUntil>
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>

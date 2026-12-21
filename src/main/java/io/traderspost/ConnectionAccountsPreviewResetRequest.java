@@ -13,23 +13,11 @@ public class ConnectionAccountsPreviewResetRequest {
     private final ConnectionAccountsApi api;
     private final String id;
     private final ResetConnectionAccountInput body;
-    private String idempotencyKey;
 
     ConnectionAccountsPreviewResetRequest(ConnectionAccountsApi api, String id, ResetConnectionAccountInput body) {
         this.api = api;
         this.id = id;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public ConnectionAccountsPreviewResetRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -50,7 +38,7 @@ public class ConnectionAccountsPreviewResetRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public ConnectionResetPreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.resetConnectionAccount(id, body, idempotencyKey, true)).getActualInstance(), ConnectionAccountsResetPreviewed.class, ConnectionAccountsResetPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.resetConnectionAccount(id, body, null, true)).getActualInstance(), ConnectionAccountsResetPreviewed.class, ConnectionAccountsResetPreviewed::getPreview);
     }
 
     /**
@@ -71,6 +59,6 @@ public class ConnectionAccountsPreviewResetRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<ConnectionResetPreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.resetConnectionAccountWithHttpInfo(id, body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsResetPreviewed.class, ConnectionAccountsResetPreviewed::getPreview));
+        return Errors.response(options, () -> api.resetConnectionAccountWithHttpInfo(id, body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsResetPreviewed.class, ConnectionAccountsResetPreviewed::getPreview));
     }
 }

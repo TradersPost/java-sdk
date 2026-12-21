@@ -163,6 +163,7 @@ class ContractTest {
         assertEquals("POST", seen.get(0).get("method").asText());
         assertEquals("/v1/strategies/" + STRATEGY + "/enable", seen.get(0).get("path").asText());
         assertEquals("true", seen.get(0).get("query").get("dry_run").asText());
+        assertFalse(seen.get(0).get("headers").has("idempotency-key"), "a preview carries no idempotency key");
     }
 
     @Test

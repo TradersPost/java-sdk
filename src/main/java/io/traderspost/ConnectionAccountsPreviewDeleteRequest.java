@@ -13,7 +13,6 @@ public class ConnectionAccountsPreviewDeleteRequest {
     private final ConnectionAccountsApi api;
     private final String id;
     private TradingMode mode;
-    private String idempotencyKey;
 
     ConnectionAccountsPreviewDeleteRequest(ConnectionAccountsApi api, String id) {
         this.api = api;
@@ -28,17 +27,6 @@ public class ConnectionAccountsPreviewDeleteRequest {
      */
     public ConnectionAccountsPreviewDeleteRequest mode(TradingMode mode) {
         this.mode = mode;
-        return this;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public ConnectionAccountsPreviewDeleteRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
         return this;
     }
 
@@ -60,7 +48,7 @@ public class ConnectionAccountsPreviewDeleteRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public ConnectionAccountDeletePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.deleteConnectionAccount(id, mode, idempotencyKey, true)).getActualInstance(), ConnectionAccountsDeletePreviewed.class, ConnectionAccountsDeletePreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.deleteConnectionAccount(id, mode, null, true)).getActualInstance(), ConnectionAccountsDeletePreviewed.class, ConnectionAccountsDeletePreviewed::getPreview);
     }
 
     /**
@@ -81,6 +69,6 @@ public class ConnectionAccountsPreviewDeleteRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<ConnectionAccountDeletePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.deleteConnectionAccountWithHttpInfo(id, mode, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsDeletePreviewed.class, ConnectionAccountsDeletePreviewed::getPreview));
+        return Errors.response(options, () -> api.deleteConnectionAccountWithHttpInfo(id, mode, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsDeletePreviewed.class, ConnectionAccountsDeletePreviewed::getPreview));
     }
 }
