@@ -5,8 +5,8 @@ read and change your account, strategies, subscriptions, orders and positions fr
 
 | | |
 |---|---|
-| Package | Maven artifact `io.traderspost:traderspost-java` (packages `io.traderspost` for the client and its errors, `io.traderspost.model` for the data) |
-| Requires | Java 11 or newer (the client uses `java.net.http`) |
+| Package | Maven artifact `io.traderspost:traderspost-java` (packages `io.traderspost` for the client and its errors, `io.traderspost.model` for the data, `io.traderspost.stream` for streaming) |
+| Requires | Java 11 or newer (the client uses `java.net.http`); built and tested on JDK 11 and 21 |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
 | Status | **Preview.** Not published to Maven Central yet. |
 
@@ -49,7 +49,7 @@ cover reading, configuration and paper trading. Keep tokens out of source contro
 give no token the client reads `TRADERSPOST_TOKEN`; with neither it fails when it is built (a `TradersPostConfigurationException`),
 never with an empty bearer on the first call.
 
-**Do not point the examples at production by accident.** The client talks to `https://api.traderspost.io` unless `baseUrl(...)` is set, and no environment variable changes that (a stray one could send a trading token to another server): the only variable the SDK reads is `TRADERSPOST_TOKEN`. Pass a test server or a mock explicitly, for example `.baseUrl(System.getenv("MY_APP_API_URL"))` from a variable of your own. A personal token for paper trading only cannot place a live order whatever the address.
+**Do not point the examples at production by accident.** The client talks to `https://api.traderspost.io` unless `baseUrl(...)` is set, and no environment variable changes that (a stray one could send a trading token to another server): `builder()` and the constructors read `TRADERSPOST_TOKEN` and nothing else (only the opt-in `fromEnvironment()` reads the two addresses, see below). Pass a test server or a mock explicitly, for example `.baseUrl(System.getenv("MY_APP_API_URL"))` from a variable of your own. A personal token for paper trading only cannot place a live order whatever the address.
 
 ## Quick start
 
@@ -332,18 +332,12 @@ try {
 }
 ```
 
-Without your own key, `error.getIdempotencyKey()` is the one the client made; send it again the same way. A 409 for a key whose first call is still running means wait and ask again. See [Safe retries](public-api-conventions.md#safe-retries-with-idempotency-key) for the API's rules.
+Without your own key, `error.getIdempotencyKey()` is the one the client made; send it again the same way. A 409 for a key whose first call is still running means wait and ask again. See [Safe retries](https://docs.traderspost.io/docs/developer-resources/public-api-conventions#safe-retries-with-idempotency-key) for the API's rules.
 
 ## Streaming
 
 > **A TradersPost Paper account cannot hold a resting order, so there is nothing to modify or cancel, and it does not stream.** TradersPost Paper fills every order at once,
 > whatever its limit price: `orders().modify` and `orders().cancel` have nothing to act on, and the account never appears in a stream. With only
-> TradersPost Paper accounts the session is refused with `422 no_streamable_accounts` (an `Ended` event whose `getCause()` is a
-> `TradersPostValidationException`). Read its orders and positions with `GET` instead. To try resting orders, `modify`, `cancel` or a stream, use a broker's own
-> paper account (Alpaca Paper, for instance).
-
-> **A TradersPost Paper account cannot hold a resting order, so there is nothing to modify or cancel, and it does not stream.** TradersPost Paper fills every order at once,
-> whatever its limit price; `orders().modify` and `orders().cancel` have nothing to act on, and the account never appears in a stream: with only
 > TradersPost Paper accounts the session is refused with `422 no_streamable_accounts` (an `Ended` event whose `getCause()` is a
 > `TradersPostValidationException`). Read its orders and positions with `GET` instead. To try resting orders, `modify`, `cancel` or a stream, use a broker's own
 > paper account (Alpaca Paper, for instance).

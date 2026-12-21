@@ -24,6 +24,8 @@ class EnvironmentTest {
             .trading(new StreamingEndpoint().url("wss://stream.test/stream/trading").ticket("t"))));
     }
 
+    // The session is held only for its close(), which ends the fake connection.
+    @SuppressWarnings("try")
     private static String gatewayOf(TradersPostClient client) throws Exception {
         FakeStreamConnector connector = new FakeStreamConnector();
         connector.hello = "{\"type\":\"hello\",\"ts\":\"2026-01-02T15:04:06Z\",\"protocol\":\"traderspost.stream.v1\",\"session_id\":\"s\",\"expires_at\":\"2099-01-01T00:00:00Z\",\"heartbeat_interval_ms\":25000}";

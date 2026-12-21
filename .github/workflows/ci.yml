@@ -1,6 +1,7 @@
 # Builds, tests and packages this SDK on every pull request and push to main, and weekly so a new release of a dependency or a
 # toolchain cannot break it unseen. It runs on the oldest and the newest language version the package supports. The package is
 # generated: this file comes from the TradersPost repository, so change it there, not here.
+# Compiler warnings fail the build (-Dtraderspost.strict=true) on the pinned JDKs below only; a job on a floating JDK (latest, early access) would break on a new release, so it would not be strict.
 name: CI
 
 on:
@@ -40,7 +41,7 @@ jobs:
         timeout-minutes: 5
         run: |
           nohup node contract/server.js 8089 > mock.log 2>&1 &
-          for i in $(seq 1 50); do
+          for _ in $(seq 1 50); do
             curl -sf http://127.0.0.1:8089/__requests > /dev/null && exit 0
             sleep 0.2
           done
@@ -49,7 +50,7 @@ jobs:
           exit 1
       - name: Compile, package and install (the Javadoc is built by its own job)
         timeout-minutes: 5
-        run: mvn -q -B install -DskipTests -Dmaven.javadoc.skip=true
+        run: mvn -q -B install -DskipTests -Dmaven.javadoc.skip=true -Dtraderspost.strict=true
       - name: The README Quick start is the example, and it compiles
         timeout-minutes: 5
         run: |
@@ -62,7 +63,7 @@ jobs:
         run: |
           # The contract tests skip without this, so a missing value must fail here, not pass silently.
           test -n "$CONTRACT_BASE_URL"
-          mvn -B -f contract-tests/pom.xml test
+          mvn -B -f contract-tests/pom.xml -Dtraderspost.strict=true test
 
   # Not a required check: the Javadoc must build (it is part of the package), once, on the newest JDK.
   javadoc:
@@ -78,4 +79,4 @@ jobs:
           cache: maven
       - name: Build the package with its Javadoc
         timeout-minutes: 5
-        run: mvn -q -B package -DskipTests
+        run: mvn -q -B package -DskipTests -Dtraderspost.strict=true
