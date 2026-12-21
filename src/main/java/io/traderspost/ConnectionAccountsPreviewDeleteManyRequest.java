@@ -12,22 +12,10 @@ import java.util.NoSuchElementException;
 public class ConnectionAccountsPreviewDeleteManyRequest {
     private final ConnectionAccountsApi api;
     private final ConnectionAccountsInput body;
-    private String idempotencyKey;
 
     ConnectionAccountsPreviewDeleteManyRequest(ConnectionAccountsApi api, ConnectionAccountsInput body) {
         this.api = api;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public ConnectionAccountsPreviewDeleteManyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -48,7 +36,7 @@ public class ConnectionAccountsPreviewDeleteManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public ConnectionAccountDeletePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.deleteConnectionAccounts(body, idempotencyKey, true)).getActualInstance(), ConnectionAccountsDeleteManyPreviewed.class, ConnectionAccountsDeleteManyPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.deleteConnectionAccounts(body, null, true)).getActualInstance(), ConnectionAccountsDeleteManyPreviewed.class, ConnectionAccountsDeleteManyPreviewed::getPreview);
     }
 
     /**
@@ -69,6 +57,6 @@ public class ConnectionAccountsPreviewDeleteManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<ConnectionAccountDeletePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.deleteConnectionAccountsWithHttpInfo(body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsDeleteManyPreviewed.class, ConnectionAccountsDeleteManyPreviewed::getPreview));
+        return Errors.response(options, () -> api.deleteConnectionAccountsWithHttpInfo(body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsDeleteManyPreviewed.class, ConnectionAccountsDeleteManyPreviewed::getPreview));
     }
 }

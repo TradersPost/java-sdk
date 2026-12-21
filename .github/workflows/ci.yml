@@ -37,25 +37,23 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
-      - name: Start the contract mock of the TradersPost API
+      - name: Start the contract mock of the API
         timeout-minutes: 5
+        shell: bash
         run: |
           nohup node contract/server.js 8089 > mock.log 2>&1 &
-          for _ in $(seq 1 50); do
-            curl -sf http://127.0.0.1:8089/__requests > /dev/null && exit 0
-            sleep 0.2
-          done
+          for _ in $(seq 1 50); do curl -fsS http://127.0.0.1:8089/__requests >/dev/null && exit 0; sleep 0.2; done
           cat mock.log
-          echo "the contract mock did not start" >&2
+          echo 'the contract mock did not start' >&2
           exit 1
       - name: Compile, package and install (the Javadoc is built by its own job)
         timeout-minutes: 5
         run: mvn -q -B install -DskipTests -Dmaven.javadoc.skip=true -Dtraderspost.strict=true
-      - name: The README Quick start is the example, and it compiles
+      - name: The README Quick start is the example, and the five examples compile (warnings fail)
         timeout-minutes: 5
         run: |
           node contract/check-readme.js README.md examples/quickstart/src/main/java/Main.java java
-          mvn -q -B -f examples/quickstart/pom.xml compile
+          mvn -q -B -f examples/pom.xml compile
       - name: Contract tests against the mock API
         timeout-minutes: 5
         env:

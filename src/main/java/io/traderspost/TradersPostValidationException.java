@@ -10,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 
 /** The request is not valid (HTTP 422, usually {@code validation_failed}): {@link #getErrors()} lists each field and why. */
-public class TradersPostValidationException extends TradersPostBadRequestException {
+public class TradersPostValidationException extends TradersPostApiException {
     private static final long serialVersionUID = 1L;
 
     TradersPostValidationException(int status, String code, String message, Problem problem, String requestId, Duration retryAfter, HttpHeaders headers, Throwable cause) {

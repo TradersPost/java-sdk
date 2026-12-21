@@ -12,22 +12,10 @@ import java.util.NoSuchElementException;
 public class StrategiesPreviewCreateRequest {
     private final StrategiesApi api;
     private final CreateStrategyInput body;
-    private String idempotencyKey;
 
     StrategiesPreviewCreateRequest(StrategiesApi api, CreateStrategyInput body) {
         this.api = api;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public StrategiesPreviewCreateRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -48,7 +36,7 @@ public class StrategiesPreviewCreateRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public StrategyCreatePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.createStrategy(body, idempotencyKey, true)).getActualInstance(), StrategiesCreatePreviewed.class, StrategiesCreatePreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.createStrategy(body, null, true)).getActualInstance(), StrategiesCreatePreviewed.class, StrategiesCreatePreviewed::getPreview);
     }
 
     /**
@@ -69,6 +57,6 @@ public class StrategiesPreviewCreateRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<StrategyCreatePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.createStrategyWithHttpInfo(body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesCreatePreviewed.class, StrategiesCreatePreviewed::getPreview));
+        return Errors.response(options, () -> api.createStrategyWithHttpInfo(body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesCreatePreviewed.class, StrategiesCreatePreviewed::getPreview));
     }
 }

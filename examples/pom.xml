@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Builds every example in one go (mvn -f examples/pom.xml compile). Each example is also a project of its own: copy the folder. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>io.traderspost</groupId>
+    <artifactId>traderspost-java-examples</artifactId>
+    <version>0.0.0</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>quickstart</module>
+        <module>dry-run-order</module>
+        <module>another-environment</module>
+        <module>stream-orders</module>
+        <module>stream-quotes</module>
+    </modules>
+</project>

@@ -19,7 +19,7 @@
     <dependencies>
         <dependency>
             <groupId>io.traderspost</groupId>
-            <artifactId>traderspost-java</artifactId>
+            <artifactId>traderspost-sdk</artifactId>
             <version>0.2.0</version>
         </dependency>
         <dependency>

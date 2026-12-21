@@ -13,23 +13,11 @@ public class OrdersPreviewCreateRequest {
     private final OrdersApi api;
     private final String id;
     private final CreateOrderInput body;
-    private String idempotencyKey;
 
     OrdersPreviewCreateRequest(OrdersApi api, String id, CreateOrderInput body) {
         this.api = api;
         this.id = id;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public OrdersPreviewCreateRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -50,7 +38,7 @@ public class OrdersPreviewCreateRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public OrderPlan execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.createConnectionAccountOrder(id, body, idempotencyKey, true, Errors.NEVER_RETRIED)).getActualInstance(), ConnectionAccountsOrdersCreatePreviewed.class, ConnectionAccountsOrdersCreatePreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.createConnectionAccountOrder(id, body, null, true, Errors.NEVER_RETRIED)).getActualInstance(), ConnectionAccountsOrdersCreatePreviewed.class, ConnectionAccountsOrdersCreatePreviewed::getPreview);
     }
 
     /**
@@ -71,6 +59,6 @@ public class OrdersPreviewCreateRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<OrderPlan> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.createConnectionAccountOrderWithHttpInfo(id, body, idempotencyKey, true, Errors.NEVER_RETRIED), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsOrdersCreatePreviewed.class, ConnectionAccountsOrdersCreatePreviewed::getPreview));
+        return Errors.response(options, () -> api.createConnectionAccountOrderWithHttpInfo(id, body, null, true, Errors.NEVER_RETRIED), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsOrdersCreatePreviewed.class, ConnectionAccountsOrdersCreatePreviewed::getPreview));
     }
 }

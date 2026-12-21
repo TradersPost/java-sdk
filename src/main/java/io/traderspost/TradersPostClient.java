@@ -268,7 +268,7 @@ public class TradersPostClient implements AutoCloseable {
 
         /**
          * The address of the stream gateway, used by {@link TradersPostClient#stream()}: a {@code ws}, {@code wss}, {@code http} or {@code https}
-         * address without a path. Default: the address the streaming session names; no environment variable is read for it (but
+         * address, whose path (a proxy at {@code /tp}) is kept in front of the stream path. Default: the address the streaming session names; no environment variable is read for it (but
          * {@link TradersPostClient#fromEnvironment()} does).
          *
          * @param gatewayUrl the address

@@ -629,8 +629,40 @@ class StreamingTest {
     }
 
     @Test
+    void aPathOnTheGatewayIsKeptInFrontOfTheStreamPathWithoutADoubleSlash() throws Exception {
+        String[] gateways = {"wss://proxy.test/prefix", "wss://proxy.test/prefix/", "https://proxy.test/prefix//", "ws://proxy.test:8080/a/b"};
+        String[] expected = {"wss://proxy.test/prefix/stream/market", "wss://proxy.test/prefix/stream/market", "wss://proxy.test/prefix/stream/market", "ws://proxy.test:8080/a/b/stream/market"};
+        for (int i = 0; i < gateways.length; i++) {
+            FakeStreamConnector fresh = new FakeStreamConnector();
+            fresh.hello = connector.hello;
+            start(builder().connector(fresh).gatewayUrl(gateways[i]).subscribe(StreamSubscription.quotes("AAPL")));
+            assertEquals(expected[i], fresh.awaitConnection(0).url.toString(), gateways[i]);
+        }
+    }
+
+    @Test
+    void aStreamWaitsAtLeastOneSecondBeforeEveryReconnectWhateverTheBackoffSays() throws Exception {
+        connector.plan.add(new StreamConnectException("down", 0, null, null));
+        StreamSession stream = start(builder().backoff(Duration.ofMillis(1), Duration.ofMillis(5), Duration.ZERO).subscribe(StreamSubscription.quotes("AAPL")));
+
+        StreamEvent.Reconnecting first = await(stream, StreamEvent.Reconnecting.class);
+        assertEquals(Duration.ofSeconds(1), first.getDelay(), "a back-off below a second is a second");
+        clock.advance(Duration.ofMillis(900));
+        clock.settle();
+        assertEquals(0, connector.connections.size(), "nothing connects before the second is up");
+        clock.advance(Duration.ofMillis(100));
+        connector.awaitConnection(0);
+
+        FakeStreamConnector other = new FakeStreamConnector();
+        other.hello = connector.hello;
+        other.plan.add(new StreamConnectException("busy", 503, Duration.ofMillis(10), null));
+        StreamSession again = start(builder().connector(other).backoff(Duration.ofMillis(1), Duration.ofMillis(5), Duration.ZERO).subscribe(StreamSubscription.quotes("AAPL")));
+        assertEquals(Duration.ofSeconds(1), await(again, StreamEvent.Reconnecting.class).getDelay(), "a Retry-After below a second is a second too");
+    }
+
+    @Test
     void aGatewayUrlThatIsNotAnOriginIsRefusedAtOnce() {
-        for (String bad : new String[] {"relay.test", "ftp://relay.test", "wss://relay.test/stream", "wss://user@relay.test", "wss://relay.test?x=1", ""}) {
+        for (String bad : new String[] {"relay.test", "ftp://relay.test", "wss://user@relay.test", "wss://relay.test?x=1", ""}) {
             assertThrows(TradersPostConfigurationException.class, () -> builder().gatewayUrl(bad), bad);
         }
     }

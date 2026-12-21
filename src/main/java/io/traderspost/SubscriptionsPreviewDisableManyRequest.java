@@ -12,22 +12,10 @@ import java.util.NoSuchElementException;
 public class SubscriptionsPreviewDisableManyRequest {
     private final SubscriptionsApi api;
     private final IdsInput body;
-    private String idempotencyKey;
 
     SubscriptionsPreviewDisableManyRequest(SubscriptionsApi api, IdsInput body) {
         this.api = api;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public SubscriptionsPreviewDisableManyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -48,7 +36,7 @@ public class SubscriptionsPreviewDisableManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public SubscriptionTogglePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.disableSubscriptions(body, idempotencyKey, true)).getActualInstance(), SubscriptionsDisableManyPreviewed.class, SubscriptionsDisableManyPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.disableSubscriptions(body, null, true)).getActualInstance(), SubscriptionsDisableManyPreviewed.class, SubscriptionsDisableManyPreviewed::getPreview);
     }
 
     /**
@@ -69,6 +57,6 @@ public class SubscriptionsPreviewDisableManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<SubscriptionTogglePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.disableSubscriptionsWithHttpInfo(body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), SubscriptionsDisableManyPreviewed.class, SubscriptionsDisableManyPreviewed::getPreview));
+        return Errors.response(options, () -> api.disableSubscriptionsWithHttpInfo(body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), SubscriptionsDisableManyPreviewed.class, SubscriptionsDisableManyPreviewed::getPreview));
     }
 }

@@ -12,22 +12,10 @@ import java.util.NoSuchElementException;
 public class ConnectionAccountsPreviewEnableManyRequest {
     private final ConnectionAccountsApi api;
     private final ConnectionAccountsInput body;
-    private String idempotencyKey;
 
     ConnectionAccountsPreviewEnableManyRequest(ConnectionAccountsApi api, ConnectionAccountsInput body) {
         this.api = api;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public ConnectionAccountsPreviewEnableManyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -48,7 +36,7 @@ public class ConnectionAccountsPreviewEnableManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public ConnectionAccountTogglePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.enableConnectionAccounts(body, idempotencyKey, true)).getActualInstance(), ConnectionAccountsEnableManyPreviewed.class, ConnectionAccountsEnableManyPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.enableConnectionAccounts(body, null, true)).getActualInstance(), ConnectionAccountsEnableManyPreviewed.class, ConnectionAccountsEnableManyPreviewed::getPreview);
     }
 
     /**
@@ -69,6 +57,6 @@ public class ConnectionAccountsPreviewEnableManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<ConnectionAccountTogglePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.enableConnectionAccountsWithHttpInfo(body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsEnableManyPreviewed.class, ConnectionAccountsEnableManyPreviewed::getPreview));
+        return Errors.response(options, () -> api.enableConnectionAccountsWithHttpInfo(body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsEnableManyPreviewed.class, ConnectionAccountsEnableManyPreviewed::getPreview));
     }
 }

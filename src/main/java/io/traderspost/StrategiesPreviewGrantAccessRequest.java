@@ -13,23 +13,11 @@ public class StrategiesPreviewGrantAccessRequest {
     private final StrategiesApi api;
     private final String id;
     private final GrantStrategyAccessInput body;
-    private String idempotencyKey;
 
     StrategiesPreviewGrantAccessRequest(StrategiesApi api, String id, GrantStrategyAccessInput body) {
         this.api = api;
         this.id = id;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public StrategiesPreviewGrantAccessRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -50,7 +38,7 @@ public class StrategiesPreviewGrantAccessRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public StrategyAccessGrantPreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.grantStrategyAccess(id, body, idempotencyKey, true)).getActualInstance(), StrategiesAccessGrantPreviewed.class, StrategiesAccessGrantPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.grantStrategyAccess(id, body, null, true)).getActualInstance(), StrategiesAccessGrantPreviewed.class, StrategiesAccessGrantPreviewed::getPreview);
     }
 
     /**
@@ -71,6 +59,6 @@ public class StrategiesPreviewGrantAccessRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<StrategyAccessGrantPreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.grantStrategyAccessWithHttpInfo(id, body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesAccessGrantPreviewed.class, StrategiesAccessGrantPreviewed::getPreview));
+        return Errors.response(options, () -> api.grantStrategyAccessWithHttpInfo(id, body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesAccessGrantPreviewed.class, StrategiesAccessGrantPreviewed::getPreview));
     }
 }

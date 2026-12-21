@@ -14,7 +14,6 @@ public class OrdersPreviewCancelRequest {
     private final String id;
     private final String orderId;
     private TradingMode mode;
-    private String idempotencyKey;
 
     OrdersPreviewCancelRequest(OrdersApi api, String id, String orderId) {
         this.api = api;
@@ -30,17 +29,6 @@ public class OrdersPreviewCancelRequest {
      */
     public OrdersPreviewCancelRequest mode(TradingMode mode) {
         this.mode = mode;
-        return this;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public OrdersPreviewCancelRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
         return this;
     }
 
@@ -62,7 +50,7 @@ public class OrdersPreviewCancelRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public OrderCancelPreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.cancelConnectionAccountOrder(id, orderId, mode, idempotencyKey, true, Errors.NEVER_RETRIED)).getActualInstance(), ConnectionAccountsOrdersCancelPreviewed.class, ConnectionAccountsOrdersCancelPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.cancelConnectionAccountOrder(id, orderId, mode, null, true, Errors.NEVER_RETRIED)).getActualInstance(), ConnectionAccountsOrdersCancelPreviewed.class, ConnectionAccountsOrdersCancelPreviewed::getPreview);
     }
 
     /**
@@ -83,6 +71,6 @@ public class OrdersPreviewCancelRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<OrderCancelPreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.cancelConnectionAccountOrderWithHttpInfo(id, orderId, mode, idempotencyKey, true, Errors.NEVER_RETRIED), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsOrdersCancelPreviewed.class, ConnectionAccountsOrdersCancelPreviewed::getPreview));
+        return Errors.response(options, () -> api.cancelConnectionAccountOrderWithHttpInfo(id, orderId, mode, null, true, Errors.NEVER_RETRIED), outcome -> Errors.unwrap(outcome.getActualInstance(), ConnectionAccountsOrdersCancelPreviewed.class, ConnectionAccountsOrdersCancelPreviewed::getPreview));
     }
 }

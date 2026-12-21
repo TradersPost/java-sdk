@@ -72,7 +72,10 @@ class ErrorsTest {
         for (int status : new int[] {400, 401, 402, 403, 404, 405, 409, 422, 429, 500}) {
             assertInstanceOf(TradersPostApiException.class, answered(status));
         }
-        assertInstanceOf(TradersPostBadRequestException.class, answered(422), "422 is a kind of 400: one catch handles both");
+        assertFalse(answered(422) instanceof TradersPostBadRequestException, "422 is a sibling of 400, not a kind of it");
+        assertFalse(answered(400) instanceof TradersPostValidationException);
+        assertEquals(TradersPostApiException.class, answered(422).getClass().getSuperclass());
+        assertEquals(TradersPostApiException.class, answered(400).getClass().getSuperclass());
 
         TradersPostException lost = thrown(READ, new FakeHttpClient().fail(new ConnectException("refused")));
         assertInstanceOf(TradersPostConnectionException.class, lost);

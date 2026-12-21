@@ -12,22 +12,10 @@ import java.util.NoSuchElementException;
 public class SubscriptionsPreviewDeleteManyRequest {
     private final SubscriptionsApi api;
     private final IdsInput body;
-    private String idempotencyKey;
 
     SubscriptionsPreviewDeleteManyRequest(SubscriptionsApi api, IdsInput body) {
         this.api = api;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public SubscriptionsPreviewDeleteManyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -48,7 +36,7 @@ public class SubscriptionsPreviewDeleteManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public SubscriptionsDeletePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.deleteSubscriptions(body, idempotencyKey, true)).getActualInstance(), SubscriptionsDeleteManyPreviewed.class, SubscriptionsDeleteManyPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.deleteSubscriptions(body, null, true)).getActualInstance(), SubscriptionsDeleteManyPreviewed.class, SubscriptionsDeleteManyPreviewed::getPreview);
     }
 
     /**
@@ -69,6 +57,6 @@ public class SubscriptionsPreviewDeleteManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<SubscriptionsDeletePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.deleteSubscriptionsWithHttpInfo(body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), SubscriptionsDeleteManyPreviewed.class, SubscriptionsDeleteManyPreviewed::getPreview));
+        return Errors.response(options, () -> api.deleteSubscriptionsWithHttpInfo(body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), SubscriptionsDeleteManyPreviewed.class, SubscriptionsDeleteManyPreviewed::getPreview));
     }
 }

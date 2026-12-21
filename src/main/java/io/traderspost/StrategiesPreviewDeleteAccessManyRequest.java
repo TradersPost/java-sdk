@@ -13,23 +13,11 @@ public class StrategiesPreviewDeleteAccessManyRequest {
     private final StrategiesApi api;
     private final String id;
     private final IdsInput body;
-    private String idempotencyKey;
 
     StrategiesPreviewDeleteAccessManyRequest(StrategiesApi api, String id, IdsInput body) {
         this.api = api;
         this.id = id;
         this.body = body;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public StrategiesPreviewDeleteAccessManyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -50,7 +38,7 @@ public class StrategiesPreviewDeleteAccessManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public StrategyAccessRevokePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.deleteStrategyAccesses(id, body, idempotencyKey, true)).getActualInstance(), StrategiesAccessDeleteManyPreviewed.class, StrategiesAccessDeleteManyPreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.deleteStrategyAccesses(id, body, null, true)).getActualInstance(), StrategiesAccessDeleteManyPreviewed.class, StrategiesAccessDeleteManyPreviewed::getPreview);
     }
 
     /**
@@ -71,6 +59,6 @@ public class StrategiesPreviewDeleteAccessManyRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<StrategyAccessRevokePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.deleteStrategyAccessesWithHttpInfo(id, body, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesAccessDeleteManyPreviewed.class, StrategiesAccessDeleteManyPreviewed::getPreview));
+        return Errors.response(options, () -> api.deleteStrategyAccessesWithHttpInfo(id, body, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesAccessDeleteManyPreviewed.class, StrategiesAccessDeleteManyPreviewed::getPreview));
     }
 }

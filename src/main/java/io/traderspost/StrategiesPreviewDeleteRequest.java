@@ -12,22 +12,10 @@ import java.util.NoSuchElementException;
 public class StrategiesPreviewDeleteRequest {
     private final StrategiesApi api;
     private final String id;
-    private String idempotencyKey;
 
     StrategiesPreviewDeleteRequest(StrategiesApi api, String id) {
         this.api = api;
         this.id = id;
-    }
-
-    /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
-     *
-     * @param idempotencyKey the value
-     * @return this request
-     */
-    public StrategiesPreviewDeleteRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
-        return this;
     }
 
     /**
@@ -48,7 +36,7 @@ public class StrategiesPreviewDeleteRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public StrategyDeletePreview execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.deleteStrategy(id, idempotencyKey, true)).getActualInstance(), StrategiesDeletePreviewed.class, StrategiesDeletePreviewed::getPreview);
+        return Errors.unwrap(Errors.call(options, () -> api.deleteStrategy(id, null, true)).getActualInstance(), StrategiesDeletePreviewed.class, StrategiesDeletePreviewed::getPreview);
     }
 
     /**
@@ -69,6 +57,6 @@ public class StrategiesPreviewDeleteRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<StrategyDeletePreview> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.deleteStrategyWithHttpInfo(id, idempotencyKey, true), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesDeletePreviewed.class, StrategiesDeletePreviewed::getPreview));
+        return Errors.response(options, () -> api.deleteStrategyWithHttpInfo(id, null, true), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesDeletePreviewed.class, StrategiesDeletePreviewed::getPreview));
     }
 }

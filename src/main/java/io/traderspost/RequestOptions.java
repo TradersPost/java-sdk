@@ -28,7 +28,7 @@ import java.util.function.Consumer;
  * <p>There is no option to retry: the SDK never retries.
  */
 public final class RequestOptions {
-    private static final Set<String> RESERVED = Set.of("authorization", "content-type", "accept", "idempotency-key");
+    private static final Set<String> RESERVED = Set.of("authorization", "content-type", "accept", "user-agent", "idempotency-key");
 
     private final Duration timeout;
     private final String idempotencyKey;
@@ -136,13 +136,13 @@ public final class RequestOptions {
         }
 
         /**
-         * An extra request header (a trace id, for example). {@code Authorization}, {@code Content-Type}, {@code Accept} and
-         * {@code Idempotency-Key} are the SDK's: use {@link #idempotencyKey(String)} for the key.
+         * An extra request header (a trace id, for example). {@code Authorization}, {@code Content-Type}, {@code Accept}, {@code User-Agent} and
+         * {@code Idempotency-Key} are the SDK's: use {@link #idempotencyKey(String)} for the key, and the {@code userAgentSuffix} of the client builder for the User-Agent.
          *
          * @param name the header name
          * @param value the value
          * @return this builder
-         * @throws TradersPostInvalidArgumentException for one of the four headers above
+         * @throws TradersPostInvalidArgumentException for one of the five headers above
          */
         public Builder header(String name, String value) {
             Objects.requireNonNull(name, "name");
