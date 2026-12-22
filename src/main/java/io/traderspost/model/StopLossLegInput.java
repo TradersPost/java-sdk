@@ -27,6 +27,10 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import io.traderspost.model.AmountOrPercent;
 import io.traderspost.model.StopLossOrderType;
 import java.util.Arrays;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -44,34 +48,28 @@ import io.traderspost.internal.ApiClient;
 })
 public class StopLossLegInput {
   public static final String JSON_PROPERTY_TYPE = "type";
-  @javax.annotation.Nullable
-  private StopLossOrderType type;
+  private JsonNullable<StopLossOrderType> type = JsonNullable.<StopLossOrderType>undefined();
 
   public static final String JSON_PROPERTY_STOP_PRICE = "stop_price";
-  @javax.annotation.Nullable
-  private String stopPrice;
+  private JsonNullable<String> stopPrice = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_LIMIT_PRICE = "limit_price";
-  @javax.annotation.Nullable
-  private String limitPrice;
+  private JsonNullable<String> limitPrice = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_TRAIL_TYPE = "trail_type";
-  @javax.annotation.Nullable
-  private AmountOrPercent trailType;
+  private JsonNullable<AmountOrPercent> trailType = JsonNullable.<AmountOrPercent>undefined();
 
   public static final String JSON_PROPERTY_TRAIL_AMOUNT = "trail_amount";
-  @javax.annotation.Nullable
-  private String trailAmount;
+  private JsonNullable<String> trailAmount = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_TRAIL_PERCENT = "trail_percent";
-  @javax.annotation.Nullable
-  private String trailPercent;
+  private JsonNullable<String> trailPercent = JsonNullable.<String>undefined();
 
   public StopLossLegInput() { 
   }
 
   public StopLossLegInput type(@javax.annotation.Nullable StopLossOrderType type) {
-    this.type = type;
+    this.type = JsonNullable.<StopLossOrderType>of(type);
     return this;
   }
 
@@ -80,22 +78,30 @@ public class StopLossLegInput {
    * @return type
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public StopLossOrderType getType() {
-    return type;
+        return type.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setType(@javax.annotation.Nullable StopLossOrderType type) {
+
+  public JsonNullable<StopLossOrderType> getType_JsonNullable() {
+    return type;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TYPE)
+  public void setType_JsonNullable(JsonNullable<StopLossOrderType> type) {
     this.type = type;
+  }
+
+  public void setType(@javax.annotation.Nullable StopLossOrderType type) {
+    this.type = JsonNullable.<StopLossOrderType>of(type);
   }
 
 
   public StopLossLegInput stopPrice(@javax.annotation.Nullable String stopPrice) {
-    this.stopPrice = stopPrice;
+    this.stopPrice = JsonNullable.<String>of(stopPrice);
     return this;
   }
   public StopLossLegInput stopPrice(java.math.BigDecimal stopPrice) { return stopPrice(stopPrice == null ? null : stopPrice.toPlainString()); }
@@ -105,22 +111,30 @@ public class StopLossLegInput {
    * @return stopPrice
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_STOP_PRICE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getStopPrice() {
-    return stopPrice;
+        return stopPrice.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_STOP_PRICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStopPrice(@javax.annotation.Nullable String stopPrice) {
+
+  public JsonNullable<String> getStopPrice_JsonNullable() {
+    return stopPrice;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_STOP_PRICE)
+  public void setStopPrice_JsonNullable(JsonNullable<String> stopPrice) {
     this.stopPrice = stopPrice;
+  }
+
+  public void setStopPrice(@javax.annotation.Nullable String stopPrice) {
+    this.stopPrice = JsonNullable.<String>of(stopPrice);
   }
 
 
   public StopLossLegInput limitPrice(@javax.annotation.Nullable String limitPrice) {
-    this.limitPrice = limitPrice;
+    this.limitPrice = JsonNullable.<String>of(limitPrice);
     return this;
   }
   public StopLossLegInput limitPrice(java.math.BigDecimal limitPrice) { return limitPrice(limitPrice == null ? null : limitPrice.toPlainString()); }
@@ -130,22 +144,30 @@ public class StopLossLegInput {
    * @return limitPrice
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_LIMIT_PRICE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getLimitPrice() {
-    return limitPrice;
+        return limitPrice.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_LIMIT_PRICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLimitPrice(@javax.annotation.Nullable String limitPrice) {
+
+  public JsonNullable<String> getLimitPrice_JsonNullable() {
+    return limitPrice;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_LIMIT_PRICE)
+  public void setLimitPrice_JsonNullable(JsonNullable<String> limitPrice) {
     this.limitPrice = limitPrice;
+  }
+
+  public void setLimitPrice(@javax.annotation.Nullable String limitPrice) {
+    this.limitPrice = JsonNullable.<String>of(limitPrice);
   }
 
 
   public StopLossLegInput trailType(@javax.annotation.Nullable AmountOrPercent trailType) {
-    this.trailType = trailType;
+    this.trailType = JsonNullable.<AmountOrPercent>of(trailType);
     return this;
   }
 
@@ -154,22 +176,30 @@ public class StopLossLegInput {
    * @return trailType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TRAIL_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public AmountOrPercent getTrailType() {
-    return trailType;
+        return trailType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TRAIL_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTrailType(@javax.annotation.Nullable AmountOrPercent trailType) {
+
+  public JsonNullable<AmountOrPercent> getTrailType_JsonNullable() {
+    return trailType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TRAIL_TYPE)
+  public void setTrailType_JsonNullable(JsonNullable<AmountOrPercent> trailType) {
     this.trailType = trailType;
+  }
+
+  public void setTrailType(@javax.annotation.Nullable AmountOrPercent trailType) {
+    this.trailType = JsonNullable.<AmountOrPercent>of(trailType);
   }
 
 
   public StopLossLegInput trailAmount(@javax.annotation.Nullable String trailAmount) {
-    this.trailAmount = trailAmount;
+    this.trailAmount = JsonNullable.<String>of(trailAmount);
     return this;
   }
   public StopLossLegInput trailAmount(java.math.BigDecimal trailAmount) { return trailAmount(trailAmount == null ? null : trailAmount.toPlainString()); }
@@ -179,22 +209,30 @@ public class StopLossLegInput {
    * @return trailAmount
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TRAIL_AMOUNT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getTrailAmount() {
-    return trailAmount;
+        return trailAmount.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TRAIL_AMOUNT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTrailAmount(@javax.annotation.Nullable String trailAmount) {
+
+  public JsonNullable<String> getTrailAmount_JsonNullable() {
+    return trailAmount;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TRAIL_AMOUNT)
+  public void setTrailAmount_JsonNullable(JsonNullable<String> trailAmount) {
     this.trailAmount = trailAmount;
+  }
+
+  public void setTrailAmount(@javax.annotation.Nullable String trailAmount) {
+    this.trailAmount = JsonNullable.<String>of(trailAmount);
   }
 
 
   public StopLossLegInput trailPercent(@javax.annotation.Nullable String trailPercent) {
-    this.trailPercent = trailPercent;
+    this.trailPercent = JsonNullable.<String>of(trailPercent);
     return this;
   }
   public StopLossLegInput trailPercent(java.math.BigDecimal trailPercent) { return trailPercent(trailPercent == null ? null : trailPercent.toPlainString()); }
@@ -204,17 +242,25 @@ public class StopLossLegInput {
    * @return trailPercent
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TRAIL_PERCENT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getTrailPercent() {
-    return trailPercent;
+        return trailPercent.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TRAIL_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTrailPercent(@javax.annotation.Nullable String trailPercent) {
+
+  public JsonNullable<String> getTrailPercent_JsonNullable() {
+    return trailPercent;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TRAIL_PERCENT)
+  public void setTrailPercent_JsonNullable(JsonNullable<String> trailPercent) {
     this.trailPercent = trailPercent;
+  }
+
+  public void setTrailPercent(@javax.annotation.Nullable String trailPercent) {
+    this.trailPercent = JsonNullable.<String>of(trailPercent);
   }
 
 
@@ -230,17 +276,28 @@ public class StopLossLegInput {
       return false;
     }
     StopLossLegInput stopLossLegInput = (StopLossLegInput) o;
-    return Objects.equals(this.type, stopLossLegInput.type) &&
-        Objects.equals(this.stopPrice, stopLossLegInput.stopPrice) &&
-        Objects.equals(this.limitPrice, stopLossLegInput.limitPrice) &&
-        Objects.equals(this.trailType, stopLossLegInput.trailType) &&
-        Objects.equals(this.trailAmount, stopLossLegInput.trailAmount) &&
-        Objects.equals(this.trailPercent, stopLossLegInput.trailPercent);
+    return equalsNullable(this.type, stopLossLegInput.type) &&
+        equalsNullable(this.stopPrice, stopLossLegInput.stopPrice) &&
+        equalsNullable(this.limitPrice, stopLossLegInput.limitPrice) &&
+        equalsNullable(this.trailType, stopLossLegInput.trailType) &&
+        equalsNullable(this.trailAmount, stopLossLegInput.trailAmount) &&
+        equalsNullable(this.trailPercent, stopLossLegInput.trailPercent);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(type, stopPrice, limitPrice, trailType, trailAmount, trailPercent);
+    return Objects.hash(hashCodeNullable(type), hashCodeNullable(stopPrice), hashCodeNullable(limitPrice), hashCodeNullable(trailType), hashCodeNullable(trailAmount), hashCodeNullable(trailPercent));
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override

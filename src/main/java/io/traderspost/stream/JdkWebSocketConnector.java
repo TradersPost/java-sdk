@@ -12,12 +12,12 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * {@link WebSocketConnector} over {@code java.net.http.WebSocket}. What it takes care of, because the JDK leaves it to the program:
- * the demand ({@code request(1)} after the open, for every control frame, for every fragment and for every message, whose pace is kept by
- * the stage the listener returns until the stream asks for the next), fragments put together, one {@code sendText} in flight at a time, and no callback after {@code abort()}.
+ * the demand ({@code request(1)} after the open, for every control frame and every fragment; for a whole message only when the stream asks
+ * for the next, which is what stops the reading while the consumer is behind), fragments put together, one {@code sendText} in flight at a
+ * time, and no callback after {@code abort()}.
  */
 final class JdkWebSocketConnector implements WebSocketConnector {
     private final HttpClient http;
@@ -28,16 +28,14 @@ final class JdkWebSocketConnector implements WebSocketConnector {
 
     @Override
     public Connection connect(URI url, String subprotocol, String ticket, Handler handler, Duration timeout) throws IOException, InterruptedException {
-        AtomicReference<WebSocket> socket = new AtomicReference<>();
-        AtomicReference<CompletableFuture<Void>> pending = new AtomicReference<>();
         CompletableFuture<WebSocket> opening = http.newWebSocketBuilder()
             .header("Authorization", "Bearer " + ticket)
             .subprotocols(subprotocol)
             .connectTimeout(timeout)
-            .buildAsync(url, new Listener(socket, handler, pending));
+            .buildAsync(url, new Listener(handler));
         try {
             WebSocket opened = opening.get(timeout.toMillis() + 5000, TimeUnit.MILLISECONDS);
-            return new JdkConnection(opened, pending);
+            return new JdkConnection(opened);
         } catch (ExecutionException failure) {
             throw refused(failure.getCause());
         } catch (TimeoutException late) {
@@ -64,20 +62,15 @@ final class JdkWebSocketConnector implements WebSocketConnector {
     }
 
     private static final class Listener implements WebSocket.Listener {
-        private final AtomicReference<WebSocket> socket;
         private final Handler handler;
-        private final AtomicReference<CompletableFuture<Void>> pending;
         private final StringBuilder fragments = new StringBuilder();
 
-        Listener(AtomicReference<WebSocket> socket, Handler handler, AtomicReference<CompletableFuture<Void>> pending) {
-            this.socket = socket;
+        Listener(Handler handler) {
             this.handler = handler;
-            this.pending = pending;
         }
 
         @Override
         public void onOpen(WebSocket webSocket) {
-            socket.set(webSocket);
             webSocket.request(1);
         }
 
@@ -90,14 +83,9 @@ final class JdkWebSocketConnector implements WebSocketConnector {
             }
             String text = fragments.toString();
             fragments.setLength(0);
-            // The pace of the consumer is kept by the stage this returns (the JDK calls onText again only when it completes, which is
-            // Connection.request()), and not by withholding demand: the JDK loses the end of a connection that arrives while it has no
-            // demand, so a dropped socket would go unnoticed. The demand is asked for here, so there is always one outstanding.
-            CompletableFuture<Void> consumed = new CompletableFuture<>();
-            pending.set(consumed);
-            webSocket.request(1);
+            // No demand here: the JDK does not wait for the stage a listener returns, so only Connection.request() holds it back.
             handler.onText(text);
-            return consumed;
+            return null;
         }
 
         @Override
@@ -132,12 +120,10 @@ final class JdkWebSocketConnector implements WebSocketConnector {
 
     private static final class JdkConnection implements Connection {
         private final WebSocket socket;
-        private final AtomicReference<CompletableFuture<Void>> pending;
         private CompletableFuture<Void> tail = CompletableFuture.completedFuture(null);
 
-        JdkConnection(WebSocket socket, AtomicReference<CompletableFuture<Void>> pending) {
+        JdkConnection(WebSocket socket) {
             this.socket = socket;
-            this.pending = pending;
         }
 
         @Override
@@ -154,10 +140,7 @@ final class JdkWebSocketConnector implements WebSocketConnector {
 
         @Override
         public void request() {
-            CompletableFuture<Void> consumed = pending.getAndSet(null);
-            if (consumed != null) {
-                consumed.complete(null);
-            }
+            socket.request(1);
         }
 
         @Override

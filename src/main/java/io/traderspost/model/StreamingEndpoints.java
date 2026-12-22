@@ -26,6 +26,10 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.traderspost.model.StreamingEndpoint;
 import java.util.Arrays;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -39,18 +43,16 @@ import io.traderspost.internal.ApiClient;
 })
 public class StreamingEndpoints {
   public static final String JSON_PROPERTY_MARKET = "market";
-  @javax.annotation.Nullable
-  private StreamingEndpoint market;
+  private JsonNullable<StreamingEndpoint> market = JsonNullable.<StreamingEndpoint>undefined();
 
   public static final String JSON_PROPERTY_TRADING = "trading";
-  @javax.annotation.Nullable
-  private StreamingEndpoint trading;
+  private JsonNullable<StreamingEndpoint> trading = JsonNullable.<StreamingEndpoint>undefined();
 
   public StreamingEndpoints() { 
   }
 
   public StreamingEndpoints market(@javax.annotation.Nullable StreamingEndpoint market) {
-    this.market = market;
+    this.market = JsonNullable.<StreamingEndpoint>of(market);
     return this;
   }
 
@@ -59,22 +61,30 @@ public class StreamingEndpoints {
    * @return market
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_MARKET, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public StreamingEndpoint getMarket() {
-    return market;
+        return market.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_MARKET, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMarket(@javax.annotation.Nullable StreamingEndpoint market) {
+
+  public JsonNullable<StreamingEndpoint> getMarket_JsonNullable() {
+    return market;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_MARKET)
+  public void setMarket_JsonNullable(JsonNullable<StreamingEndpoint> market) {
     this.market = market;
+  }
+
+  public void setMarket(@javax.annotation.Nullable StreamingEndpoint market) {
+    this.market = JsonNullable.<StreamingEndpoint>of(market);
   }
 
 
   public StreamingEndpoints trading(@javax.annotation.Nullable StreamingEndpoint trading) {
-    this.trading = trading;
+    this.trading = JsonNullable.<StreamingEndpoint>of(trading);
     return this;
   }
 
@@ -83,17 +93,25 @@ public class StreamingEndpoints {
    * @return trading
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TRADING, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public StreamingEndpoint getTrading() {
-    return trading;
+        return trading.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TRADING, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTrading(@javax.annotation.Nullable StreamingEndpoint trading) {
+
+  public JsonNullable<StreamingEndpoint> getTrading_JsonNullable() {
+    return trading;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TRADING)
+  public void setTrading_JsonNullable(JsonNullable<StreamingEndpoint> trading) {
     this.trading = trading;
+  }
+
+  public void setTrading(@javax.annotation.Nullable StreamingEndpoint trading) {
+    this.trading = JsonNullable.<StreamingEndpoint>of(trading);
   }
 
 
@@ -109,13 +127,24 @@ public class StreamingEndpoints {
       return false;
     }
     StreamingEndpoints streamingEndpoints = (StreamingEndpoints) o;
-    return Objects.equals(this.market, streamingEndpoints.market) &&
-        Objects.equals(this.trading, streamingEndpoints.trading);
+    return equalsNullable(this.market, streamingEndpoints.market) &&
+        equalsNullable(this.trading, streamingEndpoints.trading);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(market, trading);
+    return Objects.hash(hashCodeNullable(market), hashCodeNullable(trading));
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override

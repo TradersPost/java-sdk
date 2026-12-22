@@ -8,6 +8,7 @@ module io.traderspost {
     requires transitive com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.annotation;
     requires com.fasterxml.jackson.datatype.jsr310;
+    requires transitive org.openapitools.jackson.nullable;
     requires java.net.http;
     requires java.logging;
     requires static jsr305;

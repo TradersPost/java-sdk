@@ -94,6 +94,12 @@ final class FakeHttpClient extends HttpClient {
         return this;
     }
 
+    /** Queues a RuntimeException or an Error thrown out of the send. */
+    FakeHttpClient raise(Throwable unchecked) {
+        answers.add(unchecked);
+        return this;
+    }
+
     /** Queues a failure to get any answer. */
     FakeHttpClient fail(IOException failure) {
         answers.add(failure);
@@ -105,6 +111,12 @@ final class FakeHttpClient extends HttpClient {
     public <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> handler) throws IOException, InterruptedException {
         requests.add(request);
         Object next = answers.size() > 1 ? answers.poll() : answers.peek();
+        if (next instanceof RuntimeException) {
+            throw (RuntimeException) next;
+        }
+        if (next instanceof Error) {
+            throw (Error) next;
+        }
         if (next instanceof IOException) {
             throw (IOException) next;
         }

@@ -29,7 +29,11 @@ import java.util.Optional;
  * +-- TradersPostTimeoutException         the deadline passed, in the headers or the body; the cause is kept
  * +-- TradersPostConfigurationException   a setting of the client is wrong (no token, a bad base URL); nothing was sent
  * +-- TradersPostInvalidArgumentException an argument of a call is wrong (a required one is missing); nothing was sent
+ * +-- TradersPostStreamException          a stream ended for good (close 4400, 4403 or 4409, a refused handshake)
  * </pre>
+ *
+ * <p>A {@code RuntimeException} or an {@code Error} that cuts off a write, from a custom {@code HttpClient} say, is thrown as it is;
+ * a {@code TradersPostException} among its {@link Throwable#getSuppressed() suppressed} ones has the key and the unknown outcome.
  *
  * <p>When {@link #isOutcomeUnknown()} is true the call may have been applied: read the state, or repeat it with the same
  * idempotency key; never repeat it with a new key.
@@ -180,13 +184,17 @@ public class TradersPostException extends RuntimeException {
 
     /**
      * Whether the call may have been applied and the SDK has no definitive answer: true only for a write (POST, PUT, PATCH, DELETE)
-     * that got a timeout or a lost connection after the request was sent, a body that stalled or broke, a 408, or a bare 502, 503 or
+     * that got a timeout or a lost connection after the request was sent, an interrupt of the calling thread, a 2xx that could not be
+     * read, a body that stalled or broke, a 408, or a bare 502, 503 or
      * 504 (a 503 without {@code Retry-After}, or one that says {@code outcome_unknown} or {@code Idempotency-Key-Kept: true}). It is
-     * never true for a read, for a 4xx other than 408, or for a failure before the request was sent, and never together with
-     * {@link #isRetryable()}.
+     * also true on any status when the answer to a write says {@code outcome_unknown: true}. Otherwise it is never true for a 4xx
+     * other than 408; it is never true for a read, a preview (dry run) or a failure before the request was sent, and never together
+     * with {@link #isRetryable()}.
      *
      * <p>When it is true the call may have been applied: read the state, or repeat it with the same idempotency key
      * ({@link #getIdempotencyKey()}); never repeat it with a new key.
+     * A write answered 409 {@code idempotency_in_progress} (its key is in progress or kept) is unknown too: that answer does not
+     * say whether the first call was applied.
      *
      * @return the value
      */

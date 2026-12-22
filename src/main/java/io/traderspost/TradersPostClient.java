@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
+import java.util.function.Supplier;
 
 /**
  * The TradersPost API: {@code TradersPostClient.builder().token(token).build()}, then one accessor per group of operations
@@ -24,7 +25,7 @@ import java.util.NoSuchElementException;
  */
 public class TradersPostClient implements AutoCloseable {
     /** The version of this SDK, sent in the User-Agent. */
-    public static final String VERSION = "0.3.1";
+    public static final String VERSION = "0.4.0";
 
     /** The User-Agent every request carries. */
     public static final String USER_AGENT = "traderspost-java/" + VERSION;
@@ -86,13 +87,13 @@ public class TradersPostClient implements AutoCloseable {
      * @param builder the settings
      */
     protected TradersPostClient(Builder builder) {
-        String token = ConfiguredApiClient.token(builder.token);
+        Supplier<String> tokens = ConfiguredApiClient.tokens(builder.token, builder.tokenProvider);
         String baseUrl = ConfiguredApiClient.baseUrl(builder.baseUrl);
         if (builder.timeout == null || builder.timeout.isZero() || builder.timeout.isNegative()) {
             throw new TradersPostConfigurationException("The timeout must be positive.");
         }
         String userAgent = builder.userAgentSuffix == null || builder.userAgentSuffix.trim().isEmpty() ? USER_AGENT : USER_AGENT + " " + builder.userAgentSuffix.trim();
-        ConfiguredApiClient connection = new ConfiguredApiClient(token, baseUrl, userAgent, builder.timeout, builder.httpClient);
+        ConfiguredApiClient connection = new ConfiguredApiClient(tokens, baseUrl, userAgent, builder.timeout, builder.httpClient);
         this.baseUrl = baseUrl;
         this.gatewayUrl = builder.gatewayUrl;
         this.connection = connection;
@@ -220,7 +221,6 @@ public class TradersPostClient implements AutoCloseable {
      */
     public static Builder fromEnvironment() {
         return builder()
-            .token(environment(TOKEN_ENVIRONMENT_VARIABLE))
             .baseUrl(environment("TRADERSPOST_BASE_URL"))
             .gatewayUrl(environment("TRADERSPOST_GATEWAY_URL"));
     }
@@ -233,6 +233,7 @@ public class TradersPostClient implements AutoCloseable {
     /** The settings of a client. Only the token is needed, and that may come from the environment. */
     public static final class Builder {
         private String token;
+        private Supplier<String> tokenProvider;
         private String baseUrl;
         private String gatewayUrl;
         private HttpClient httpClient;
@@ -251,6 +252,22 @@ public class TradersPostClient implements AutoCloseable {
          */
         public Builder token(String token) {
             this.token = token;
+            return this;
+        }
+
+        /**
+         * A function that answers the current access token, instead of {@link #token(String)}: set one of the two. It is called before
+         * every request and before every streaming session is opened (the first connection, a renewal, a reconnect), on the thread that
+         * makes the call, so it must be safe to call from several threads. The SDK keeps nothing and refreshes nothing: that is the
+         * provider's job. With a provider, {@code TRADERSPOST_TOKEN} is not read. When it throws or answers no token, the call fails with
+         * a {@link TradersPostConfigurationException} whose cause is what it threw, and nothing is sent; a stream that is reconnecting or
+         * renewing tries again with its back-off.
+         *
+         * @param tokenProvider the function
+         * @return this builder
+         */
+        public Builder tokenProvider(Supplier<String> tokenProvider) {
+            this.tokenProvider = tokenProvider;
             return this;
         }
 
@@ -1335,7 +1352,7 @@ public class TradersPostClient implements AutoCloseable {
 
         /**
          * Cancel an order of a connection account.
-         * <p>Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status {@code submitted}: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 {@code order_cancel_failed}, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With {@code previewCancel} it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: {@code write:trading:paper}; {@code write:trading:live}.
+         * <p>Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status {@code submitted}: read the order to see it. An order that is already filled or unknown is refused by the broker, a 422 {@code order_cancel_failed}, which does not use the key up. An order already canceled is refused the same way by some brokers and accepted again by others (Alpaca), with the same {@code submitted} answer: read the order to know which call canceled it. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With {@code previewCancel} it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: {@code write:trading:paper}; {@code write:trading:live}.
          * @param id The id of the connection account.
          * @param orderId The id of the order.
          * @return a request. Sets the optional parameters on the returned request, then sends it with {@code execute()}.
@@ -1356,7 +1373,7 @@ public class TradersPostClient implements AutoCloseable {
         /**
          * Preview: cancel an order of a connection account.
          * <p>Sends the call as a dry run: nothing is changed, and the answer says what would happen. The write is the method without the preview prefix.
-         * Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status {@code submitted}: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 {@code order_cancel_failed}, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With {@code previewCancel} it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: {@code write:trading:paper}; {@code write:trading:live}.
+         * Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status {@code submitted}: read the order to see it. An order that is already filled or unknown is refused by the broker, a 422 {@code order_cancel_failed}, which does not use the key up. An order already canceled is refused the same way by some brokers and accepted again by others (Alpaca), with the same {@code submitted} answer: read the order to know which call canceled it. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With {@code previewCancel} it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: {@code write:trading:paper}; {@code write:trading:live}.
          * @param id The id of the connection account.
          * @param orderId The id of the order.
          * @return a request. Sets the optional parameters on the returned request, then sends it with {@code execute()}.
@@ -1492,7 +1509,7 @@ public class TradersPostClient implements AutoCloseable {
 
         /**
          * Modify an open order.
-         * <p>Changes one open order of the connection account at its broker, by the id the broker gave it. Send only the fields to change ({@code quantity}, {@code limit_price}, {@code stop_price}, {@code trail_amount}, {@code trail_percent} and {@code time_in_force}); an omitted field stays as it is. A field the broker does not support is a 422 {@code unsupported_modify_field} (see {@code supported_modify_fields} of <code>GET /v1/brokers/{id}/capabilities</code>), and so is a field that does not belong on the order type: a limit price only on a limit order, a stop price only on a stop order, a trail only on a trailing stop. An order that is closed, a draft or not modifiable, or at a broker or account that cannot modify any order (an empty {@code supported_modify_fields}, as TradersPost Paper), is a 409 {@code order_not_modifiable} (its {@code detail} says which), a field the broker cannot change is a 422 {@code unsupported_modify_field}, and an id that is not an open order is a 404 {@code order_not_found}. It needs the write scope of the side the account trades in: {@code write:trading:paper} or {@code write:trading:live}. The {@code result} is <code>{ previous_order_id, order_id, has_new_order_id, order, warnings }</code>: a broker that answers a modify with a new order id ({@code modify_returns_new_order_id} of its capabilities) makes {@code order_id} differ from {@code previous_order_id}, and later reads and cancels use the new one; a broker that keeps the id answers the order as it was sent, not the values from before the change. With {@code previewModify} it sends nothing: it answers 200 with the order as it would be sent as the {@code preview}, and reads the broker, so it counts against the broker read rate limit. <b>It is never retried.</b> The Idempotency-Key is optional, and a call with a key that fails after it may have reached the broker keeps its key: the same key is then refused with 409 and the answer says so. A refusal that sent nothing ({@code order_not_modifiable}, {@code unsupported_modify_field}, {@code order_refused}, {@code order_not_found}) releases the key, and the same key runs again. Read the order first, and only if it was not changed send the change again with a new key.  Needs, by what the call acts on, one of: {@code write:trading:paper}; {@code write:trading:live}.
+         * <p>Changes one open order of the connection account at its broker, by the id the broker gave it. Send only the fields to change ({@code quantity}, {@code limit_price}, {@code stop_price}, {@code trail_amount}, {@code trail_percent} and {@code time_in_force}); an omitted field stays as it is. A field the broker does not support is a 422 {@code unsupported_modify_field} (see {@code supported_modify_fields} of <code>GET /v1/brokers/{id}/capabilities</code>), and so is a field that does not belong on the order type: a limit price only on a limit order, a stop price only on a stop order, a trail only on a trailing stop. An order that is closed, a draft or not modifiable, or at a broker or account that cannot modify any order (an empty {@code supported_modify_fields}, as TradersPost Paper), is a 409 {@code order_not_modifiable} (its {@code detail} says which), a field the broker cannot change is a 422 {@code unsupported_modify_field}, and an id that is not an open order is a 404 {@code order_not_found}. It needs the write scope of the side the account trades in: {@code write:trading:paper} or {@code write:trading:live}. The {@code result} is <code>{ previous_order_id, order_id, has_new_order_id, order, warnings }</code>: a broker that answers a modify with a new order id ({@code modify_returns_new_order_id} of its capabilities) makes {@code order_id} differ from {@code previous_order_id}, and later reads and cancels use the new one; a broker that keeps the id answers the order as it was sent, not the values from before the change. With {@code previewModify} it sends nothing: it answers 200 with the order as it would be sent as the {@code preview}, and reads the broker, so it counts against the broker read rate limit. <b>It is never retried.</b> The Idempotency-Key is optional, and a call with a key that fails after it may have reached the broker keeps its key: the same key is then refused with 409 and the answer says so. A refusal that sent nothing ({@code order_not_modifiable}, {@code unsupported_modify_field}, {@code order_refused}, {@code order_not_found}), and an {@code order_modify_failed} the broker refused for certain (the order is not open), releases the key, and the same key runs again. Read the order first, and only if it was not changed send the change again with a new key.  Needs, by what the call acts on, one of: {@code write:trading:paper}; {@code write:trading:live}.
          * @param id The id of the connection account.
          * @param orderId The id of the order.
          * @return a request. Sets the optional parameters on the returned request, then sends it with {@code execute()}.
@@ -1513,7 +1530,7 @@ public class TradersPostClient implements AutoCloseable {
         /**
          * Preview: modify an open order.
          * <p>Sends the call as a dry run: nothing is changed, and the answer says what would happen. The write is the method without the preview prefix.
-         * Changes one open order of the connection account at its broker, by the id the broker gave it. Send only the fields to change ({@code quantity}, {@code limit_price}, {@code stop_price}, {@code trail_amount}, {@code trail_percent} and {@code time_in_force}); an omitted field stays as it is. A field the broker does not support is a 422 {@code unsupported_modify_field} (see {@code supported_modify_fields} of <code>GET /v1/brokers/{id}/capabilities</code>), and so is a field that does not belong on the order type: a limit price only on a limit order, a stop price only on a stop order, a trail only on a trailing stop. An order that is closed, a draft or not modifiable, or at a broker or account that cannot modify any order (an empty {@code supported_modify_fields}, as TradersPost Paper), is a 409 {@code order_not_modifiable} (its {@code detail} says which), a field the broker cannot change is a 422 {@code unsupported_modify_field}, and an id that is not an open order is a 404 {@code order_not_found}. It needs the write scope of the side the account trades in: {@code write:trading:paper} or {@code write:trading:live}. The {@code result} is <code>{ previous_order_id, order_id, has_new_order_id, order, warnings }</code>: a broker that answers a modify with a new order id ({@code modify_returns_new_order_id} of its capabilities) makes {@code order_id} differ from {@code previous_order_id}, and later reads and cancels use the new one; a broker that keeps the id answers the order as it was sent, not the values from before the change. With {@code previewModify} it sends nothing: it answers 200 with the order as it would be sent as the {@code preview}, and reads the broker, so it counts against the broker read rate limit. <b>It is never retried.</b> The Idempotency-Key is optional, and a call with a key that fails after it may have reached the broker keeps its key: the same key is then refused with 409 and the answer says so. A refusal that sent nothing ({@code order_not_modifiable}, {@code unsupported_modify_field}, {@code order_refused}, {@code order_not_found}) releases the key, and the same key runs again. Read the order first, and only if it was not changed send the change again with a new key.  Needs, by what the call acts on, one of: {@code write:trading:paper}; {@code write:trading:live}.
+         * Changes one open order of the connection account at its broker, by the id the broker gave it. Send only the fields to change ({@code quantity}, {@code limit_price}, {@code stop_price}, {@code trail_amount}, {@code trail_percent} and {@code time_in_force}); an omitted field stays as it is. A field the broker does not support is a 422 {@code unsupported_modify_field} (see {@code supported_modify_fields} of <code>GET /v1/brokers/{id}/capabilities</code>), and so is a field that does not belong on the order type: a limit price only on a limit order, a stop price only on a stop order, a trail only on a trailing stop. An order that is closed, a draft or not modifiable, or at a broker or account that cannot modify any order (an empty {@code supported_modify_fields}, as TradersPost Paper), is a 409 {@code order_not_modifiable} (its {@code detail} says which), a field the broker cannot change is a 422 {@code unsupported_modify_field}, and an id that is not an open order is a 404 {@code order_not_found}. It needs the write scope of the side the account trades in: {@code write:trading:paper} or {@code write:trading:live}. The {@code result} is <code>{ previous_order_id, order_id, has_new_order_id, order, warnings }</code>: a broker that answers a modify with a new order id ({@code modify_returns_new_order_id} of its capabilities) makes {@code order_id} differ from {@code previous_order_id}, and later reads and cancels use the new one; a broker that keeps the id answers the order as it was sent, not the values from before the change. With {@code previewModify} it sends nothing: it answers 200 with the order as it would be sent as the {@code preview}, and reads the broker, so it counts against the broker read rate limit. <b>It is never retried.</b> The Idempotency-Key is optional, and a call with a key that fails after it may have reached the broker keeps its key: the same key is then refused with 409 and the answer says so. A refusal that sent nothing ({@code order_not_modifiable}, {@code unsupported_modify_field}, {@code order_refused}, {@code order_not_found}), and an {@code order_modify_failed} the broker refused for certain (the order is not open), releases the key, and the same key runs again. Read the order first, and only if it was not changed send the change again with a new key.  Needs, by what the call acts on, one of: {@code write:trading:paper}; {@code write:trading:live}.
          * @param id The id of the connection account.
          * @param orderId The id of the order.
          * @return a request. Sets the optional parameters on the returned request, then sends it with {@code execute()}.
@@ -1775,7 +1792,7 @@ public class TradersPostClient implements AutoCloseable {
          * Get quotes.
          * <p>The broker's own current quotes of up to 25 symbols in one read, read from the broker now (never cached, so it counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Each quote is the same object as {@code GET .../quote}. A symbol the broker has no quote for is not an error: it is listed in {@code missing}, and the quotes it did return still come back, in the order asked. A symbol asked twice is quoted once. A broker without a quote API is a 422, and a symbol that cannot be read, or more than 25, a 422 on {@code symbols}.  Needs the {@code read:trading} scope.
          * @param id The id of the connection account.
-         * @param symbols The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as "SPY 261120C185" with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on {@code symbols}.
+         * @param symbols The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as "SPY 261120C185" with the space written as %20 or +, a crypto pair as BTC-USD or BTC/USD (BTCUSD reads as a stock unless {@code asset_class} is crypto), a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on {@code symbols}.
          * @return a request. Sets the optional parameters on the returned request, then sends it with {@code execute()}.
          */
         QuotesListRequest list(String id, String symbols);

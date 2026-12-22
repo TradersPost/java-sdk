@@ -27,6 +27,10 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -41,30 +45,31 @@ import io.traderspost.internal.ApiClient;
 })
 public class TradingWindowInput {
   public static final String JSON_PROPERTY_DAYS = "days";
-  @javax.annotation.Nullable
-  private List<Integer> days;
+  private JsonNullable<List<Integer>> days = JsonNullable.<List<Integer>>undefined();
 
   public static final String JSON_PROPERTY_FROM = "from";
-  @javax.annotation.Nullable
-  private String from;
+  private JsonNullable<String> from = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_TO = "to";
-  @javax.annotation.Nullable
-  private String to;
+  private JsonNullable<String> to = JsonNullable.<String>undefined();
 
   public TradingWindowInput() { 
   }
 
   public TradingWindowInput days(@javax.annotation.Nullable List<Integer> days) {
-    this.days = days;
+    this.days = JsonNullable.<List<Integer>>of(days);
     return this;
   }
 
   public TradingWindowInput addDaysItem(Integer daysItem) {
-    if (this.days == null) {
-      this.days = new ArrayList<>();
+    if (this.days == null || !this.days.isPresent() || this.days.get() == null) {
+      this.days = JsonNullable.<List<Integer>>of(new ArrayList<>());
     }
-    this.days.add(daysItem);
+    try {
+      this.days.get().add(daysItem);
+    } catch (java.util.NoSuchElementException e) {
+      // this can never happen, as we make sure above that the value is present
+    }
     return this;
   }
 
@@ -73,22 +78,30 @@ public class TradingWindowInput {
    * @return days
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_DAYS, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public List<Integer> getDays() {
-    return days;
+        return days.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_DAYS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setDays(@javax.annotation.Nullable List<Integer> days) {
+
+  public JsonNullable<List<Integer>> getDays_JsonNullable() {
+    return days;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_DAYS)
+  public void setDays_JsonNullable(JsonNullable<List<Integer>> days) {
     this.days = days;
+  }
+
+  public void setDays(@javax.annotation.Nullable List<Integer> days) {
+    this.days = JsonNullable.<List<Integer>>of(days);
   }
 
 
   public TradingWindowInput from(@javax.annotation.Nullable String from) {
-    this.from = from;
+    this.from = JsonNullable.<String>of(from);
     return this;
   }
 
@@ -97,22 +110,30 @@ public class TradingWindowInput {
    * @return from
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_FROM, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getFrom() {
-    return from;
+        return from.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_FROM, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFrom(@javax.annotation.Nullable String from) {
+
+  public JsonNullable<String> getFrom_JsonNullable() {
+    return from;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_FROM)
+  public void setFrom_JsonNullable(JsonNullable<String> from) {
     this.from = from;
+  }
+
+  public void setFrom(@javax.annotation.Nullable String from) {
+    this.from = JsonNullable.<String>of(from);
   }
 
 
   public TradingWindowInput to(@javax.annotation.Nullable String to) {
-    this.to = to;
+    this.to = JsonNullable.<String>of(to);
     return this;
   }
 
@@ -121,17 +142,25 @@ public class TradingWindowInput {
    * @return to
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TO, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getTo() {
-    return to;
+        return to.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TO, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTo(@javax.annotation.Nullable String to) {
+
+  public JsonNullable<String> getTo_JsonNullable() {
+    return to;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TO)
+  public void setTo_JsonNullable(JsonNullable<String> to) {
     this.to = to;
+  }
+
+  public void setTo(@javax.annotation.Nullable String to) {
+    this.to = JsonNullable.<String>of(to);
   }
 
 
@@ -147,14 +176,25 @@ public class TradingWindowInput {
       return false;
     }
     TradingWindowInput tradingWindowInput = (TradingWindowInput) o;
-    return Objects.equals(this.days, tradingWindowInput.days) &&
-        Objects.equals(this.from, tradingWindowInput.from) &&
-        Objects.equals(this.to, tradingWindowInput.to);
+    return equalsNullable(this.days, tradingWindowInput.days) &&
+        equalsNullable(this.from, tradingWindowInput.from) &&
+        equalsNullable(this.to, tradingWindowInput.to);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(days, from, to);
+    return Objects.hash(hashCodeNullable(days), hashCodeNullable(from), hashCodeNullable(to));
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override

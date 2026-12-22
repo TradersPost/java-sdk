@@ -27,6 +27,10 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import io.traderspost.model.TimeInForceInput;
 import io.traderspost.model.TradingMode;
 import java.util.Arrays;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -45,38 +49,32 @@ import io.traderspost.internal.ApiClient;
 })
 public class ModifyOrderInput {
   public static final String JSON_PROPERTY_QUANTITY = "quantity";
-  @javax.annotation.Nullable
-  private String quantity;
+  private JsonNullable<String> quantity = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_LIMIT_PRICE = "limit_price";
-  @javax.annotation.Nullable
-  private String limitPrice;
+  private JsonNullable<String> limitPrice = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_STOP_PRICE = "stop_price";
-  @javax.annotation.Nullable
-  private String stopPrice;
+  private JsonNullable<String> stopPrice = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_TRAIL_AMOUNT = "trail_amount";
-  @javax.annotation.Nullable
-  private String trailAmount;
+  private JsonNullable<String> trailAmount = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_TRAIL_PERCENT = "trail_percent";
-  @javax.annotation.Nullable
-  private String trailPercent;
+  private JsonNullable<String> trailPercent = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_TIME_IN_FORCE = "time_in_force";
   @javax.annotation.Nullable
   private TimeInForceInput timeInForce;
 
   public static final String JSON_PROPERTY_MODE = "mode";
-  @javax.annotation.Nullable
-  private TradingMode mode;
+  private JsonNullable<TradingMode> mode = JsonNullable.<TradingMode>undefined();
 
   public ModifyOrderInput() { 
   }
 
   public ModifyOrderInput quantity(@javax.annotation.Nullable String quantity) {
-    this.quantity = quantity;
+    this.quantity = JsonNullable.<String>of(quantity);
     return this;
   }
   public ModifyOrderInput quantity(java.math.BigDecimal quantity) { return quantity(quantity == null ? null : quantity.toPlainString()); }
@@ -86,22 +84,30 @@ public class ModifyOrderInput {
    * @return quantity
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getQuantity() {
-    return quantity;
+        return quantity.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setQuantity(@javax.annotation.Nullable String quantity) {
+
+  public JsonNullable<String> getQuantity_JsonNullable() {
+    return quantity;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_QUANTITY)
+  public void setQuantity_JsonNullable(JsonNullable<String> quantity) {
     this.quantity = quantity;
+  }
+
+  public void setQuantity(@javax.annotation.Nullable String quantity) {
+    this.quantity = JsonNullable.<String>of(quantity);
   }
 
 
   public ModifyOrderInput limitPrice(@javax.annotation.Nullable String limitPrice) {
-    this.limitPrice = limitPrice;
+    this.limitPrice = JsonNullable.<String>of(limitPrice);
     return this;
   }
   public ModifyOrderInput limitPrice(java.math.BigDecimal limitPrice) { return limitPrice(limitPrice == null ? null : limitPrice.toPlainString()); }
@@ -111,22 +117,30 @@ public class ModifyOrderInput {
    * @return limitPrice
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_LIMIT_PRICE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getLimitPrice() {
-    return limitPrice;
+        return limitPrice.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_LIMIT_PRICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLimitPrice(@javax.annotation.Nullable String limitPrice) {
+
+  public JsonNullable<String> getLimitPrice_JsonNullable() {
+    return limitPrice;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_LIMIT_PRICE)
+  public void setLimitPrice_JsonNullable(JsonNullable<String> limitPrice) {
     this.limitPrice = limitPrice;
+  }
+
+  public void setLimitPrice(@javax.annotation.Nullable String limitPrice) {
+    this.limitPrice = JsonNullable.<String>of(limitPrice);
   }
 
 
   public ModifyOrderInput stopPrice(@javax.annotation.Nullable String stopPrice) {
-    this.stopPrice = stopPrice;
+    this.stopPrice = JsonNullable.<String>of(stopPrice);
     return this;
   }
   public ModifyOrderInput stopPrice(java.math.BigDecimal stopPrice) { return stopPrice(stopPrice == null ? null : stopPrice.toPlainString()); }
@@ -136,22 +150,30 @@ public class ModifyOrderInput {
    * @return stopPrice
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_STOP_PRICE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getStopPrice() {
-    return stopPrice;
+        return stopPrice.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_STOP_PRICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStopPrice(@javax.annotation.Nullable String stopPrice) {
+
+  public JsonNullable<String> getStopPrice_JsonNullable() {
+    return stopPrice;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_STOP_PRICE)
+  public void setStopPrice_JsonNullable(JsonNullable<String> stopPrice) {
     this.stopPrice = stopPrice;
+  }
+
+  public void setStopPrice(@javax.annotation.Nullable String stopPrice) {
+    this.stopPrice = JsonNullable.<String>of(stopPrice);
   }
 
 
   public ModifyOrderInput trailAmount(@javax.annotation.Nullable String trailAmount) {
-    this.trailAmount = trailAmount;
+    this.trailAmount = JsonNullable.<String>of(trailAmount);
     return this;
   }
   public ModifyOrderInput trailAmount(java.math.BigDecimal trailAmount) { return trailAmount(trailAmount == null ? null : trailAmount.toPlainString()); }
@@ -161,22 +183,30 @@ public class ModifyOrderInput {
    * @return trailAmount
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TRAIL_AMOUNT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getTrailAmount() {
-    return trailAmount;
+        return trailAmount.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TRAIL_AMOUNT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTrailAmount(@javax.annotation.Nullable String trailAmount) {
+
+  public JsonNullable<String> getTrailAmount_JsonNullable() {
+    return trailAmount;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TRAIL_AMOUNT)
+  public void setTrailAmount_JsonNullable(JsonNullable<String> trailAmount) {
     this.trailAmount = trailAmount;
+  }
+
+  public void setTrailAmount(@javax.annotation.Nullable String trailAmount) {
+    this.trailAmount = JsonNullable.<String>of(trailAmount);
   }
 
 
   public ModifyOrderInput trailPercent(@javax.annotation.Nullable String trailPercent) {
-    this.trailPercent = trailPercent;
+    this.trailPercent = JsonNullable.<String>of(trailPercent);
     return this;
   }
   public ModifyOrderInput trailPercent(java.math.BigDecimal trailPercent) { return trailPercent(trailPercent == null ? null : trailPercent.toPlainString()); }
@@ -186,17 +216,25 @@ public class ModifyOrderInput {
    * @return trailPercent
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TRAIL_PERCENT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getTrailPercent() {
-    return trailPercent;
+        return trailPercent.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TRAIL_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTrailPercent(@javax.annotation.Nullable String trailPercent) {
+
+  public JsonNullable<String> getTrailPercent_JsonNullable() {
+    return trailPercent;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TRAIL_PERCENT)
+  public void setTrailPercent_JsonNullable(JsonNullable<String> trailPercent) {
     this.trailPercent = trailPercent;
+  }
+
+  public void setTrailPercent(@javax.annotation.Nullable String trailPercent) {
+    this.trailPercent = JsonNullable.<String>of(trailPercent);
   }
 
 
@@ -225,7 +263,7 @@ public class ModifyOrderInput {
 
 
   public ModifyOrderInput mode(@javax.annotation.Nullable TradingMode mode) {
-    this.mode = mode;
+    this.mode = JsonNullable.<TradingMode>of(mode);
     return this;
   }
 
@@ -234,17 +272,25 @@ public class ModifyOrderInput {
    * @return mode
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_MODE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public TradingMode getMode() {
-    return mode;
+        return mode.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_MODE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMode(@javax.annotation.Nullable TradingMode mode) {
+
+  public JsonNullable<TradingMode> getMode_JsonNullable() {
+    return mode;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_MODE)
+  public void setMode_JsonNullable(JsonNullable<TradingMode> mode) {
     this.mode = mode;
+  }
+
+  public void setMode(@javax.annotation.Nullable TradingMode mode) {
+    this.mode = JsonNullable.<TradingMode>of(mode);
   }
 
 
@@ -260,18 +306,29 @@ public class ModifyOrderInput {
       return false;
     }
     ModifyOrderInput modifyOrderInput = (ModifyOrderInput) o;
-    return Objects.equals(this.quantity, modifyOrderInput.quantity) &&
-        Objects.equals(this.limitPrice, modifyOrderInput.limitPrice) &&
-        Objects.equals(this.stopPrice, modifyOrderInput.stopPrice) &&
-        Objects.equals(this.trailAmount, modifyOrderInput.trailAmount) &&
-        Objects.equals(this.trailPercent, modifyOrderInput.trailPercent) &&
+    return equalsNullable(this.quantity, modifyOrderInput.quantity) &&
+        equalsNullable(this.limitPrice, modifyOrderInput.limitPrice) &&
+        equalsNullable(this.stopPrice, modifyOrderInput.stopPrice) &&
+        equalsNullable(this.trailAmount, modifyOrderInput.trailAmount) &&
+        equalsNullable(this.trailPercent, modifyOrderInput.trailPercent) &&
         Objects.equals(this.timeInForce, modifyOrderInput.timeInForce) &&
-        Objects.equals(this.mode, modifyOrderInput.mode);
+        equalsNullable(this.mode, modifyOrderInput.mode);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(quantity, limitPrice, stopPrice, trailAmount, trailPercent, timeInForce, mode);
+    return Objects.hash(hashCodeNullable(quantity), hashCodeNullable(limitPrice), hashCodeNullable(stopPrice), hashCodeNullable(trailAmount), hashCodeNullable(trailPercent), timeInForce, hashCodeNullable(mode));
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override

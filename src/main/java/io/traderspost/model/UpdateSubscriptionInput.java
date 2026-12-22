@@ -42,6 +42,10 @@ import io.traderspost.model.TradingWindowInput;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -146,8 +150,7 @@ import io.traderspost.internal.ApiClient;
 })
 public class UpdateSubscriptionInput {
   public static final String JSON_PROPERTY_SIDES = "sides";
-  @javax.annotation.Nullable
-  private AllowedSides sides;
+  private JsonNullable<AllowedSides> sides = JsonNullable.<AllowedSides>undefined();
 
   public static final String JSON_PROPERTY_SIDES_SWAPPING_ENABLED = "sides_swapping_enabled";
   @javax.annotation.Nullable
@@ -162,96 +165,74 @@ public class UpdateSubscriptionInput {
   private Boolean ignoreExits;
 
   public static final String JSON_PROPERTY_ASSET_CLASS = "asset_class";
-  @javax.annotation.Nullable
-  private AssetClass assetClass;
+  private JsonNullable<AssetClass> assetClass = JsonNullable.<AssetClass>undefined();
 
   public static final String JSON_PROPERTY_OPTION_TYPE = "option_type";
-  @javax.annotation.Nullable
-  private OptionTypeFilter optionType;
+  private JsonNullable<OptionTypeFilter> optionType = JsonNullable.<OptionTypeFilter>undefined();
 
   public static final String JSON_PROPERTY_INVERT_PUTS = "invert_puts";
   @javax.annotation.Nullable
   private Boolean invertPuts;
 
   public static final String JSON_PROPERTY_INTRINSIC_VALUE = "intrinsic_value";
-  @javax.annotation.Nullable
-  private IntrinsicValue intrinsicValue;
+  private JsonNullable<IntrinsicValue> intrinsicValue = JsonNullable.<IntrinsicValue>undefined();
 
   public static final String JSON_PROPERTY_EXPIRATION_TYPE = "expiration_type";
-  @javax.annotation.Nullable
-  private ExpirationType expirationType;
+  private JsonNullable<ExpirationType> expirationType = JsonNullable.<ExpirationType>undefined();
 
   public static final String JSON_PROPERTY_EXPIRATION = "expiration";
-  @javax.annotation.Nullable
-  private String expiration;
+  private JsonNullable<String> expiration = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_STRIKE_COUNT = "strike_count";
-  @javax.annotation.Nullable
-  private Integer strikeCount;
+  private JsonNullable<Integer> strikeCount = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_STRIKES_AWAY = "strikes_away";
-  @javax.annotation.Nullable
-  private Integer strikesAway;
+  private JsonNullable<Integer> strikesAway = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_QUANTITY_CALCULATION_METHOD = "quantity_calculation_method";
-  @javax.annotation.Nullable
-  private QuantityCalculationMethod quantityCalculationMethod;
+  private JsonNullable<QuantityCalculationMethod> quantityCalculationMethod = JsonNullable.<QuantityCalculationMethod>undefined();
 
   public static final String JSON_PROPERTY_AMOUNT_PER_POSITION = "amount_per_position";
-  @javax.annotation.Nullable
-  private String amountPerPosition;
+  private JsonNullable<String> amountPerPosition = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_RISK_PER_POSITION = "risk_per_position";
-  @javax.annotation.Nullable
-  private String riskPerPosition;
+  private JsonNullable<String> riskPerPosition = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_RISK_PERCENT_PER_POSITION = "risk_percent_per_position";
-  @javax.annotation.Nullable
-  private String riskPercentPerPosition;
+  private JsonNullable<String> riskPercentPerPosition = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_PERCENT_OF_BUYING_POWER = "percent_of_buying_power";
-  @javax.annotation.Nullable
-  private String percentOfBuyingPower;
+  private JsonNullable<String> percentOfBuyingPower = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_QUANTITY = "quantity";
-  @javax.annotation.Nullable
-  private String quantity;
+  private JsonNullable<String> quantity = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_SIGNAL_QUANTITY_MULTIPLIER = "signal_quantity_multiplier";
-  @javax.annotation.Nullable
-  private String signalQuantityMultiplier;
+  private JsonNullable<String> signalQuantityMultiplier = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_TAKE_PROFIT_VALUE_TYPE = "take_profit_value_type";
-  @javax.annotation.Nullable
-  private ProfitLossValueType takeProfitValueType;
+  private JsonNullable<ProfitLossValueType> takeProfitValueType = JsonNullable.<ProfitLossValueType>undefined();
 
   public static final String JSON_PROPERTY_TAKE_PROFIT_PERCENT = "take_profit_percent";
-  @javax.annotation.Nullable
-  private String takeProfitPercent;
+  private JsonNullable<String> takeProfitPercent = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_TAKE_PROFIT_AMOUNT = "take_profit_amount";
-  @javax.annotation.Nullable
-  private String takeProfitAmount;
+  private JsonNullable<String> takeProfitAmount = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_TAKE_PROFIT_PNL_AMOUNT = "take_profit_pnl_amount";
-  @javax.annotation.Nullable
-  private String takeProfitPnlAmount;
+  private JsonNullable<String> takeProfitPnlAmount = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_STOP_LOSS_VALUE_TYPE = "stop_loss_value_type";
-  @javax.annotation.Nullable
-  private ProfitLossValueType stopLossValueType;
+  private JsonNullable<ProfitLossValueType> stopLossValueType = JsonNullable.<ProfitLossValueType>undefined();
 
   public static final String JSON_PROPERTY_STOP_LOSS_PERCENT = "stop_loss_percent";
-  @javax.annotation.Nullable
-  private String stopLossPercent;
+  private JsonNullable<String> stopLossPercent = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_STOP_LOSS_AMOUNT = "stop_loss_amount";
-  @javax.annotation.Nullable
-  private String stopLossAmount;
+  private JsonNullable<String> stopLossAmount = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_STOP_LOSS_PNL_AMOUNT = "stop_loss_pnl_amount";
-  @javax.annotation.Nullable
-  private String stopLossPnlAmount;
+  private JsonNullable<String> stopLossPnlAmount = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_ALLOW_ADD_TO_POSITION = "allow_add_to_position";
   @javax.annotation.Nullable
@@ -266,88 +247,72 @@ public class UpdateSubscriptionInput {
   private Boolean allowExitExtendedHours;
 
   public static final String JSON_PROPERTY_ENTRY_TRAIL_TYPE = "entry_trail_type";
-  @javax.annotation.Nullable
-  private AmountOrPercent entryTrailType;
+  private JsonNullable<AmountOrPercent> entryTrailType = JsonNullable.<AmountOrPercent>undefined();
 
   public static final String JSON_PROPERTY_ENTRY_TRAIL_AMOUNT = "entry_trail_amount";
-  @javax.annotation.Nullable
-  private String entryTrailAmount;
+  private JsonNullable<String> entryTrailAmount = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_ENTRY_TRAIL_PERCENT = "entry_trail_percent";
-  @javax.annotation.Nullable
-  private String entryTrailPercent;
+  private JsonNullable<String> entryTrailPercent = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_VALUE_TYPE = "entry_bid_ask_spread_value_type";
-  @javax.annotation.Nullable
-  private AmountOrPercent entryBidAskSpreadValueType;
+  private JsonNullable<AmountOrPercent> entryBidAskSpreadValueType = JsonNullable.<AmountOrPercent>undefined();
 
   public static final String JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER = "entry_bid_ask_spread_filter";
-  @javax.annotation.Nullable
-  private String entryBidAskSpreadFilter;
+  private JsonNullable<String> entryBidAskSpreadFilter = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER_PERCENT = "entry_bid_ask_spread_filter_percent";
-  @javax.annotation.Nullable
-  private String entryBidAskSpreadFilterPercent;
+  private JsonNullable<String> entryBidAskSpreadFilterPercent = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_USE_SIGNAL_ENTRY_BID_ASK_SPREAD_FILTER = "use_signal_entry_bid_ask_spread_filter";
   @javax.annotation.Nullable
   private Boolean useSignalEntryBidAskSpreadFilter;
 
   public static final String JSON_PROPERTY_ENTRY_CANCEL_AFTER = "entry_cancel_after";
-  @javax.annotation.Nullable
-  private Integer entryCancelAfter;
+  private JsonNullable<Integer> entryCancelAfter = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_USE_SIGNAL_ENTRY_CANCEL_AFTER = "use_signal_entry_cancel_after";
   @javax.annotation.Nullable
   private Boolean useSignalEntryCancelAfter;
 
   public static final String JSON_PROPERTY_ENTRY_REJECT_AFTER = "entry_reject_after";
-  @javax.annotation.Nullable
-  private Integer entryRejectAfter;
+  private JsonNullable<Integer> entryRejectAfter = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_USE_SIGNAL_ENTRY_REJECT_AFTER = "use_signal_entry_reject_after";
   @javax.annotation.Nullable
   private Boolean useSignalEntryRejectAfter;
 
   public static final String JSON_PROPERTY_EXIT_TRAIL_TYPE = "exit_trail_type";
-  @javax.annotation.Nullable
-  private AmountOrPercent exitTrailType;
+  private JsonNullable<AmountOrPercent> exitTrailType = JsonNullable.<AmountOrPercent>undefined();
 
   public static final String JSON_PROPERTY_EXIT_TRAIL_AMOUNT = "exit_trail_amount";
-  @javax.annotation.Nullable
-  private String exitTrailAmount;
+  private JsonNullable<String> exitTrailAmount = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_EXIT_TRAIL_PERCENT = "exit_trail_percent";
-  @javax.annotation.Nullable
-  private String exitTrailPercent;
+  private JsonNullable<String> exitTrailPercent = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_EXIT_CANCEL_AFTER = "exit_cancel_after";
-  @javax.annotation.Nullable
-  private Integer exitCancelAfter;
+  private JsonNullable<Integer> exitCancelAfter = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_USE_SIGNAL_EXIT_CANCEL_AFTER = "use_signal_exit_cancel_after";
   @javax.annotation.Nullable
   private Boolean useSignalExitCancelAfter;
 
   public static final String JSON_PROPERTY_EXIT_BID_ASK_SPREAD_VALUE_TYPE = "exit_bid_ask_spread_value_type";
-  @javax.annotation.Nullable
-  private AmountOrPercent exitBidAskSpreadValueType;
+  private JsonNullable<AmountOrPercent> exitBidAskSpreadValueType = JsonNullable.<AmountOrPercent>undefined();
 
   public static final String JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER = "exit_bid_ask_spread_filter";
-  @javax.annotation.Nullable
-  private String exitBidAskSpreadFilter;
+  private JsonNullable<String> exitBidAskSpreadFilter = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER_PERCENT = "exit_bid_ask_spread_filter_percent";
-  @javax.annotation.Nullable
-  private String exitBidAskSpreadFilterPercent;
+  private JsonNullable<String> exitBidAskSpreadFilterPercent = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_USE_SIGNAL_EXIT_BID_ASK_SPREAD_FILTER = "use_signal_exit_bid_ask_spread_filter";
   @javax.annotation.Nullable
   private Boolean useSignalExitBidAskSpreadFilter;
 
   public static final String JSON_PROPERTY_EXIT_REJECT_AFTER = "exit_reject_after";
-  @javax.annotation.Nullable
-  private Integer exitRejectAfter;
+  private JsonNullable<Integer> exitRejectAfter = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_USE_SIGNAL_EXIT_REJECT_AFTER = "use_signal_exit_reject_after";
   @javax.annotation.Nullable
@@ -358,32 +323,26 @@ public class UpdateSubscriptionInput {
   private Boolean cancelEnabled;
 
   public static final String JSON_PROPERTY_CANCEL_WAIT_TIMEOUT = "cancel_wait_timeout";
-  @javax.annotation.Nullable
-  private Integer cancelWaitTimeout;
+  private JsonNullable<Integer> cancelWaitTimeout = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_EXIT_WAIT_TIMEOUT = "exit_wait_timeout";
-  @javax.annotation.Nullable
-  private Integer exitWaitTimeout;
+  private JsonNullable<Integer> exitWaitTimeout = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_RETRY_FAILED_TO_PLAN = "retry_failed_to_plan";
   @javax.annotation.Nullable
   private Boolean retryFailedToPlan;
 
   public static final String JSON_PROPERTY_RETRY_MAX_RETRIES = "retry_max_retries";
-  @javax.annotation.Nullable
-  private Integer retryMaxRetries;
+  private JsonNullable<Integer> retryMaxRetries = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_RETRY_DELAY_MILLISECONDS = "retry_delay_milliseconds";
-  @javax.annotation.Nullable
-  private Integer retryDelayMilliseconds;
+  private JsonNullable<Integer> retryDelayMilliseconds = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_RETRY_MULTIPLIER = "retry_multiplier";
-  @javax.annotation.Nullable
-  private String retryMultiplier;
+  private JsonNullable<String> retryMultiplier = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_RETRY_MAX_DELAY_MILLISECONDS = "retry_max_delay_milliseconds";
-  @javax.annotation.Nullable
-  private Integer retryMaxDelayMilliseconds;
+  private JsonNullable<Integer> retryMaxDelayMilliseconds = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_TRADE_LOCKING_ENABLED = "trade_locking_enabled";
   @javax.annotation.Nullable
@@ -398,48 +357,38 @@ public class UpdateSubscriptionInput {
   private Boolean useFractionalQuantity;
 
   public static final String JSON_PROPERTY_TIMEZONE = "timezone";
-  @javax.annotation.Nullable
-  private String timezone;
+  private JsonNullable<String> timezone = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_ALLOW_EXIT_OUTSIDE_TRADING_WINDOWS = "allow_exit_outside_trading_windows";
   @javax.annotation.Nullable
   private Boolean allowExitOutsideTradingWindows;
 
   public static final String JSON_PROPERTY_ENTRY_MARKET_PRICE_TYPE = "entry_market_price_type";
-  @javax.annotation.Nullable
-  private MarketPriceType entryMarketPriceType;
+  private JsonNullable<MarketPriceType> entryMarketPriceType = JsonNullable.<MarketPriceType>undefined();
 
   public static final String JSON_PROPERTY_EXIT_MARKET_PRICE_TYPE = "exit_market_price_type";
-  @javax.annotation.Nullable
-  private MarketPriceType exitMarketPriceType;
+  private JsonNullable<MarketPriceType> exitMarketPriceType = JsonNullable.<MarketPriceType>undefined();
 
   public static final String JSON_PROPERTY_EXIT_BREAKEVEN_OFFSET = "exit_breakeven_offset";
-  @javax.annotation.Nullable
-  private String exitBreakevenOffset;
+  private JsonNullable<String> exitBreakevenOffset = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_TRADING_WINDOWS = "trading_windows";
-  @javax.annotation.Nullable
-  private List<TradingWindowInput> tradingWindows;
+  private JsonNullable<List<TradingWindowInput>> tradingWindows = JsonNullable.<List<TradingWindowInput>>undefined();
 
   public static final String JSON_PROPERTY_ENTRY_ORDER_TYPE = "entry_order_type";
-  @javax.annotation.Nullable
-  private OrderType entryOrderType;
+  private JsonNullable<OrderType> entryOrderType = JsonNullable.<OrderType>undefined();
 
   public static final String JSON_PROPERTY_EXIT_ORDER_TYPE = "exit_order_type";
-  @javax.annotation.Nullable
-  private OrderType exitOrderType;
+  private JsonNullable<OrderType> exitOrderType = JsonNullable.<OrderType>undefined();
 
   public static final String JSON_PROPERTY_ENTRY_TIME_IN_FORCE = "entry_time_in_force";
-  @javax.annotation.Nullable
-  private TimeInForce entryTimeInForce;
+  private JsonNullable<TimeInForce> entryTimeInForce = JsonNullable.<TimeInForce>undefined();
 
   public static final String JSON_PROPERTY_EXIT_TIME_IN_FORCE = "exit_time_in_force";
-  @javax.annotation.Nullable
-  private TimeInForce exitTimeInForce;
+  private JsonNullable<TimeInForce> exitTimeInForce = JsonNullable.<TimeInForce>undefined();
 
   public static final String JSON_PROPERTY_STOP_LOSS_TYPE = "stop_loss_type";
-  @javax.annotation.Nullable
-  private StopLossOrderType stopLossType;
+  private JsonNullable<StopLossOrderType> stopLossType = JsonNullable.<StopLossOrderType>undefined();
 
   public static final String JSON_PROPERTY_USE_SIGNAL_SETTINGS = "use_signal_settings";
   @javax.annotation.Nullable
@@ -486,8 +435,7 @@ public class UpdateSubscriptionInput {
   private Boolean useSignalExitPrice;
 
   public static final String JSON_PROPERTY_NAME = "name";
-  @javax.annotation.Nullable
-  private String name;
+  private JsonNullable<String> name = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_AUTO_SUBMIT = "auto_submit";
   @javax.annotation.Nullable
@@ -498,30 +446,25 @@ public class UpdateSubscriptionInput {
   private Boolean allowAnyTicker;
 
   public static final String JSON_PROPERTY_TICKERS = "tickers";
-  @javax.annotation.Nullable
-  private List<String> tickers;
+  private JsonNullable<List<String>> tickers = JsonNullable.<List<String>>undefined();
 
   public static final String JSON_PROPERTY_NOTIFICATIONS_CHOICE = "notifications_choice";
-  @javax.annotation.Nullable
-  private NotificationChoice notificationsChoice;
+  private JsonNullable<NotificationChoice> notificationsChoice = JsonNullable.<NotificationChoice>undefined();
 
   public static final String JSON_PROPERTY_EMAILS_TO_NOTIFY = "emails_to_notify";
-  @javax.annotation.Nullable
-  private List<String> emailsToNotify;
+  private JsonNullable<List<String>> emailsToNotify = JsonNullable.<List<String>>undefined();
 
   public static final String JSON_PROPERTY_CONNECTION_ACCOUNT_ID = "connection_account_id";
-  @javax.annotation.Nullable
-  private String connectionAccountId;
+  private JsonNullable<String> connectionAccountId = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_MODE = "mode";
-  @javax.annotation.Nullable
-  private TradingMode mode;
+  private JsonNullable<TradingMode> mode = JsonNullable.<TradingMode>undefined();
 
   public UpdateSubscriptionInput() { 
   }
 
   public UpdateSubscriptionInput sides(@javax.annotation.Nullable AllowedSides sides) {
-    this.sides = sides;
+    this.sides = JsonNullable.<AllowedSides>of(sides);
     return this;
   }
 
@@ -530,17 +473,25 @@ public class UpdateSubscriptionInput {
    * @return sides
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_SIDES, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public AllowedSides getSides() {
-    return sides;
+        return sides.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_SIDES, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSides(@javax.annotation.Nullable AllowedSides sides) {
+
+  public JsonNullable<AllowedSides> getSides_JsonNullable() {
+    return sides;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_SIDES)
+  public void setSides_JsonNullable(JsonNullable<AllowedSides> sides) {
     this.sides = sides;
+  }
+
+  public void setSides(@javax.annotation.Nullable AllowedSides sides) {
+    this.sides = JsonNullable.<AllowedSides>of(sides);
   }
 
 
@@ -617,7 +568,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput assetClass(@javax.annotation.Nullable AssetClass assetClass) {
-    this.assetClass = assetClass;
+    this.assetClass = JsonNullable.<AssetClass>of(assetClass);
     return this;
   }
 
@@ -626,22 +577,30 @@ public class UpdateSubscriptionInput {
    * @return assetClass
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ASSET_CLASS, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public AssetClass getAssetClass() {
-    return assetClass;
+        return assetClass.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ASSET_CLASS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAssetClass(@javax.annotation.Nullable AssetClass assetClass) {
+
+  public JsonNullable<AssetClass> getAssetClass_JsonNullable() {
+    return assetClass;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ASSET_CLASS)
+  public void setAssetClass_JsonNullable(JsonNullable<AssetClass> assetClass) {
     this.assetClass = assetClass;
+  }
+
+  public void setAssetClass(@javax.annotation.Nullable AssetClass assetClass) {
+    this.assetClass = JsonNullable.<AssetClass>of(assetClass);
   }
 
 
   public UpdateSubscriptionInput optionType(@javax.annotation.Nullable OptionTypeFilter optionType) {
-    this.optionType = optionType;
+    this.optionType = JsonNullable.<OptionTypeFilter>of(optionType);
     return this;
   }
 
@@ -650,17 +609,25 @@ public class UpdateSubscriptionInput {
    * @return optionType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_OPTION_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public OptionTypeFilter getOptionType() {
-    return optionType;
+        return optionType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_OPTION_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setOptionType(@javax.annotation.Nullable OptionTypeFilter optionType) {
+
+  public JsonNullable<OptionTypeFilter> getOptionType_JsonNullable() {
+    return optionType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_OPTION_TYPE)
+  public void setOptionType_JsonNullable(JsonNullable<OptionTypeFilter> optionType) {
     this.optionType = optionType;
+  }
+
+  public void setOptionType(@javax.annotation.Nullable OptionTypeFilter optionType) {
+    this.optionType = JsonNullable.<OptionTypeFilter>of(optionType);
   }
 
 
@@ -689,7 +656,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput intrinsicValue(@javax.annotation.Nullable IntrinsicValue intrinsicValue) {
-    this.intrinsicValue = intrinsicValue;
+    this.intrinsicValue = JsonNullable.<IntrinsicValue>of(intrinsicValue);
     return this;
   }
 
@@ -698,22 +665,30 @@ public class UpdateSubscriptionInput {
    * @return intrinsicValue
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_INTRINSIC_VALUE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public IntrinsicValue getIntrinsicValue() {
-    return intrinsicValue;
+        return intrinsicValue.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_INTRINSIC_VALUE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIntrinsicValue(@javax.annotation.Nullable IntrinsicValue intrinsicValue) {
+
+  public JsonNullable<IntrinsicValue> getIntrinsicValue_JsonNullable() {
+    return intrinsicValue;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_INTRINSIC_VALUE)
+  public void setIntrinsicValue_JsonNullable(JsonNullable<IntrinsicValue> intrinsicValue) {
     this.intrinsicValue = intrinsicValue;
+  }
+
+  public void setIntrinsicValue(@javax.annotation.Nullable IntrinsicValue intrinsicValue) {
+    this.intrinsicValue = JsonNullable.<IntrinsicValue>of(intrinsicValue);
   }
 
 
   public UpdateSubscriptionInput expirationType(@javax.annotation.Nullable ExpirationType expirationType) {
-    this.expirationType = expirationType;
+    this.expirationType = JsonNullable.<ExpirationType>of(expirationType);
     return this;
   }
 
@@ -722,22 +697,30 @@ public class UpdateSubscriptionInput {
    * @return expirationType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXPIRATION_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public ExpirationType getExpirationType() {
-    return expirationType;
+        return expirationType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXPIRATION_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExpirationType(@javax.annotation.Nullable ExpirationType expirationType) {
+
+  public JsonNullable<ExpirationType> getExpirationType_JsonNullable() {
+    return expirationType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXPIRATION_TYPE)
+  public void setExpirationType_JsonNullable(JsonNullable<ExpirationType> expirationType) {
     this.expirationType = expirationType;
+  }
+
+  public void setExpirationType(@javax.annotation.Nullable ExpirationType expirationType) {
+    this.expirationType = JsonNullable.<ExpirationType>of(expirationType);
   }
 
 
   public UpdateSubscriptionInput expiration(@javax.annotation.Nullable String expiration) {
-    this.expiration = expiration;
+    this.expiration = JsonNullable.<String>of(expiration);
     return this;
   }
 
@@ -746,22 +729,30 @@ public class UpdateSubscriptionInput {
    * @return expiration
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXPIRATION, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getExpiration() {
-    return expiration;
+        return expiration.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXPIRATION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExpiration(@javax.annotation.Nullable String expiration) {
+
+  public JsonNullable<String> getExpiration_JsonNullable() {
+    return expiration;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXPIRATION)
+  public void setExpiration_JsonNullable(JsonNullable<String> expiration) {
     this.expiration = expiration;
+  }
+
+  public void setExpiration(@javax.annotation.Nullable String expiration) {
+    this.expiration = JsonNullable.<String>of(expiration);
   }
 
 
   public UpdateSubscriptionInput strikeCount(@javax.annotation.Nullable Integer strikeCount) {
-    this.strikeCount = strikeCount;
+    this.strikeCount = JsonNullable.<Integer>of(strikeCount);
     return this;
   }
 
@@ -772,22 +763,30 @@ public class UpdateSubscriptionInput {
    * @return strikeCount
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_STRIKE_COUNT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getStrikeCount() {
-    return strikeCount;
+        return strikeCount.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_STRIKE_COUNT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStrikeCount(@javax.annotation.Nullable Integer strikeCount) {
+
+  public JsonNullable<Integer> getStrikeCount_JsonNullable() {
+    return strikeCount;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_STRIKE_COUNT)
+  public void setStrikeCount_JsonNullable(JsonNullable<Integer> strikeCount) {
     this.strikeCount = strikeCount;
+  }
+
+  public void setStrikeCount(@javax.annotation.Nullable Integer strikeCount) {
+    this.strikeCount = JsonNullable.<Integer>of(strikeCount);
   }
 
 
   public UpdateSubscriptionInput strikesAway(@javax.annotation.Nullable Integer strikesAway) {
-    this.strikesAway = strikesAway;
+    this.strikesAway = JsonNullable.<Integer>of(strikesAway);
     return this;
   }
 
@@ -797,22 +796,30 @@ public class UpdateSubscriptionInput {
    * @return strikesAway
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_STRIKES_AWAY, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getStrikesAway() {
-    return strikesAway;
+        return strikesAway.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_STRIKES_AWAY, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStrikesAway(@javax.annotation.Nullable Integer strikesAway) {
+
+  public JsonNullable<Integer> getStrikesAway_JsonNullable() {
+    return strikesAway;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_STRIKES_AWAY)
+  public void setStrikesAway_JsonNullable(JsonNullable<Integer> strikesAway) {
     this.strikesAway = strikesAway;
+  }
+
+  public void setStrikesAway(@javax.annotation.Nullable Integer strikesAway) {
+    this.strikesAway = JsonNullable.<Integer>of(strikesAway);
   }
 
 
   public UpdateSubscriptionInput quantityCalculationMethod(@javax.annotation.Nullable QuantityCalculationMethod quantityCalculationMethod) {
-    this.quantityCalculationMethod = quantityCalculationMethod;
+    this.quantityCalculationMethod = JsonNullable.<QuantityCalculationMethod>of(quantityCalculationMethod);
     return this;
   }
 
@@ -821,22 +828,30 @@ public class UpdateSubscriptionInput {
    * @return quantityCalculationMethod
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_QUANTITY_CALCULATION_METHOD, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public QuantityCalculationMethod getQuantityCalculationMethod() {
-    return quantityCalculationMethod;
+        return quantityCalculationMethod.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_QUANTITY_CALCULATION_METHOD, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setQuantityCalculationMethod(@javax.annotation.Nullable QuantityCalculationMethod quantityCalculationMethod) {
+
+  public JsonNullable<QuantityCalculationMethod> getQuantityCalculationMethod_JsonNullable() {
+    return quantityCalculationMethod;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_QUANTITY_CALCULATION_METHOD)
+  public void setQuantityCalculationMethod_JsonNullable(JsonNullable<QuantityCalculationMethod> quantityCalculationMethod) {
     this.quantityCalculationMethod = quantityCalculationMethod;
+  }
+
+  public void setQuantityCalculationMethod(@javax.annotation.Nullable QuantityCalculationMethod quantityCalculationMethod) {
+    this.quantityCalculationMethod = JsonNullable.<QuantityCalculationMethod>of(quantityCalculationMethod);
   }
 
 
   public UpdateSubscriptionInput amountPerPosition(@javax.annotation.Nullable String amountPerPosition) {
-    this.amountPerPosition = amountPerPosition;
+    this.amountPerPosition = JsonNullable.<String>of(amountPerPosition);
     return this;
   }
   public UpdateSubscriptionInput amountPerPosition(java.math.BigDecimal amountPerPosition) { return amountPerPosition(amountPerPosition == null ? null : amountPerPosition.toPlainString()); }
@@ -846,22 +861,30 @@ public class UpdateSubscriptionInput {
    * @return amountPerPosition
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_AMOUNT_PER_POSITION, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getAmountPerPosition() {
-    return amountPerPosition;
+        return amountPerPosition.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_AMOUNT_PER_POSITION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAmountPerPosition(@javax.annotation.Nullable String amountPerPosition) {
+
+  public JsonNullable<String> getAmountPerPosition_JsonNullable() {
+    return amountPerPosition;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_AMOUNT_PER_POSITION)
+  public void setAmountPerPosition_JsonNullable(JsonNullable<String> amountPerPosition) {
     this.amountPerPosition = amountPerPosition;
+  }
+
+  public void setAmountPerPosition(@javax.annotation.Nullable String amountPerPosition) {
+    this.amountPerPosition = JsonNullable.<String>of(amountPerPosition);
   }
 
 
   public UpdateSubscriptionInput riskPerPosition(@javax.annotation.Nullable String riskPerPosition) {
-    this.riskPerPosition = riskPerPosition;
+    this.riskPerPosition = JsonNullable.<String>of(riskPerPosition);
     return this;
   }
   public UpdateSubscriptionInput riskPerPosition(java.math.BigDecimal riskPerPosition) { return riskPerPosition(riskPerPosition == null ? null : riskPerPosition.toPlainString()); }
@@ -871,22 +894,30 @@ public class UpdateSubscriptionInput {
    * @return riskPerPosition
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_RISK_PER_POSITION, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getRiskPerPosition() {
-    return riskPerPosition;
+        return riskPerPosition.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_RISK_PER_POSITION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRiskPerPosition(@javax.annotation.Nullable String riskPerPosition) {
+
+  public JsonNullable<String> getRiskPerPosition_JsonNullable() {
+    return riskPerPosition;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_RISK_PER_POSITION)
+  public void setRiskPerPosition_JsonNullable(JsonNullable<String> riskPerPosition) {
     this.riskPerPosition = riskPerPosition;
+  }
+
+  public void setRiskPerPosition(@javax.annotation.Nullable String riskPerPosition) {
+    this.riskPerPosition = JsonNullable.<String>of(riskPerPosition);
   }
 
 
   public UpdateSubscriptionInput riskPercentPerPosition(@javax.annotation.Nullable String riskPercentPerPosition) {
-    this.riskPercentPerPosition = riskPercentPerPosition;
+    this.riskPercentPerPosition = JsonNullable.<String>of(riskPercentPerPosition);
     return this;
   }
   public UpdateSubscriptionInput riskPercentPerPosition(java.math.BigDecimal riskPercentPerPosition) { return riskPercentPerPosition(riskPercentPerPosition == null ? null : riskPercentPerPosition.toPlainString()); }
@@ -896,22 +927,30 @@ public class UpdateSubscriptionInput {
    * @return riskPercentPerPosition
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_RISK_PERCENT_PER_POSITION, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getRiskPercentPerPosition() {
-    return riskPercentPerPosition;
+        return riskPercentPerPosition.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_RISK_PERCENT_PER_POSITION, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRiskPercentPerPosition(@javax.annotation.Nullable String riskPercentPerPosition) {
+
+  public JsonNullable<String> getRiskPercentPerPosition_JsonNullable() {
+    return riskPercentPerPosition;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_RISK_PERCENT_PER_POSITION)
+  public void setRiskPercentPerPosition_JsonNullable(JsonNullable<String> riskPercentPerPosition) {
     this.riskPercentPerPosition = riskPercentPerPosition;
+  }
+
+  public void setRiskPercentPerPosition(@javax.annotation.Nullable String riskPercentPerPosition) {
+    this.riskPercentPerPosition = JsonNullable.<String>of(riskPercentPerPosition);
   }
 
 
   public UpdateSubscriptionInput percentOfBuyingPower(@javax.annotation.Nullable String percentOfBuyingPower) {
-    this.percentOfBuyingPower = percentOfBuyingPower;
+    this.percentOfBuyingPower = JsonNullable.<String>of(percentOfBuyingPower);
     return this;
   }
   public UpdateSubscriptionInput percentOfBuyingPower(java.math.BigDecimal percentOfBuyingPower) { return percentOfBuyingPower(percentOfBuyingPower == null ? null : percentOfBuyingPower.toPlainString()); }
@@ -921,22 +960,30 @@ public class UpdateSubscriptionInput {
    * @return percentOfBuyingPower
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_PERCENT_OF_BUYING_POWER, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getPercentOfBuyingPower() {
-    return percentOfBuyingPower;
+        return percentOfBuyingPower.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_PERCENT_OF_BUYING_POWER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPercentOfBuyingPower(@javax.annotation.Nullable String percentOfBuyingPower) {
+
+  public JsonNullable<String> getPercentOfBuyingPower_JsonNullable() {
+    return percentOfBuyingPower;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_PERCENT_OF_BUYING_POWER)
+  public void setPercentOfBuyingPower_JsonNullable(JsonNullable<String> percentOfBuyingPower) {
     this.percentOfBuyingPower = percentOfBuyingPower;
+  }
+
+  public void setPercentOfBuyingPower(@javax.annotation.Nullable String percentOfBuyingPower) {
+    this.percentOfBuyingPower = JsonNullable.<String>of(percentOfBuyingPower);
   }
 
 
   public UpdateSubscriptionInput quantity(@javax.annotation.Nullable String quantity) {
-    this.quantity = quantity;
+    this.quantity = JsonNullable.<String>of(quantity);
     return this;
   }
   public UpdateSubscriptionInput quantity(java.math.BigDecimal quantity) { return quantity(quantity == null ? null : quantity.toPlainString()); }
@@ -946,22 +993,30 @@ public class UpdateSubscriptionInput {
    * @return quantity
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getQuantity() {
-    return quantity;
+        return quantity.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_QUANTITY, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setQuantity(@javax.annotation.Nullable String quantity) {
+
+  public JsonNullable<String> getQuantity_JsonNullable() {
+    return quantity;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_QUANTITY)
+  public void setQuantity_JsonNullable(JsonNullable<String> quantity) {
     this.quantity = quantity;
+  }
+
+  public void setQuantity(@javax.annotation.Nullable String quantity) {
+    this.quantity = JsonNullable.<String>of(quantity);
   }
 
 
   public UpdateSubscriptionInput signalQuantityMultiplier(@javax.annotation.Nullable String signalQuantityMultiplier) {
-    this.signalQuantityMultiplier = signalQuantityMultiplier;
+    this.signalQuantityMultiplier = JsonNullable.<String>of(signalQuantityMultiplier);
     return this;
   }
   public UpdateSubscriptionInput signalQuantityMultiplier(java.math.BigDecimal signalQuantityMultiplier) { return signalQuantityMultiplier(signalQuantityMultiplier == null ? null : signalQuantityMultiplier.toPlainString()); }
@@ -971,22 +1026,30 @@ public class UpdateSubscriptionInput {
    * @return signalQuantityMultiplier
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_SIGNAL_QUANTITY_MULTIPLIER, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getSignalQuantityMultiplier() {
-    return signalQuantityMultiplier;
+        return signalQuantityMultiplier.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_SIGNAL_QUANTITY_MULTIPLIER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSignalQuantityMultiplier(@javax.annotation.Nullable String signalQuantityMultiplier) {
+
+  public JsonNullable<String> getSignalQuantityMultiplier_JsonNullable() {
+    return signalQuantityMultiplier;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_SIGNAL_QUANTITY_MULTIPLIER)
+  public void setSignalQuantityMultiplier_JsonNullable(JsonNullable<String> signalQuantityMultiplier) {
     this.signalQuantityMultiplier = signalQuantityMultiplier;
+  }
+
+  public void setSignalQuantityMultiplier(@javax.annotation.Nullable String signalQuantityMultiplier) {
+    this.signalQuantityMultiplier = JsonNullable.<String>of(signalQuantityMultiplier);
   }
 
 
   public UpdateSubscriptionInput takeProfitValueType(@javax.annotation.Nullable ProfitLossValueType takeProfitValueType) {
-    this.takeProfitValueType = takeProfitValueType;
+    this.takeProfitValueType = JsonNullable.<ProfitLossValueType>of(takeProfitValueType);
     return this;
   }
 
@@ -995,22 +1058,30 @@ public class UpdateSubscriptionInput {
    * @return takeProfitValueType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TAKE_PROFIT_VALUE_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public ProfitLossValueType getTakeProfitValueType() {
-    return takeProfitValueType;
+        return takeProfitValueType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TAKE_PROFIT_VALUE_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTakeProfitValueType(@javax.annotation.Nullable ProfitLossValueType takeProfitValueType) {
+
+  public JsonNullable<ProfitLossValueType> getTakeProfitValueType_JsonNullable() {
+    return takeProfitValueType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_VALUE_TYPE)
+  public void setTakeProfitValueType_JsonNullable(JsonNullable<ProfitLossValueType> takeProfitValueType) {
     this.takeProfitValueType = takeProfitValueType;
+  }
+
+  public void setTakeProfitValueType(@javax.annotation.Nullable ProfitLossValueType takeProfitValueType) {
+    this.takeProfitValueType = JsonNullable.<ProfitLossValueType>of(takeProfitValueType);
   }
 
 
   public UpdateSubscriptionInput takeProfitPercent(@javax.annotation.Nullable String takeProfitPercent) {
-    this.takeProfitPercent = takeProfitPercent;
+    this.takeProfitPercent = JsonNullable.<String>of(takeProfitPercent);
     return this;
   }
   public UpdateSubscriptionInput takeProfitPercent(java.math.BigDecimal takeProfitPercent) { return takeProfitPercent(takeProfitPercent == null ? null : takeProfitPercent.toPlainString()); }
@@ -1020,22 +1091,30 @@ public class UpdateSubscriptionInput {
    * @return takeProfitPercent
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TAKE_PROFIT_PERCENT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getTakeProfitPercent() {
-    return takeProfitPercent;
+        return takeProfitPercent.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TAKE_PROFIT_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTakeProfitPercent(@javax.annotation.Nullable String takeProfitPercent) {
+
+  public JsonNullable<String> getTakeProfitPercent_JsonNullable() {
+    return takeProfitPercent;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_PERCENT)
+  public void setTakeProfitPercent_JsonNullable(JsonNullable<String> takeProfitPercent) {
     this.takeProfitPercent = takeProfitPercent;
+  }
+
+  public void setTakeProfitPercent(@javax.annotation.Nullable String takeProfitPercent) {
+    this.takeProfitPercent = JsonNullable.<String>of(takeProfitPercent);
   }
 
 
   public UpdateSubscriptionInput takeProfitAmount(@javax.annotation.Nullable String takeProfitAmount) {
-    this.takeProfitAmount = takeProfitAmount;
+    this.takeProfitAmount = JsonNullable.<String>of(takeProfitAmount);
     return this;
   }
   public UpdateSubscriptionInput takeProfitAmount(java.math.BigDecimal takeProfitAmount) { return takeProfitAmount(takeProfitAmount == null ? null : takeProfitAmount.toPlainString()); }
@@ -1045,22 +1124,30 @@ public class UpdateSubscriptionInput {
    * @return takeProfitAmount
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TAKE_PROFIT_AMOUNT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getTakeProfitAmount() {
-    return takeProfitAmount;
+        return takeProfitAmount.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TAKE_PROFIT_AMOUNT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTakeProfitAmount(@javax.annotation.Nullable String takeProfitAmount) {
+
+  public JsonNullable<String> getTakeProfitAmount_JsonNullable() {
+    return takeProfitAmount;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_AMOUNT)
+  public void setTakeProfitAmount_JsonNullable(JsonNullable<String> takeProfitAmount) {
     this.takeProfitAmount = takeProfitAmount;
+  }
+
+  public void setTakeProfitAmount(@javax.annotation.Nullable String takeProfitAmount) {
+    this.takeProfitAmount = JsonNullable.<String>of(takeProfitAmount);
   }
 
 
   public UpdateSubscriptionInput takeProfitPnlAmount(@javax.annotation.Nullable String takeProfitPnlAmount) {
-    this.takeProfitPnlAmount = takeProfitPnlAmount;
+    this.takeProfitPnlAmount = JsonNullable.<String>of(takeProfitPnlAmount);
     return this;
   }
   public UpdateSubscriptionInput takeProfitPnlAmount(java.math.BigDecimal takeProfitPnlAmount) { return takeProfitPnlAmount(takeProfitPnlAmount == null ? null : takeProfitPnlAmount.toPlainString()); }
@@ -1070,22 +1157,30 @@ public class UpdateSubscriptionInput {
    * @return takeProfitPnlAmount
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TAKE_PROFIT_PNL_AMOUNT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getTakeProfitPnlAmount() {
-    return takeProfitPnlAmount;
+        return takeProfitPnlAmount.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TAKE_PROFIT_PNL_AMOUNT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTakeProfitPnlAmount(@javax.annotation.Nullable String takeProfitPnlAmount) {
+
+  public JsonNullable<String> getTakeProfitPnlAmount_JsonNullable() {
+    return takeProfitPnlAmount;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_PNL_AMOUNT)
+  public void setTakeProfitPnlAmount_JsonNullable(JsonNullable<String> takeProfitPnlAmount) {
     this.takeProfitPnlAmount = takeProfitPnlAmount;
+  }
+
+  public void setTakeProfitPnlAmount(@javax.annotation.Nullable String takeProfitPnlAmount) {
+    this.takeProfitPnlAmount = JsonNullable.<String>of(takeProfitPnlAmount);
   }
 
 
   public UpdateSubscriptionInput stopLossValueType(@javax.annotation.Nullable ProfitLossValueType stopLossValueType) {
-    this.stopLossValueType = stopLossValueType;
+    this.stopLossValueType = JsonNullable.<ProfitLossValueType>of(stopLossValueType);
     return this;
   }
 
@@ -1094,22 +1189,30 @@ public class UpdateSubscriptionInput {
    * @return stopLossValueType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_STOP_LOSS_VALUE_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public ProfitLossValueType getStopLossValueType() {
-    return stopLossValueType;
+        return stopLossValueType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_STOP_LOSS_VALUE_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStopLossValueType(@javax.annotation.Nullable ProfitLossValueType stopLossValueType) {
+
+  public JsonNullable<ProfitLossValueType> getStopLossValueType_JsonNullable() {
+    return stopLossValueType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_STOP_LOSS_VALUE_TYPE)
+  public void setStopLossValueType_JsonNullable(JsonNullable<ProfitLossValueType> stopLossValueType) {
     this.stopLossValueType = stopLossValueType;
+  }
+
+  public void setStopLossValueType(@javax.annotation.Nullable ProfitLossValueType stopLossValueType) {
+    this.stopLossValueType = JsonNullable.<ProfitLossValueType>of(stopLossValueType);
   }
 
 
   public UpdateSubscriptionInput stopLossPercent(@javax.annotation.Nullable String stopLossPercent) {
-    this.stopLossPercent = stopLossPercent;
+    this.stopLossPercent = JsonNullable.<String>of(stopLossPercent);
     return this;
   }
   public UpdateSubscriptionInput stopLossPercent(java.math.BigDecimal stopLossPercent) { return stopLossPercent(stopLossPercent == null ? null : stopLossPercent.toPlainString()); }
@@ -1119,22 +1222,30 @@ public class UpdateSubscriptionInput {
    * @return stopLossPercent
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_STOP_LOSS_PERCENT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getStopLossPercent() {
-    return stopLossPercent;
+        return stopLossPercent.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_STOP_LOSS_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStopLossPercent(@javax.annotation.Nullable String stopLossPercent) {
+
+  public JsonNullable<String> getStopLossPercent_JsonNullable() {
+    return stopLossPercent;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_STOP_LOSS_PERCENT)
+  public void setStopLossPercent_JsonNullable(JsonNullable<String> stopLossPercent) {
     this.stopLossPercent = stopLossPercent;
+  }
+
+  public void setStopLossPercent(@javax.annotation.Nullable String stopLossPercent) {
+    this.stopLossPercent = JsonNullable.<String>of(stopLossPercent);
   }
 
 
   public UpdateSubscriptionInput stopLossAmount(@javax.annotation.Nullable String stopLossAmount) {
-    this.stopLossAmount = stopLossAmount;
+    this.stopLossAmount = JsonNullable.<String>of(stopLossAmount);
     return this;
   }
   public UpdateSubscriptionInput stopLossAmount(java.math.BigDecimal stopLossAmount) { return stopLossAmount(stopLossAmount == null ? null : stopLossAmount.toPlainString()); }
@@ -1144,22 +1255,30 @@ public class UpdateSubscriptionInput {
    * @return stopLossAmount
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_STOP_LOSS_AMOUNT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getStopLossAmount() {
-    return stopLossAmount;
+        return stopLossAmount.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_STOP_LOSS_AMOUNT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStopLossAmount(@javax.annotation.Nullable String stopLossAmount) {
+
+  public JsonNullable<String> getStopLossAmount_JsonNullable() {
+    return stopLossAmount;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_STOP_LOSS_AMOUNT)
+  public void setStopLossAmount_JsonNullable(JsonNullable<String> stopLossAmount) {
     this.stopLossAmount = stopLossAmount;
+  }
+
+  public void setStopLossAmount(@javax.annotation.Nullable String stopLossAmount) {
+    this.stopLossAmount = JsonNullable.<String>of(stopLossAmount);
   }
 
 
   public UpdateSubscriptionInput stopLossPnlAmount(@javax.annotation.Nullable String stopLossPnlAmount) {
-    this.stopLossPnlAmount = stopLossPnlAmount;
+    this.stopLossPnlAmount = JsonNullable.<String>of(stopLossPnlAmount);
     return this;
   }
   public UpdateSubscriptionInput stopLossPnlAmount(java.math.BigDecimal stopLossPnlAmount) { return stopLossPnlAmount(stopLossPnlAmount == null ? null : stopLossPnlAmount.toPlainString()); }
@@ -1169,17 +1288,25 @@ public class UpdateSubscriptionInput {
    * @return stopLossPnlAmount
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_STOP_LOSS_PNL_AMOUNT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getStopLossPnlAmount() {
-    return stopLossPnlAmount;
+        return stopLossPnlAmount.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_STOP_LOSS_PNL_AMOUNT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStopLossPnlAmount(@javax.annotation.Nullable String stopLossPnlAmount) {
+
+  public JsonNullable<String> getStopLossPnlAmount_JsonNullable() {
+    return stopLossPnlAmount;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_STOP_LOSS_PNL_AMOUNT)
+  public void setStopLossPnlAmount_JsonNullable(JsonNullable<String> stopLossPnlAmount) {
     this.stopLossPnlAmount = stopLossPnlAmount;
+  }
+
+  public void setStopLossPnlAmount(@javax.annotation.Nullable String stopLossPnlAmount) {
+    this.stopLossPnlAmount = JsonNullable.<String>of(stopLossPnlAmount);
   }
 
 
@@ -1256,7 +1383,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput entryTrailType(@javax.annotation.Nullable AmountOrPercent entryTrailType) {
-    this.entryTrailType = entryTrailType;
+    this.entryTrailType = JsonNullable.<AmountOrPercent>of(entryTrailType);
     return this;
   }
 
@@ -1265,22 +1392,30 @@ public class UpdateSubscriptionInput {
    * @return entryTrailType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_TRAIL_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public AmountOrPercent getEntryTrailType() {
-    return entryTrailType;
+        return entryTrailType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_TRAIL_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryTrailType(@javax.annotation.Nullable AmountOrPercent entryTrailType) {
+
+  public JsonNullable<AmountOrPercent> getEntryTrailType_JsonNullable() {
+    return entryTrailType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_TRAIL_TYPE)
+  public void setEntryTrailType_JsonNullable(JsonNullable<AmountOrPercent> entryTrailType) {
     this.entryTrailType = entryTrailType;
+  }
+
+  public void setEntryTrailType(@javax.annotation.Nullable AmountOrPercent entryTrailType) {
+    this.entryTrailType = JsonNullable.<AmountOrPercent>of(entryTrailType);
   }
 
 
   public UpdateSubscriptionInput entryTrailAmount(@javax.annotation.Nullable String entryTrailAmount) {
-    this.entryTrailAmount = entryTrailAmount;
+    this.entryTrailAmount = JsonNullable.<String>of(entryTrailAmount);
     return this;
   }
   public UpdateSubscriptionInput entryTrailAmount(java.math.BigDecimal entryTrailAmount) { return entryTrailAmount(entryTrailAmount == null ? null : entryTrailAmount.toPlainString()); }
@@ -1290,22 +1425,30 @@ public class UpdateSubscriptionInput {
    * @return entryTrailAmount
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_TRAIL_AMOUNT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getEntryTrailAmount() {
-    return entryTrailAmount;
+        return entryTrailAmount.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_TRAIL_AMOUNT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryTrailAmount(@javax.annotation.Nullable String entryTrailAmount) {
+
+  public JsonNullable<String> getEntryTrailAmount_JsonNullable() {
+    return entryTrailAmount;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_TRAIL_AMOUNT)
+  public void setEntryTrailAmount_JsonNullable(JsonNullable<String> entryTrailAmount) {
     this.entryTrailAmount = entryTrailAmount;
+  }
+
+  public void setEntryTrailAmount(@javax.annotation.Nullable String entryTrailAmount) {
+    this.entryTrailAmount = JsonNullable.<String>of(entryTrailAmount);
   }
 
 
   public UpdateSubscriptionInput entryTrailPercent(@javax.annotation.Nullable String entryTrailPercent) {
-    this.entryTrailPercent = entryTrailPercent;
+    this.entryTrailPercent = JsonNullable.<String>of(entryTrailPercent);
     return this;
   }
   public UpdateSubscriptionInput entryTrailPercent(java.math.BigDecimal entryTrailPercent) { return entryTrailPercent(entryTrailPercent == null ? null : entryTrailPercent.toPlainString()); }
@@ -1315,22 +1458,30 @@ public class UpdateSubscriptionInput {
    * @return entryTrailPercent
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_TRAIL_PERCENT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getEntryTrailPercent() {
-    return entryTrailPercent;
+        return entryTrailPercent.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_TRAIL_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryTrailPercent(@javax.annotation.Nullable String entryTrailPercent) {
+
+  public JsonNullable<String> getEntryTrailPercent_JsonNullable() {
+    return entryTrailPercent;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_TRAIL_PERCENT)
+  public void setEntryTrailPercent_JsonNullable(JsonNullable<String> entryTrailPercent) {
     this.entryTrailPercent = entryTrailPercent;
+  }
+
+  public void setEntryTrailPercent(@javax.annotation.Nullable String entryTrailPercent) {
+    this.entryTrailPercent = JsonNullable.<String>of(entryTrailPercent);
   }
 
 
   public UpdateSubscriptionInput entryBidAskSpreadValueType(@javax.annotation.Nullable AmountOrPercent entryBidAskSpreadValueType) {
-    this.entryBidAskSpreadValueType = entryBidAskSpreadValueType;
+    this.entryBidAskSpreadValueType = JsonNullable.<AmountOrPercent>of(entryBidAskSpreadValueType);
     return this;
   }
 
@@ -1339,22 +1490,30 @@ public class UpdateSubscriptionInput {
    * @return entryBidAskSpreadValueType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_VALUE_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public AmountOrPercent getEntryBidAskSpreadValueType() {
-    return entryBidAskSpreadValueType;
+        return entryBidAskSpreadValueType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_VALUE_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryBidAskSpreadValueType(@javax.annotation.Nullable AmountOrPercent entryBidAskSpreadValueType) {
+
+  public JsonNullable<AmountOrPercent> getEntryBidAskSpreadValueType_JsonNullable() {
+    return entryBidAskSpreadValueType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_VALUE_TYPE)
+  public void setEntryBidAskSpreadValueType_JsonNullable(JsonNullable<AmountOrPercent> entryBidAskSpreadValueType) {
     this.entryBidAskSpreadValueType = entryBidAskSpreadValueType;
+  }
+
+  public void setEntryBidAskSpreadValueType(@javax.annotation.Nullable AmountOrPercent entryBidAskSpreadValueType) {
+    this.entryBidAskSpreadValueType = JsonNullable.<AmountOrPercent>of(entryBidAskSpreadValueType);
   }
 
 
   public UpdateSubscriptionInput entryBidAskSpreadFilter(@javax.annotation.Nullable String entryBidAskSpreadFilter) {
-    this.entryBidAskSpreadFilter = entryBidAskSpreadFilter;
+    this.entryBidAskSpreadFilter = JsonNullable.<String>of(entryBidAskSpreadFilter);
     return this;
   }
   public UpdateSubscriptionInput entryBidAskSpreadFilter(java.math.BigDecimal entryBidAskSpreadFilter) { return entryBidAskSpreadFilter(entryBidAskSpreadFilter == null ? null : entryBidAskSpreadFilter.toPlainString()); }
@@ -1364,22 +1523,30 @@ public class UpdateSubscriptionInput {
    * @return entryBidAskSpreadFilter
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getEntryBidAskSpreadFilter() {
-    return entryBidAskSpreadFilter;
+        return entryBidAskSpreadFilter.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryBidAskSpreadFilter(@javax.annotation.Nullable String entryBidAskSpreadFilter) {
+
+  public JsonNullable<String> getEntryBidAskSpreadFilter_JsonNullable() {
+    return entryBidAskSpreadFilter;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER)
+  public void setEntryBidAskSpreadFilter_JsonNullable(JsonNullable<String> entryBidAskSpreadFilter) {
     this.entryBidAskSpreadFilter = entryBidAskSpreadFilter;
+  }
+
+  public void setEntryBidAskSpreadFilter(@javax.annotation.Nullable String entryBidAskSpreadFilter) {
+    this.entryBidAskSpreadFilter = JsonNullable.<String>of(entryBidAskSpreadFilter);
   }
 
 
   public UpdateSubscriptionInput entryBidAskSpreadFilterPercent(@javax.annotation.Nullable String entryBidAskSpreadFilterPercent) {
-    this.entryBidAskSpreadFilterPercent = entryBidAskSpreadFilterPercent;
+    this.entryBidAskSpreadFilterPercent = JsonNullable.<String>of(entryBidAskSpreadFilterPercent);
     return this;
   }
   public UpdateSubscriptionInput entryBidAskSpreadFilterPercent(java.math.BigDecimal entryBidAskSpreadFilterPercent) { return entryBidAskSpreadFilterPercent(entryBidAskSpreadFilterPercent == null ? null : entryBidAskSpreadFilterPercent.toPlainString()); }
@@ -1389,17 +1556,25 @@ public class UpdateSubscriptionInput {
    * @return entryBidAskSpreadFilterPercent
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER_PERCENT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getEntryBidAskSpreadFilterPercent() {
-    return entryBidAskSpreadFilterPercent;
+        return entryBidAskSpreadFilterPercent.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryBidAskSpreadFilterPercent(@javax.annotation.Nullable String entryBidAskSpreadFilterPercent) {
+
+  public JsonNullable<String> getEntryBidAskSpreadFilterPercent_JsonNullable() {
+    return entryBidAskSpreadFilterPercent;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER_PERCENT)
+  public void setEntryBidAskSpreadFilterPercent_JsonNullable(JsonNullable<String> entryBidAskSpreadFilterPercent) {
     this.entryBidAskSpreadFilterPercent = entryBidAskSpreadFilterPercent;
+  }
+
+  public void setEntryBidAskSpreadFilterPercent(@javax.annotation.Nullable String entryBidAskSpreadFilterPercent) {
+    this.entryBidAskSpreadFilterPercent = JsonNullable.<String>of(entryBidAskSpreadFilterPercent);
   }
 
 
@@ -1428,7 +1603,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput entryCancelAfter(@javax.annotation.Nullable Integer entryCancelAfter) {
-    this.entryCancelAfter = entryCancelAfter;
+    this.entryCancelAfter = JsonNullable.<Integer>of(entryCancelAfter);
     return this;
   }
 
@@ -1439,17 +1614,25 @@ public class UpdateSubscriptionInput {
    * @return entryCancelAfter
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_CANCEL_AFTER, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getEntryCancelAfter() {
-    return entryCancelAfter;
+        return entryCancelAfter.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_CANCEL_AFTER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryCancelAfter(@javax.annotation.Nullable Integer entryCancelAfter) {
+
+  public JsonNullable<Integer> getEntryCancelAfter_JsonNullable() {
+    return entryCancelAfter;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_CANCEL_AFTER)
+  public void setEntryCancelAfter_JsonNullable(JsonNullable<Integer> entryCancelAfter) {
     this.entryCancelAfter = entryCancelAfter;
+  }
+
+  public void setEntryCancelAfter(@javax.annotation.Nullable Integer entryCancelAfter) {
+    this.entryCancelAfter = JsonNullable.<Integer>of(entryCancelAfter);
   }
 
 
@@ -1478,7 +1661,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput entryRejectAfter(@javax.annotation.Nullable Integer entryRejectAfter) {
-    this.entryRejectAfter = entryRejectAfter;
+    this.entryRejectAfter = JsonNullable.<Integer>of(entryRejectAfter);
     return this;
   }
 
@@ -1489,17 +1672,25 @@ public class UpdateSubscriptionInput {
    * @return entryRejectAfter
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_REJECT_AFTER, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getEntryRejectAfter() {
-    return entryRejectAfter;
+        return entryRejectAfter.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_REJECT_AFTER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryRejectAfter(@javax.annotation.Nullable Integer entryRejectAfter) {
+
+  public JsonNullable<Integer> getEntryRejectAfter_JsonNullable() {
+    return entryRejectAfter;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_REJECT_AFTER)
+  public void setEntryRejectAfter_JsonNullable(JsonNullable<Integer> entryRejectAfter) {
     this.entryRejectAfter = entryRejectAfter;
+  }
+
+  public void setEntryRejectAfter(@javax.annotation.Nullable Integer entryRejectAfter) {
+    this.entryRejectAfter = JsonNullable.<Integer>of(entryRejectAfter);
   }
 
 
@@ -1528,7 +1719,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput exitTrailType(@javax.annotation.Nullable AmountOrPercent exitTrailType) {
-    this.exitTrailType = exitTrailType;
+    this.exitTrailType = JsonNullable.<AmountOrPercent>of(exitTrailType);
     return this;
   }
 
@@ -1537,22 +1728,30 @@ public class UpdateSubscriptionInput {
    * @return exitTrailType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_TRAIL_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public AmountOrPercent getExitTrailType() {
-    return exitTrailType;
+        return exitTrailType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_TRAIL_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitTrailType(@javax.annotation.Nullable AmountOrPercent exitTrailType) {
+
+  public JsonNullable<AmountOrPercent> getExitTrailType_JsonNullable() {
+    return exitTrailType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_TRAIL_TYPE)
+  public void setExitTrailType_JsonNullable(JsonNullable<AmountOrPercent> exitTrailType) {
     this.exitTrailType = exitTrailType;
+  }
+
+  public void setExitTrailType(@javax.annotation.Nullable AmountOrPercent exitTrailType) {
+    this.exitTrailType = JsonNullable.<AmountOrPercent>of(exitTrailType);
   }
 
 
   public UpdateSubscriptionInput exitTrailAmount(@javax.annotation.Nullable String exitTrailAmount) {
-    this.exitTrailAmount = exitTrailAmount;
+    this.exitTrailAmount = JsonNullable.<String>of(exitTrailAmount);
     return this;
   }
   public UpdateSubscriptionInput exitTrailAmount(java.math.BigDecimal exitTrailAmount) { return exitTrailAmount(exitTrailAmount == null ? null : exitTrailAmount.toPlainString()); }
@@ -1562,22 +1761,30 @@ public class UpdateSubscriptionInput {
    * @return exitTrailAmount
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_TRAIL_AMOUNT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getExitTrailAmount() {
-    return exitTrailAmount;
+        return exitTrailAmount.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_TRAIL_AMOUNT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitTrailAmount(@javax.annotation.Nullable String exitTrailAmount) {
+
+  public JsonNullable<String> getExitTrailAmount_JsonNullable() {
+    return exitTrailAmount;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_TRAIL_AMOUNT)
+  public void setExitTrailAmount_JsonNullable(JsonNullable<String> exitTrailAmount) {
     this.exitTrailAmount = exitTrailAmount;
+  }
+
+  public void setExitTrailAmount(@javax.annotation.Nullable String exitTrailAmount) {
+    this.exitTrailAmount = JsonNullable.<String>of(exitTrailAmount);
   }
 
 
   public UpdateSubscriptionInput exitTrailPercent(@javax.annotation.Nullable String exitTrailPercent) {
-    this.exitTrailPercent = exitTrailPercent;
+    this.exitTrailPercent = JsonNullable.<String>of(exitTrailPercent);
     return this;
   }
   public UpdateSubscriptionInput exitTrailPercent(java.math.BigDecimal exitTrailPercent) { return exitTrailPercent(exitTrailPercent == null ? null : exitTrailPercent.toPlainString()); }
@@ -1587,22 +1794,30 @@ public class UpdateSubscriptionInput {
    * @return exitTrailPercent
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_TRAIL_PERCENT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getExitTrailPercent() {
-    return exitTrailPercent;
+        return exitTrailPercent.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_TRAIL_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitTrailPercent(@javax.annotation.Nullable String exitTrailPercent) {
+
+  public JsonNullable<String> getExitTrailPercent_JsonNullable() {
+    return exitTrailPercent;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_TRAIL_PERCENT)
+  public void setExitTrailPercent_JsonNullable(JsonNullable<String> exitTrailPercent) {
     this.exitTrailPercent = exitTrailPercent;
+  }
+
+  public void setExitTrailPercent(@javax.annotation.Nullable String exitTrailPercent) {
+    this.exitTrailPercent = JsonNullable.<String>of(exitTrailPercent);
   }
 
 
   public UpdateSubscriptionInput exitCancelAfter(@javax.annotation.Nullable Integer exitCancelAfter) {
-    this.exitCancelAfter = exitCancelAfter;
+    this.exitCancelAfter = JsonNullable.<Integer>of(exitCancelAfter);
     return this;
   }
 
@@ -1613,17 +1828,25 @@ public class UpdateSubscriptionInput {
    * @return exitCancelAfter
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_CANCEL_AFTER, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getExitCancelAfter() {
-    return exitCancelAfter;
+        return exitCancelAfter.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_CANCEL_AFTER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitCancelAfter(@javax.annotation.Nullable Integer exitCancelAfter) {
+
+  public JsonNullable<Integer> getExitCancelAfter_JsonNullable() {
+    return exitCancelAfter;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_CANCEL_AFTER)
+  public void setExitCancelAfter_JsonNullable(JsonNullable<Integer> exitCancelAfter) {
     this.exitCancelAfter = exitCancelAfter;
+  }
+
+  public void setExitCancelAfter(@javax.annotation.Nullable Integer exitCancelAfter) {
+    this.exitCancelAfter = JsonNullable.<Integer>of(exitCancelAfter);
   }
 
 
@@ -1652,7 +1875,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput exitBidAskSpreadValueType(@javax.annotation.Nullable AmountOrPercent exitBidAskSpreadValueType) {
-    this.exitBidAskSpreadValueType = exitBidAskSpreadValueType;
+    this.exitBidAskSpreadValueType = JsonNullable.<AmountOrPercent>of(exitBidAskSpreadValueType);
     return this;
   }
 
@@ -1661,22 +1884,30 @@ public class UpdateSubscriptionInput {
    * @return exitBidAskSpreadValueType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_BID_ASK_SPREAD_VALUE_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public AmountOrPercent getExitBidAskSpreadValueType() {
-    return exitBidAskSpreadValueType;
+        return exitBidAskSpreadValueType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_BID_ASK_SPREAD_VALUE_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitBidAskSpreadValueType(@javax.annotation.Nullable AmountOrPercent exitBidAskSpreadValueType) {
+
+  public JsonNullable<AmountOrPercent> getExitBidAskSpreadValueType_JsonNullable() {
+    return exitBidAskSpreadValueType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_BID_ASK_SPREAD_VALUE_TYPE)
+  public void setExitBidAskSpreadValueType_JsonNullable(JsonNullable<AmountOrPercent> exitBidAskSpreadValueType) {
     this.exitBidAskSpreadValueType = exitBidAskSpreadValueType;
+  }
+
+  public void setExitBidAskSpreadValueType(@javax.annotation.Nullable AmountOrPercent exitBidAskSpreadValueType) {
+    this.exitBidAskSpreadValueType = JsonNullable.<AmountOrPercent>of(exitBidAskSpreadValueType);
   }
 
 
   public UpdateSubscriptionInput exitBidAskSpreadFilter(@javax.annotation.Nullable String exitBidAskSpreadFilter) {
-    this.exitBidAskSpreadFilter = exitBidAskSpreadFilter;
+    this.exitBidAskSpreadFilter = JsonNullable.<String>of(exitBidAskSpreadFilter);
     return this;
   }
   public UpdateSubscriptionInput exitBidAskSpreadFilter(java.math.BigDecimal exitBidAskSpreadFilter) { return exitBidAskSpreadFilter(exitBidAskSpreadFilter == null ? null : exitBidAskSpreadFilter.toPlainString()); }
@@ -1686,22 +1917,30 @@ public class UpdateSubscriptionInput {
    * @return exitBidAskSpreadFilter
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getExitBidAskSpreadFilter() {
-    return exitBidAskSpreadFilter;
+        return exitBidAskSpreadFilter.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitBidAskSpreadFilter(@javax.annotation.Nullable String exitBidAskSpreadFilter) {
+
+  public JsonNullable<String> getExitBidAskSpreadFilter_JsonNullable() {
+    return exitBidAskSpreadFilter;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER)
+  public void setExitBidAskSpreadFilter_JsonNullable(JsonNullable<String> exitBidAskSpreadFilter) {
     this.exitBidAskSpreadFilter = exitBidAskSpreadFilter;
+  }
+
+  public void setExitBidAskSpreadFilter(@javax.annotation.Nullable String exitBidAskSpreadFilter) {
+    this.exitBidAskSpreadFilter = JsonNullable.<String>of(exitBidAskSpreadFilter);
   }
 
 
   public UpdateSubscriptionInput exitBidAskSpreadFilterPercent(@javax.annotation.Nullable String exitBidAskSpreadFilterPercent) {
-    this.exitBidAskSpreadFilterPercent = exitBidAskSpreadFilterPercent;
+    this.exitBidAskSpreadFilterPercent = JsonNullable.<String>of(exitBidAskSpreadFilterPercent);
     return this;
   }
   public UpdateSubscriptionInput exitBidAskSpreadFilterPercent(java.math.BigDecimal exitBidAskSpreadFilterPercent) { return exitBidAskSpreadFilterPercent(exitBidAskSpreadFilterPercent == null ? null : exitBidAskSpreadFilterPercent.toPlainString()); }
@@ -1711,17 +1950,25 @@ public class UpdateSubscriptionInput {
    * @return exitBidAskSpreadFilterPercent
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER_PERCENT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getExitBidAskSpreadFilterPercent() {
-    return exitBidAskSpreadFilterPercent;
+        return exitBidAskSpreadFilterPercent.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER_PERCENT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitBidAskSpreadFilterPercent(@javax.annotation.Nullable String exitBidAskSpreadFilterPercent) {
+
+  public JsonNullable<String> getExitBidAskSpreadFilterPercent_JsonNullable() {
+    return exitBidAskSpreadFilterPercent;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER_PERCENT)
+  public void setExitBidAskSpreadFilterPercent_JsonNullable(JsonNullable<String> exitBidAskSpreadFilterPercent) {
     this.exitBidAskSpreadFilterPercent = exitBidAskSpreadFilterPercent;
+  }
+
+  public void setExitBidAskSpreadFilterPercent(@javax.annotation.Nullable String exitBidAskSpreadFilterPercent) {
+    this.exitBidAskSpreadFilterPercent = JsonNullable.<String>of(exitBidAskSpreadFilterPercent);
   }
 
 
@@ -1750,7 +1997,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput exitRejectAfter(@javax.annotation.Nullable Integer exitRejectAfter) {
-    this.exitRejectAfter = exitRejectAfter;
+    this.exitRejectAfter = JsonNullable.<Integer>of(exitRejectAfter);
     return this;
   }
 
@@ -1761,17 +2008,25 @@ public class UpdateSubscriptionInput {
    * @return exitRejectAfter
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_REJECT_AFTER, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getExitRejectAfter() {
-    return exitRejectAfter;
+        return exitRejectAfter.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_REJECT_AFTER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitRejectAfter(@javax.annotation.Nullable Integer exitRejectAfter) {
+
+  public JsonNullable<Integer> getExitRejectAfter_JsonNullable() {
+    return exitRejectAfter;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_REJECT_AFTER)
+  public void setExitRejectAfter_JsonNullable(JsonNullable<Integer> exitRejectAfter) {
     this.exitRejectAfter = exitRejectAfter;
+  }
+
+  public void setExitRejectAfter(@javax.annotation.Nullable Integer exitRejectAfter) {
+    this.exitRejectAfter = JsonNullable.<Integer>of(exitRejectAfter);
   }
 
 
@@ -1824,7 +2079,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput cancelWaitTimeout(@javax.annotation.Nullable Integer cancelWaitTimeout) {
-    this.cancelWaitTimeout = cancelWaitTimeout;
+    this.cancelWaitTimeout = JsonNullable.<Integer>of(cancelWaitTimeout);
     return this;
   }
 
@@ -1835,22 +2090,30 @@ public class UpdateSubscriptionInput {
    * @return cancelWaitTimeout
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_CANCEL_WAIT_TIMEOUT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getCancelWaitTimeout() {
-    return cancelWaitTimeout;
+        return cancelWaitTimeout.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_CANCEL_WAIT_TIMEOUT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCancelWaitTimeout(@javax.annotation.Nullable Integer cancelWaitTimeout) {
+
+  public JsonNullable<Integer> getCancelWaitTimeout_JsonNullable() {
+    return cancelWaitTimeout;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_CANCEL_WAIT_TIMEOUT)
+  public void setCancelWaitTimeout_JsonNullable(JsonNullable<Integer> cancelWaitTimeout) {
     this.cancelWaitTimeout = cancelWaitTimeout;
+  }
+
+  public void setCancelWaitTimeout(@javax.annotation.Nullable Integer cancelWaitTimeout) {
+    this.cancelWaitTimeout = JsonNullable.<Integer>of(cancelWaitTimeout);
   }
 
 
   public UpdateSubscriptionInput exitWaitTimeout(@javax.annotation.Nullable Integer exitWaitTimeout) {
-    this.exitWaitTimeout = exitWaitTimeout;
+    this.exitWaitTimeout = JsonNullable.<Integer>of(exitWaitTimeout);
     return this;
   }
 
@@ -1861,17 +2124,25 @@ public class UpdateSubscriptionInput {
    * @return exitWaitTimeout
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_WAIT_TIMEOUT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getExitWaitTimeout() {
-    return exitWaitTimeout;
+        return exitWaitTimeout.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_WAIT_TIMEOUT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitWaitTimeout(@javax.annotation.Nullable Integer exitWaitTimeout) {
+
+  public JsonNullable<Integer> getExitWaitTimeout_JsonNullable() {
+    return exitWaitTimeout;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_WAIT_TIMEOUT)
+  public void setExitWaitTimeout_JsonNullable(JsonNullable<Integer> exitWaitTimeout) {
     this.exitWaitTimeout = exitWaitTimeout;
+  }
+
+  public void setExitWaitTimeout(@javax.annotation.Nullable Integer exitWaitTimeout) {
+    this.exitWaitTimeout = JsonNullable.<Integer>of(exitWaitTimeout);
   }
 
 
@@ -1900,7 +2171,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput retryMaxRetries(@javax.annotation.Nullable Integer retryMaxRetries) {
-    this.retryMaxRetries = retryMaxRetries;
+    this.retryMaxRetries = JsonNullable.<Integer>of(retryMaxRetries);
     return this;
   }
 
@@ -1911,22 +2182,30 @@ public class UpdateSubscriptionInput {
    * @return retryMaxRetries
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_RETRY_MAX_RETRIES, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getRetryMaxRetries() {
-    return retryMaxRetries;
+        return retryMaxRetries.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_RETRY_MAX_RETRIES, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRetryMaxRetries(@javax.annotation.Nullable Integer retryMaxRetries) {
+
+  public JsonNullable<Integer> getRetryMaxRetries_JsonNullable() {
+    return retryMaxRetries;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_RETRY_MAX_RETRIES)
+  public void setRetryMaxRetries_JsonNullable(JsonNullable<Integer> retryMaxRetries) {
     this.retryMaxRetries = retryMaxRetries;
+  }
+
+  public void setRetryMaxRetries(@javax.annotation.Nullable Integer retryMaxRetries) {
+    this.retryMaxRetries = JsonNullable.<Integer>of(retryMaxRetries);
   }
 
 
   public UpdateSubscriptionInput retryDelayMilliseconds(@javax.annotation.Nullable Integer retryDelayMilliseconds) {
-    this.retryDelayMilliseconds = retryDelayMilliseconds;
+    this.retryDelayMilliseconds = JsonNullable.<Integer>of(retryDelayMilliseconds);
     return this;
   }
 
@@ -1937,22 +2216,30 @@ public class UpdateSubscriptionInput {
    * @return retryDelayMilliseconds
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_RETRY_DELAY_MILLISECONDS, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getRetryDelayMilliseconds() {
-    return retryDelayMilliseconds;
+        return retryDelayMilliseconds.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_RETRY_DELAY_MILLISECONDS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRetryDelayMilliseconds(@javax.annotation.Nullable Integer retryDelayMilliseconds) {
+
+  public JsonNullable<Integer> getRetryDelayMilliseconds_JsonNullable() {
+    return retryDelayMilliseconds;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_RETRY_DELAY_MILLISECONDS)
+  public void setRetryDelayMilliseconds_JsonNullable(JsonNullable<Integer> retryDelayMilliseconds) {
     this.retryDelayMilliseconds = retryDelayMilliseconds;
+  }
+
+  public void setRetryDelayMilliseconds(@javax.annotation.Nullable Integer retryDelayMilliseconds) {
+    this.retryDelayMilliseconds = JsonNullable.<Integer>of(retryDelayMilliseconds);
   }
 
 
   public UpdateSubscriptionInput retryMultiplier(@javax.annotation.Nullable String retryMultiplier) {
-    this.retryMultiplier = retryMultiplier;
+    this.retryMultiplier = JsonNullable.<String>of(retryMultiplier);
     return this;
   }
   public UpdateSubscriptionInput retryMultiplier(java.math.BigDecimal retryMultiplier) { return retryMultiplier(retryMultiplier == null ? null : retryMultiplier.toPlainString()); }
@@ -1962,22 +2249,30 @@ public class UpdateSubscriptionInput {
    * @return retryMultiplier
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_RETRY_MULTIPLIER, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getRetryMultiplier() {
-    return retryMultiplier;
+        return retryMultiplier.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_RETRY_MULTIPLIER, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRetryMultiplier(@javax.annotation.Nullable String retryMultiplier) {
+
+  public JsonNullable<String> getRetryMultiplier_JsonNullable() {
+    return retryMultiplier;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_RETRY_MULTIPLIER)
+  public void setRetryMultiplier_JsonNullable(JsonNullable<String> retryMultiplier) {
     this.retryMultiplier = retryMultiplier;
+  }
+
+  public void setRetryMultiplier(@javax.annotation.Nullable String retryMultiplier) {
+    this.retryMultiplier = JsonNullable.<String>of(retryMultiplier);
   }
 
 
   public UpdateSubscriptionInput retryMaxDelayMilliseconds(@javax.annotation.Nullable Integer retryMaxDelayMilliseconds) {
-    this.retryMaxDelayMilliseconds = retryMaxDelayMilliseconds;
+    this.retryMaxDelayMilliseconds = JsonNullable.<Integer>of(retryMaxDelayMilliseconds);
     return this;
   }
 
@@ -1988,17 +2283,25 @@ public class UpdateSubscriptionInput {
    * @return retryMaxDelayMilliseconds
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_RETRY_MAX_DELAY_MILLISECONDS, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getRetryMaxDelayMilliseconds() {
-    return retryMaxDelayMilliseconds;
+        return retryMaxDelayMilliseconds.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_RETRY_MAX_DELAY_MILLISECONDS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRetryMaxDelayMilliseconds(@javax.annotation.Nullable Integer retryMaxDelayMilliseconds) {
+
+  public JsonNullable<Integer> getRetryMaxDelayMilliseconds_JsonNullable() {
+    return retryMaxDelayMilliseconds;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_RETRY_MAX_DELAY_MILLISECONDS)
+  public void setRetryMaxDelayMilliseconds_JsonNullable(JsonNullable<Integer> retryMaxDelayMilliseconds) {
     this.retryMaxDelayMilliseconds = retryMaxDelayMilliseconds;
+  }
+
+  public void setRetryMaxDelayMilliseconds(@javax.annotation.Nullable Integer retryMaxDelayMilliseconds) {
+    this.retryMaxDelayMilliseconds = JsonNullable.<Integer>of(retryMaxDelayMilliseconds);
   }
 
 
@@ -2075,7 +2378,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput timezone(@javax.annotation.Nullable String timezone) {
-    this.timezone = timezone;
+    this.timezone = JsonNullable.<String>of(timezone);
     return this;
   }
 
@@ -2084,17 +2387,25 @@ public class UpdateSubscriptionInput {
    * @return timezone
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TIMEZONE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getTimezone() {
-    return timezone;
+        return timezone.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TIMEZONE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTimezone(@javax.annotation.Nullable String timezone) {
+
+  public JsonNullable<String> getTimezone_JsonNullable() {
+    return timezone;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TIMEZONE)
+  public void setTimezone_JsonNullable(JsonNullable<String> timezone) {
     this.timezone = timezone;
+  }
+
+  public void setTimezone(@javax.annotation.Nullable String timezone) {
+    this.timezone = JsonNullable.<String>of(timezone);
   }
 
 
@@ -2123,7 +2434,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput entryMarketPriceType(@javax.annotation.Nullable MarketPriceType entryMarketPriceType) {
-    this.entryMarketPriceType = entryMarketPriceType;
+    this.entryMarketPriceType = JsonNullable.<MarketPriceType>of(entryMarketPriceType);
     return this;
   }
 
@@ -2132,22 +2443,30 @@ public class UpdateSubscriptionInput {
    * @return entryMarketPriceType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_MARKET_PRICE_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public MarketPriceType getEntryMarketPriceType() {
-    return entryMarketPriceType;
+        return entryMarketPriceType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_MARKET_PRICE_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryMarketPriceType(@javax.annotation.Nullable MarketPriceType entryMarketPriceType) {
+
+  public JsonNullable<MarketPriceType> getEntryMarketPriceType_JsonNullable() {
+    return entryMarketPriceType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_MARKET_PRICE_TYPE)
+  public void setEntryMarketPriceType_JsonNullable(JsonNullable<MarketPriceType> entryMarketPriceType) {
     this.entryMarketPriceType = entryMarketPriceType;
+  }
+
+  public void setEntryMarketPriceType(@javax.annotation.Nullable MarketPriceType entryMarketPriceType) {
+    this.entryMarketPriceType = JsonNullable.<MarketPriceType>of(entryMarketPriceType);
   }
 
 
   public UpdateSubscriptionInput exitMarketPriceType(@javax.annotation.Nullable MarketPriceType exitMarketPriceType) {
-    this.exitMarketPriceType = exitMarketPriceType;
+    this.exitMarketPriceType = JsonNullable.<MarketPriceType>of(exitMarketPriceType);
     return this;
   }
 
@@ -2156,22 +2475,30 @@ public class UpdateSubscriptionInput {
    * @return exitMarketPriceType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_MARKET_PRICE_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public MarketPriceType getExitMarketPriceType() {
-    return exitMarketPriceType;
+        return exitMarketPriceType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_MARKET_PRICE_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitMarketPriceType(@javax.annotation.Nullable MarketPriceType exitMarketPriceType) {
+
+  public JsonNullable<MarketPriceType> getExitMarketPriceType_JsonNullable() {
+    return exitMarketPriceType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_MARKET_PRICE_TYPE)
+  public void setExitMarketPriceType_JsonNullable(JsonNullable<MarketPriceType> exitMarketPriceType) {
     this.exitMarketPriceType = exitMarketPriceType;
+  }
+
+  public void setExitMarketPriceType(@javax.annotation.Nullable MarketPriceType exitMarketPriceType) {
+    this.exitMarketPriceType = JsonNullable.<MarketPriceType>of(exitMarketPriceType);
   }
 
 
   public UpdateSubscriptionInput exitBreakevenOffset(@javax.annotation.Nullable String exitBreakevenOffset) {
-    this.exitBreakevenOffset = exitBreakevenOffset;
+    this.exitBreakevenOffset = JsonNullable.<String>of(exitBreakevenOffset);
     return this;
   }
   public UpdateSubscriptionInput exitBreakevenOffset(java.math.BigDecimal exitBreakevenOffset) { return exitBreakevenOffset(exitBreakevenOffset == null ? null : exitBreakevenOffset.toPlainString()); }
@@ -2181,30 +2508,42 @@ public class UpdateSubscriptionInput {
    * @return exitBreakevenOffset
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_BREAKEVEN_OFFSET, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getExitBreakevenOffset() {
-    return exitBreakevenOffset;
+        return exitBreakevenOffset.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_BREAKEVEN_OFFSET, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitBreakevenOffset(@javax.annotation.Nullable String exitBreakevenOffset) {
+
+  public JsonNullable<String> getExitBreakevenOffset_JsonNullable() {
+    return exitBreakevenOffset;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_BREAKEVEN_OFFSET)
+  public void setExitBreakevenOffset_JsonNullable(JsonNullable<String> exitBreakevenOffset) {
     this.exitBreakevenOffset = exitBreakevenOffset;
+  }
+
+  public void setExitBreakevenOffset(@javax.annotation.Nullable String exitBreakevenOffset) {
+    this.exitBreakevenOffset = JsonNullable.<String>of(exitBreakevenOffset);
   }
 
 
   public UpdateSubscriptionInput tradingWindows(@javax.annotation.Nullable List<TradingWindowInput> tradingWindows) {
-    this.tradingWindows = tradingWindows;
+    this.tradingWindows = JsonNullable.<List<TradingWindowInput>>of(tradingWindows);
     return this;
   }
 
   public UpdateSubscriptionInput addTradingWindowsItem(TradingWindowInput tradingWindowsItem) {
-    if (this.tradingWindows == null) {
-      this.tradingWindows = new ArrayList<>();
+    if (this.tradingWindows == null || !this.tradingWindows.isPresent() || this.tradingWindows.get() == null) {
+      this.tradingWindows = JsonNullable.<List<TradingWindowInput>>of(new ArrayList<>());
     }
-    this.tradingWindows.add(tradingWindowsItem);
+    try {
+      this.tradingWindows.get().add(tradingWindowsItem);
+    } catch (java.util.NoSuchElementException e) {
+      // this can never happen, as we make sure above that the value is present
+    }
     return this;
   }
 
@@ -2213,22 +2552,30 @@ public class UpdateSubscriptionInput {
    * @return tradingWindows
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TRADING_WINDOWS, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public List<TradingWindowInput> getTradingWindows() {
-    return tradingWindows;
+        return tradingWindows.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TRADING_WINDOWS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTradingWindows(@javax.annotation.Nullable List<TradingWindowInput> tradingWindows) {
+
+  public JsonNullable<List<TradingWindowInput>> getTradingWindows_JsonNullable() {
+    return tradingWindows;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TRADING_WINDOWS)
+  public void setTradingWindows_JsonNullable(JsonNullable<List<TradingWindowInput>> tradingWindows) {
     this.tradingWindows = tradingWindows;
+  }
+
+  public void setTradingWindows(@javax.annotation.Nullable List<TradingWindowInput> tradingWindows) {
+    this.tradingWindows = JsonNullable.<List<TradingWindowInput>>of(tradingWindows);
   }
 
 
   public UpdateSubscriptionInput entryOrderType(@javax.annotation.Nullable OrderType entryOrderType) {
-    this.entryOrderType = entryOrderType;
+    this.entryOrderType = JsonNullable.<OrderType>of(entryOrderType);
     return this;
   }
 
@@ -2237,22 +2584,30 @@ public class UpdateSubscriptionInput {
    * @return entryOrderType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_ORDER_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public OrderType getEntryOrderType() {
-    return entryOrderType;
+        return entryOrderType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_ORDER_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryOrderType(@javax.annotation.Nullable OrderType entryOrderType) {
+
+  public JsonNullable<OrderType> getEntryOrderType_JsonNullable() {
+    return entryOrderType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_ORDER_TYPE)
+  public void setEntryOrderType_JsonNullable(JsonNullable<OrderType> entryOrderType) {
     this.entryOrderType = entryOrderType;
+  }
+
+  public void setEntryOrderType(@javax.annotation.Nullable OrderType entryOrderType) {
+    this.entryOrderType = JsonNullable.<OrderType>of(entryOrderType);
   }
 
 
   public UpdateSubscriptionInput exitOrderType(@javax.annotation.Nullable OrderType exitOrderType) {
-    this.exitOrderType = exitOrderType;
+    this.exitOrderType = JsonNullable.<OrderType>of(exitOrderType);
     return this;
   }
 
@@ -2261,22 +2616,30 @@ public class UpdateSubscriptionInput {
    * @return exitOrderType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_ORDER_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public OrderType getExitOrderType() {
-    return exitOrderType;
+        return exitOrderType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_ORDER_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitOrderType(@javax.annotation.Nullable OrderType exitOrderType) {
+
+  public JsonNullable<OrderType> getExitOrderType_JsonNullable() {
+    return exitOrderType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_ORDER_TYPE)
+  public void setExitOrderType_JsonNullable(JsonNullable<OrderType> exitOrderType) {
     this.exitOrderType = exitOrderType;
+  }
+
+  public void setExitOrderType(@javax.annotation.Nullable OrderType exitOrderType) {
+    this.exitOrderType = JsonNullable.<OrderType>of(exitOrderType);
   }
 
 
   public UpdateSubscriptionInput entryTimeInForce(@javax.annotation.Nullable TimeInForce entryTimeInForce) {
-    this.entryTimeInForce = entryTimeInForce;
+    this.entryTimeInForce = JsonNullable.<TimeInForce>of(entryTimeInForce);
     return this;
   }
 
@@ -2285,22 +2648,30 @@ public class UpdateSubscriptionInput {
    * @return entryTimeInForce
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_ENTRY_TIME_IN_FORCE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public TimeInForce getEntryTimeInForce() {
-    return entryTimeInForce;
+        return entryTimeInForce.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_ENTRY_TIME_IN_FORCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntryTimeInForce(@javax.annotation.Nullable TimeInForce entryTimeInForce) {
+
+  public JsonNullable<TimeInForce> getEntryTimeInForce_JsonNullable() {
+    return entryTimeInForce;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_ENTRY_TIME_IN_FORCE)
+  public void setEntryTimeInForce_JsonNullable(JsonNullable<TimeInForce> entryTimeInForce) {
     this.entryTimeInForce = entryTimeInForce;
+  }
+
+  public void setEntryTimeInForce(@javax.annotation.Nullable TimeInForce entryTimeInForce) {
+    this.entryTimeInForce = JsonNullable.<TimeInForce>of(entryTimeInForce);
   }
 
 
   public UpdateSubscriptionInput exitTimeInForce(@javax.annotation.Nullable TimeInForce exitTimeInForce) {
-    this.exitTimeInForce = exitTimeInForce;
+    this.exitTimeInForce = JsonNullable.<TimeInForce>of(exitTimeInForce);
     return this;
   }
 
@@ -2309,22 +2680,30 @@ public class UpdateSubscriptionInput {
    * @return exitTimeInForce
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EXIT_TIME_IN_FORCE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public TimeInForce getExitTimeInForce() {
-    return exitTimeInForce;
+        return exitTimeInForce.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EXIT_TIME_IN_FORCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExitTimeInForce(@javax.annotation.Nullable TimeInForce exitTimeInForce) {
+
+  public JsonNullable<TimeInForce> getExitTimeInForce_JsonNullable() {
+    return exitTimeInForce;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EXIT_TIME_IN_FORCE)
+  public void setExitTimeInForce_JsonNullable(JsonNullable<TimeInForce> exitTimeInForce) {
     this.exitTimeInForce = exitTimeInForce;
+  }
+
+  public void setExitTimeInForce(@javax.annotation.Nullable TimeInForce exitTimeInForce) {
+    this.exitTimeInForce = JsonNullable.<TimeInForce>of(exitTimeInForce);
   }
 
 
   public UpdateSubscriptionInput stopLossType(@javax.annotation.Nullable StopLossOrderType stopLossType) {
-    this.stopLossType = stopLossType;
+    this.stopLossType = JsonNullable.<StopLossOrderType>of(stopLossType);
     return this;
   }
 
@@ -2333,17 +2712,25 @@ public class UpdateSubscriptionInput {
    * @return stopLossType
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_STOP_LOSS_TYPE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public StopLossOrderType getStopLossType() {
-    return stopLossType;
+        return stopLossType.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_STOP_LOSS_TYPE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStopLossType(@javax.annotation.Nullable StopLossOrderType stopLossType) {
+
+  public JsonNullable<StopLossOrderType> getStopLossType_JsonNullable() {
+    return stopLossType;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_STOP_LOSS_TYPE)
+  public void setStopLossType_JsonNullable(JsonNullable<StopLossOrderType> stopLossType) {
     this.stopLossType = stopLossType;
+  }
+
+  public void setStopLossType(@javax.annotation.Nullable StopLossOrderType stopLossType) {
+    this.stopLossType = JsonNullable.<StopLossOrderType>of(stopLossType);
   }
 
 
@@ -2612,7 +2999,7 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput name(@javax.annotation.Nullable String name) {
-    this.name = name;
+    this.name = JsonNullable.<String>of(name);
     return this;
   }
 
@@ -2621,17 +3008,25 @@ public class UpdateSubscriptionInput {
    * @return name
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_NAME, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getName() {
-    return name;
+        return name.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_NAME, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setName(@javax.annotation.Nullable String name) {
+
+  public JsonNullable<String> getName_JsonNullable() {
+    return name;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_NAME)
+  public void setName_JsonNullable(JsonNullable<String> name) {
     this.name = name;
+  }
+
+  public void setName(@javax.annotation.Nullable String name) {
+    this.name = JsonNullable.<String>of(name);
   }
 
 
@@ -2684,15 +3079,19 @@ public class UpdateSubscriptionInput {
 
 
   public UpdateSubscriptionInput tickers(@javax.annotation.Nullable List<String> tickers) {
-    this.tickers = tickers;
+    this.tickers = JsonNullable.<List<String>>of(tickers);
     return this;
   }
 
   public UpdateSubscriptionInput addTickersItem(String tickersItem) {
-    if (this.tickers == null) {
-      this.tickers = new ArrayList<>();
+    if (this.tickers == null || !this.tickers.isPresent() || this.tickers.get() == null) {
+      this.tickers = JsonNullable.<List<String>>of(new ArrayList<>());
     }
-    this.tickers.add(tickersItem);
+    try {
+      this.tickers.get().add(tickersItem);
+    } catch (java.util.NoSuchElementException e) {
+      // this can never happen, as we make sure above that the value is present
+    }
     return this;
   }
 
@@ -2701,22 +3100,30 @@ public class UpdateSubscriptionInput {
    * @return tickers
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_TICKERS, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public List<String> getTickers() {
-    return tickers;
+        return tickers.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_TICKERS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTickers(@javax.annotation.Nullable List<String> tickers) {
+
+  public JsonNullable<List<String>> getTickers_JsonNullable() {
+    return tickers;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_TICKERS)
+  public void setTickers_JsonNullable(JsonNullable<List<String>> tickers) {
     this.tickers = tickers;
+  }
+
+  public void setTickers(@javax.annotation.Nullable List<String> tickers) {
+    this.tickers = JsonNullable.<List<String>>of(tickers);
   }
 
 
   public UpdateSubscriptionInput notificationsChoice(@javax.annotation.Nullable NotificationChoice notificationsChoice) {
-    this.notificationsChoice = notificationsChoice;
+    this.notificationsChoice = JsonNullable.<NotificationChoice>of(notificationsChoice);
     return this;
   }
 
@@ -2725,30 +3132,42 @@ public class UpdateSubscriptionInput {
    * @return notificationsChoice
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_NOTIFICATIONS_CHOICE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public NotificationChoice getNotificationsChoice() {
-    return notificationsChoice;
+        return notificationsChoice.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_NOTIFICATIONS_CHOICE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setNotificationsChoice(@javax.annotation.Nullable NotificationChoice notificationsChoice) {
+
+  public JsonNullable<NotificationChoice> getNotificationsChoice_JsonNullable() {
+    return notificationsChoice;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_NOTIFICATIONS_CHOICE)
+  public void setNotificationsChoice_JsonNullable(JsonNullable<NotificationChoice> notificationsChoice) {
     this.notificationsChoice = notificationsChoice;
+  }
+
+  public void setNotificationsChoice(@javax.annotation.Nullable NotificationChoice notificationsChoice) {
+    this.notificationsChoice = JsonNullable.<NotificationChoice>of(notificationsChoice);
   }
 
 
   public UpdateSubscriptionInput emailsToNotify(@javax.annotation.Nullable List<String> emailsToNotify) {
-    this.emailsToNotify = emailsToNotify;
+    this.emailsToNotify = JsonNullable.<List<String>>of(emailsToNotify);
     return this;
   }
 
   public UpdateSubscriptionInput addEmailsToNotifyItem(String emailsToNotifyItem) {
-    if (this.emailsToNotify == null) {
-      this.emailsToNotify = new ArrayList<>();
+    if (this.emailsToNotify == null || !this.emailsToNotify.isPresent() || this.emailsToNotify.get() == null) {
+      this.emailsToNotify = JsonNullable.<List<String>>of(new ArrayList<>());
     }
-    this.emailsToNotify.add(emailsToNotifyItem);
+    try {
+      this.emailsToNotify.get().add(emailsToNotifyItem);
+    } catch (java.util.NoSuchElementException e) {
+      // this can never happen, as we make sure above that the value is present
+    }
     return this;
   }
 
@@ -2757,22 +3176,30 @@ public class UpdateSubscriptionInput {
    * @return emailsToNotify
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_EMAILS_TO_NOTIFY, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public List<String> getEmailsToNotify() {
-    return emailsToNotify;
+        return emailsToNotify.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_EMAILS_TO_NOTIFY, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEmailsToNotify(@javax.annotation.Nullable List<String> emailsToNotify) {
+
+  public JsonNullable<List<String>> getEmailsToNotify_JsonNullable() {
+    return emailsToNotify;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_EMAILS_TO_NOTIFY)
+  public void setEmailsToNotify_JsonNullable(JsonNullable<List<String>> emailsToNotify) {
     this.emailsToNotify = emailsToNotify;
+  }
+
+  public void setEmailsToNotify(@javax.annotation.Nullable List<String> emailsToNotify) {
+    this.emailsToNotify = JsonNullable.<List<String>>of(emailsToNotify);
   }
 
 
   public UpdateSubscriptionInput connectionAccountId(@javax.annotation.Nullable String connectionAccountId) {
-    this.connectionAccountId = connectionAccountId;
+    this.connectionAccountId = JsonNullable.<String>of(connectionAccountId);
     return this;
   }
 
@@ -2781,22 +3208,30 @@ public class UpdateSubscriptionInput {
    * @return connectionAccountId
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_CONNECTION_ACCOUNT_ID, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getConnectionAccountId() {
-    return connectionAccountId;
+        return connectionAccountId.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_CONNECTION_ACCOUNT_ID, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setConnectionAccountId(@javax.annotation.Nullable String connectionAccountId) {
+
+  public JsonNullable<String> getConnectionAccountId_JsonNullable() {
+    return connectionAccountId;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_CONNECTION_ACCOUNT_ID)
+  public void setConnectionAccountId_JsonNullable(JsonNullable<String> connectionAccountId) {
     this.connectionAccountId = connectionAccountId;
+  }
+
+  public void setConnectionAccountId(@javax.annotation.Nullable String connectionAccountId) {
+    this.connectionAccountId = JsonNullable.<String>of(connectionAccountId);
   }
 
 
   public UpdateSubscriptionInput mode(@javax.annotation.Nullable TradingMode mode) {
-    this.mode = mode;
+    this.mode = JsonNullable.<TradingMode>of(mode);
     return this;
   }
 
@@ -2805,17 +3240,25 @@ public class UpdateSubscriptionInput {
    * @return mode
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_MODE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public TradingMode getMode() {
-    return mode;
+        return mode.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_MODE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMode(@javax.annotation.Nullable TradingMode mode) {
+
+  public JsonNullable<TradingMode> getMode_JsonNullable() {
+    return mode;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_MODE)
+  public void setMode_JsonNullable(JsonNullable<TradingMode> mode) {
     this.mode = mode;
+  }
+
+  public void setMode(@javax.annotation.Nullable TradingMode mode) {
+    this.mode = JsonNullable.<TradingMode>of(mode);
   }
 
 
@@ -2831,80 +3274,80 @@ public class UpdateSubscriptionInput {
       return false;
     }
     UpdateSubscriptionInput updateSubscriptionInput = (UpdateSubscriptionInput) o;
-    return Objects.equals(this.sides, updateSubscriptionInput.sides) &&
+    return equalsNullable(this.sides, updateSubscriptionInput.sides) &&
         Objects.equals(this.sidesSwappingEnabled, updateSubscriptionInput.sidesSwappingEnabled) &&
         Objects.equals(this.sidesIsolated, updateSubscriptionInput.sidesIsolated) &&
         Objects.equals(this.ignoreExits, updateSubscriptionInput.ignoreExits) &&
-        Objects.equals(this.assetClass, updateSubscriptionInput.assetClass) &&
-        Objects.equals(this.optionType, updateSubscriptionInput.optionType) &&
+        equalsNullable(this.assetClass, updateSubscriptionInput.assetClass) &&
+        equalsNullable(this.optionType, updateSubscriptionInput.optionType) &&
         Objects.equals(this.invertPuts, updateSubscriptionInput.invertPuts) &&
-        Objects.equals(this.intrinsicValue, updateSubscriptionInput.intrinsicValue) &&
-        Objects.equals(this.expirationType, updateSubscriptionInput.expirationType) &&
-        Objects.equals(this.expiration, updateSubscriptionInput.expiration) &&
-        Objects.equals(this.strikeCount, updateSubscriptionInput.strikeCount) &&
-        Objects.equals(this.strikesAway, updateSubscriptionInput.strikesAway) &&
-        Objects.equals(this.quantityCalculationMethod, updateSubscriptionInput.quantityCalculationMethod) &&
-        Objects.equals(this.amountPerPosition, updateSubscriptionInput.amountPerPosition) &&
-        Objects.equals(this.riskPerPosition, updateSubscriptionInput.riskPerPosition) &&
-        Objects.equals(this.riskPercentPerPosition, updateSubscriptionInput.riskPercentPerPosition) &&
-        Objects.equals(this.percentOfBuyingPower, updateSubscriptionInput.percentOfBuyingPower) &&
-        Objects.equals(this.quantity, updateSubscriptionInput.quantity) &&
-        Objects.equals(this.signalQuantityMultiplier, updateSubscriptionInput.signalQuantityMultiplier) &&
-        Objects.equals(this.takeProfitValueType, updateSubscriptionInput.takeProfitValueType) &&
-        Objects.equals(this.takeProfitPercent, updateSubscriptionInput.takeProfitPercent) &&
-        Objects.equals(this.takeProfitAmount, updateSubscriptionInput.takeProfitAmount) &&
-        Objects.equals(this.takeProfitPnlAmount, updateSubscriptionInput.takeProfitPnlAmount) &&
-        Objects.equals(this.stopLossValueType, updateSubscriptionInput.stopLossValueType) &&
-        Objects.equals(this.stopLossPercent, updateSubscriptionInput.stopLossPercent) &&
-        Objects.equals(this.stopLossAmount, updateSubscriptionInput.stopLossAmount) &&
-        Objects.equals(this.stopLossPnlAmount, updateSubscriptionInput.stopLossPnlAmount) &&
+        equalsNullable(this.intrinsicValue, updateSubscriptionInput.intrinsicValue) &&
+        equalsNullable(this.expirationType, updateSubscriptionInput.expirationType) &&
+        equalsNullable(this.expiration, updateSubscriptionInput.expiration) &&
+        equalsNullable(this.strikeCount, updateSubscriptionInput.strikeCount) &&
+        equalsNullable(this.strikesAway, updateSubscriptionInput.strikesAway) &&
+        equalsNullable(this.quantityCalculationMethod, updateSubscriptionInput.quantityCalculationMethod) &&
+        equalsNullable(this.amountPerPosition, updateSubscriptionInput.amountPerPosition) &&
+        equalsNullable(this.riskPerPosition, updateSubscriptionInput.riskPerPosition) &&
+        equalsNullable(this.riskPercentPerPosition, updateSubscriptionInput.riskPercentPerPosition) &&
+        equalsNullable(this.percentOfBuyingPower, updateSubscriptionInput.percentOfBuyingPower) &&
+        equalsNullable(this.quantity, updateSubscriptionInput.quantity) &&
+        equalsNullable(this.signalQuantityMultiplier, updateSubscriptionInput.signalQuantityMultiplier) &&
+        equalsNullable(this.takeProfitValueType, updateSubscriptionInput.takeProfitValueType) &&
+        equalsNullable(this.takeProfitPercent, updateSubscriptionInput.takeProfitPercent) &&
+        equalsNullable(this.takeProfitAmount, updateSubscriptionInput.takeProfitAmount) &&
+        equalsNullable(this.takeProfitPnlAmount, updateSubscriptionInput.takeProfitPnlAmount) &&
+        equalsNullable(this.stopLossValueType, updateSubscriptionInput.stopLossValueType) &&
+        equalsNullable(this.stopLossPercent, updateSubscriptionInput.stopLossPercent) &&
+        equalsNullable(this.stopLossAmount, updateSubscriptionInput.stopLossAmount) &&
+        equalsNullable(this.stopLossPnlAmount, updateSubscriptionInput.stopLossPnlAmount) &&
         Objects.equals(this.allowAddToPosition, updateSubscriptionInput.allowAddToPosition) &&
         Objects.equals(this.allowEntryExtendedHours, updateSubscriptionInput.allowEntryExtendedHours) &&
         Objects.equals(this.allowExitExtendedHours, updateSubscriptionInput.allowExitExtendedHours) &&
-        Objects.equals(this.entryTrailType, updateSubscriptionInput.entryTrailType) &&
-        Objects.equals(this.entryTrailAmount, updateSubscriptionInput.entryTrailAmount) &&
-        Objects.equals(this.entryTrailPercent, updateSubscriptionInput.entryTrailPercent) &&
-        Objects.equals(this.entryBidAskSpreadValueType, updateSubscriptionInput.entryBidAskSpreadValueType) &&
-        Objects.equals(this.entryBidAskSpreadFilter, updateSubscriptionInput.entryBidAskSpreadFilter) &&
-        Objects.equals(this.entryBidAskSpreadFilterPercent, updateSubscriptionInput.entryBidAskSpreadFilterPercent) &&
+        equalsNullable(this.entryTrailType, updateSubscriptionInput.entryTrailType) &&
+        equalsNullable(this.entryTrailAmount, updateSubscriptionInput.entryTrailAmount) &&
+        equalsNullable(this.entryTrailPercent, updateSubscriptionInput.entryTrailPercent) &&
+        equalsNullable(this.entryBidAskSpreadValueType, updateSubscriptionInput.entryBidAskSpreadValueType) &&
+        equalsNullable(this.entryBidAskSpreadFilter, updateSubscriptionInput.entryBidAskSpreadFilter) &&
+        equalsNullable(this.entryBidAskSpreadFilterPercent, updateSubscriptionInput.entryBidAskSpreadFilterPercent) &&
         Objects.equals(this.useSignalEntryBidAskSpreadFilter, updateSubscriptionInput.useSignalEntryBidAskSpreadFilter) &&
-        Objects.equals(this.entryCancelAfter, updateSubscriptionInput.entryCancelAfter) &&
+        equalsNullable(this.entryCancelAfter, updateSubscriptionInput.entryCancelAfter) &&
         Objects.equals(this.useSignalEntryCancelAfter, updateSubscriptionInput.useSignalEntryCancelAfter) &&
-        Objects.equals(this.entryRejectAfter, updateSubscriptionInput.entryRejectAfter) &&
+        equalsNullable(this.entryRejectAfter, updateSubscriptionInput.entryRejectAfter) &&
         Objects.equals(this.useSignalEntryRejectAfter, updateSubscriptionInput.useSignalEntryRejectAfter) &&
-        Objects.equals(this.exitTrailType, updateSubscriptionInput.exitTrailType) &&
-        Objects.equals(this.exitTrailAmount, updateSubscriptionInput.exitTrailAmount) &&
-        Objects.equals(this.exitTrailPercent, updateSubscriptionInput.exitTrailPercent) &&
-        Objects.equals(this.exitCancelAfter, updateSubscriptionInput.exitCancelAfter) &&
+        equalsNullable(this.exitTrailType, updateSubscriptionInput.exitTrailType) &&
+        equalsNullable(this.exitTrailAmount, updateSubscriptionInput.exitTrailAmount) &&
+        equalsNullable(this.exitTrailPercent, updateSubscriptionInput.exitTrailPercent) &&
+        equalsNullable(this.exitCancelAfter, updateSubscriptionInput.exitCancelAfter) &&
         Objects.equals(this.useSignalExitCancelAfter, updateSubscriptionInput.useSignalExitCancelAfter) &&
-        Objects.equals(this.exitBidAskSpreadValueType, updateSubscriptionInput.exitBidAskSpreadValueType) &&
-        Objects.equals(this.exitBidAskSpreadFilter, updateSubscriptionInput.exitBidAskSpreadFilter) &&
-        Objects.equals(this.exitBidAskSpreadFilterPercent, updateSubscriptionInput.exitBidAskSpreadFilterPercent) &&
+        equalsNullable(this.exitBidAskSpreadValueType, updateSubscriptionInput.exitBidAskSpreadValueType) &&
+        equalsNullable(this.exitBidAskSpreadFilter, updateSubscriptionInput.exitBidAskSpreadFilter) &&
+        equalsNullable(this.exitBidAskSpreadFilterPercent, updateSubscriptionInput.exitBidAskSpreadFilterPercent) &&
         Objects.equals(this.useSignalExitBidAskSpreadFilter, updateSubscriptionInput.useSignalExitBidAskSpreadFilter) &&
-        Objects.equals(this.exitRejectAfter, updateSubscriptionInput.exitRejectAfter) &&
+        equalsNullable(this.exitRejectAfter, updateSubscriptionInput.exitRejectAfter) &&
         Objects.equals(this.useSignalExitRejectAfter, updateSubscriptionInput.useSignalExitRejectAfter) &&
         Objects.equals(this.cancelEnabled, updateSubscriptionInput.cancelEnabled) &&
-        Objects.equals(this.cancelWaitTimeout, updateSubscriptionInput.cancelWaitTimeout) &&
-        Objects.equals(this.exitWaitTimeout, updateSubscriptionInput.exitWaitTimeout) &&
+        equalsNullable(this.cancelWaitTimeout, updateSubscriptionInput.cancelWaitTimeout) &&
+        equalsNullable(this.exitWaitTimeout, updateSubscriptionInput.exitWaitTimeout) &&
         Objects.equals(this.retryFailedToPlan, updateSubscriptionInput.retryFailedToPlan) &&
-        Objects.equals(this.retryMaxRetries, updateSubscriptionInput.retryMaxRetries) &&
-        Objects.equals(this.retryDelayMilliseconds, updateSubscriptionInput.retryDelayMilliseconds) &&
-        Objects.equals(this.retryMultiplier, updateSubscriptionInput.retryMultiplier) &&
-        Objects.equals(this.retryMaxDelayMilliseconds, updateSubscriptionInput.retryMaxDelayMilliseconds) &&
+        equalsNullable(this.retryMaxRetries, updateSubscriptionInput.retryMaxRetries) &&
+        equalsNullable(this.retryDelayMilliseconds, updateSubscriptionInput.retryDelayMilliseconds) &&
+        equalsNullable(this.retryMultiplier, updateSubscriptionInput.retryMultiplier) &&
+        equalsNullable(this.retryMaxDelayMilliseconds, updateSubscriptionInput.retryMaxDelayMilliseconds) &&
         Objects.equals(this.tradeLockingEnabled, updateSubscriptionInput.tradeLockingEnabled) &&
         Objects.equals(this.subtractExitQuantity, updateSubscriptionInput.subtractExitQuantity) &&
         Objects.equals(this.useFractionalQuantity, updateSubscriptionInput.useFractionalQuantity) &&
-        Objects.equals(this.timezone, updateSubscriptionInput.timezone) &&
+        equalsNullable(this.timezone, updateSubscriptionInput.timezone) &&
         Objects.equals(this.allowExitOutsideTradingWindows, updateSubscriptionInput.allowExitOutsideTradingWindows) &&
-        Objects.equals(this.entryMarketPriceType, updateSubscriptionInput.entryMarketPriceType) &&
-        Objects.equals(this.exitMarketPriceType, updateSubscriptionInput.exitMarketPriceType) &&
-        Objects.equals(this.exitBreakevenOffset, updateSubscriptionInput.exitBreakevenOffset) &&
-        Objects.equals(this.tradingWindows, updateSubscriptionInput.tradingWindows) &&
-        Objects.equals(this.entryOrderType, updateSubscriptionInput.entryOrderType) &&
-        Objects.equals(this.exitOrderType, updateSubscriptionInput.exitOrderType) &&
-        Objects.equals(this.entryTimeInForce, updateSubscriptionInput.entryTimeInForce) &&
-        Objects.equals(this.exitTimeInForce, updateSubscriptionInput.exitTimeInForce) &&
-        Objects.equals(this.stopLossType, updateSubscriptionInput.stopLossType) &&
+        equalsNullable(this.entryMarketPriceType, updateSubscriptionInput.entryMarketPriceType) &&
+        equalsNullable(this.exitMarketPriceType, updateSubscriptionInput.exitMarketPriceType) &&
+        equalsNullable(this.exitBreakevenOffset, updateSubscriptionInput.exitBreakevenOffset) &&
+        equalsNullable(this.tradingWindows, updateSubscriptionInput.tradingWindows) &&
+        equalsNullable(this.entryOrderType, updateSubscriptionInput.entryOrderType) &&
+        equalsNullable(this.exitOrderType, updateSubscriptionInput.exitOrderType) &&
+        equalsNullable(this.entryTimeInForce, updateSubscriptionInput.entryTimeInForce) &&
+        equalsNullable(this.exitTimeInForce, updateSubscriptionInput.exitTimeInForce) &&
+        equalsNullable(this.stopLossType, updateSubscriptionInput.stopLossType) &&
         Objects.equals(this.useSignalSettings, updateSubscriptionInput.useSignalSettings) &&
         Objects.equals(this.useSignalContract, updateSubscriptionInput.useSignalContract) &&
         Objects.equals(this.useSignalQuantity, updateSubscriptionInput.useSignalQuantity) &&
@@ -2916,19 +3359,30 @@ public class UpdateSubscriptionInput {
         Objects.equals(this.useSignalExitTimeInForce, updateSubscriptionInput.useSignalExitTimeInForce) &&
         Objects.equals(this.useSignalEntryPrice, updateSubscriptionInput.useSignalEntryPrice) &&
         Objects.equals(this.useSignalExitPrice, updateSubscriptionInput.useSignalExitPrice) &&
-        Objects.equals(this.name, updateSubscriptionInput.name) &&
+        equalsNullable(this.name, updateSubscriptionInput.name) &&
         Objects.equals(this.autoSubmit, updateSubscriptionInput.autoSubmit) &&
         Objects.equals(this.allowAnyTicker, updateSubscriptionInput.allowAnyTicker) &&
-        Objects.equals(this.tickers, updateSubscriptionInput.tickers) &&
-        Objects.equals(this.notificationsChoice, updateSubscriptionInput.notificationsChoice) &&
-        Objects.equals(this.emailsToNotify, updateSubscriptionInput.emailsToNotify) &&
-        Objects.equals(this.connectionAccountId, updateSubscriptionInput.connectionAccountId) &&
-        Objects.equals(this.mode, updateSubscriptionInput.mode);
+        equalsNullable(this.tickers, updateSubscriptionInput.tickers) &&
+        equalsNullable(this.notificationsChoice, updateSubscriptionInput.notificationsChoice) &&
+        equalsNullable(this.emailsToNotify, updateSubscriptionInput.emailsToNotify) &&
+        equalsNullable(this.connectionAccountId, updateSubscriptionInput.connectionAccountId) &&
+        equalsNullable(this.mode, updateSubscriptionInput.mode);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(sides, sidesSwappingEnabled, sidesIsolated, ignoreExits, assetClass, optionType, invertPuts, intrinsicValue, expirationType, expiration, strikeCount, strikesAway, quantityCalculationMethod, amountPerPosition, riskPerPosition, riskPercentPerPosition, percentOfBuyingPower, quantity, signalQuantityMultiplier, takeProfitValueType, takeProfitPercent, takeProfitAmount, takeProfitPnlAmount, stopLossValueType, stopLossPercent, stopLossAmount, stopLossPnlAmount, allowAddToPosition, allowEntryExtendedHours, allowExitExtendedHours, entryTrailType, entryTrailAmount, entryTrailPercent, entryBidAskSpreadValueType, entryBidAskSpreadFilter, entryBidAskSpreadFilterPercent, useSignalEntryBidAskSpreadFilter, entryCancelAfter, useSignalEntryCancelAfter, entryRejectAfter, useSignalEntryRejectAfter, exitTrailType, exitTrailAmount, exitTrailPercent, exitCancelAfter, useSignalExitCancelAfter, exitBidAskSpreadValueType, exitBidAskSpreadFilter, exitBidAskSpreadFilterPercent, useSignalExitBidAskSpreadFilter, exitRejectAfter, useSignalExitRejectAfter, cancelEnabled, cancelWaitTimeout, exitWaitTimeout, retryFailedToPlan, retryMaxRetries, retryDelayMilliseconds, retryMultiplier, retryMaxDelayMilliseconds, tradeLockingEnabled, subtractExitQuantity, useFractionalQuantity, timezone, allowExitOutsideTradingWindows, entryMarketPriceType, exitMarketPriceType, exitBreakevenOffset, tradingWindows, entryOrderType, exitOrderType, entryTimeInForce, exitTimeInForce, stopLossType, useSignalSettings, useSignalContract, useSignalQuantity, useSignalTakeProfit, useSignalStopLoss, useSignalEntryOrderType, useSignalExitOrderType, useSignalEntryTimeInForce, useSignalExitTimeInForce, useSignalEntryPrice, useSignalExitPrice, name, autoSubmit, allowAnyTicker, tickers, notificationsChoice, emailsToNotify, connectionAccountId, mode);
+    return Objects.hash(hashCodeNullable(sides), sidesSwappingEnabled, sidesIsolated, ignoreExits, hashCodeNullable(assetClass), hashCodeNullable(optionType), invertPuts, hashCodeNullable(intrinsicValue), hashCodeNullable(expirationType), hashCodeNullable(expiration), hashCodeNullable(strikeCount), hashCodeNullable(strikesAway), hashCodeNullable(quantityCalculationMethod), hashCodeNullable(amountPerPosition), hashCodeNullable(riskPerPosition), hashCodeNullable(riskPercentPerPosition), hashCodeNullable(percentOfBuyingPower), hashCodeNullable(quantity), hashCodeNullable(signalQuantityMultiplier), hashCodeNullable(takeProfitValueType), hashCodeNullable(takeProfitPercent), hashCodeNullable(takeProfitAmount), hashCodeNullable(takeProfitPnlAmount), hashCodeNullable(stopLossValueType), hashCodeNullable(stopLossPercent), hashCodeNullable(stopLossAmount), hashCodeNullable(stopLossPnlAmount), allowAddToPosition, allowEntryExtendedHours, allowExitExtendedHours, hashCodeNullable(entryTrailType), hashCodeNullable(entryTrailAmount), hashCodeNullable(entryTrailPercent), hashCodeNullable(entryBidAskSpreadValueType), hashCodeNullable(entryBidAskSpreadFilter), hashCodeNullable(entryBidAskSpreadFilterPercent), useSignalEntryBidAskSpreadFilter, hashCodeNullable(entryCancelAfter), useSignalEntryCancelAfter, hashCodeNullable(entryRejectAfter), useSignalEntryRejectAfter, hashCodeNullable(exitTrailType), hashCodeNullable(exitTrailAmount), hashCodeNullable(exitTrailPercent), hashCodeNullable(exitCancelAfter), useSignalExitCancelAfter, hashCodeNullable(exitBidAskSpreadValueType), hashCodeNullable(exitBidAskSpreadFilter), hashCodeNullable(exitBidAskSpreadFilterPercent), useSignalExitBidAskSpreadFilter, hashCodeNullable(exitRejectAfter), useSignalExitRejectAfter, cancelEnabled, hashCodeNullable(cancelWaitTimeout), hashCodeNullable(exitWaitTimeout), retryFailedToPlan, hashCodeNullable(retryMaxRetries), hashCodeNullable(retryDelayMilliseconds), hashCodeNullable(retryMultiplier), hashCodeNullable(retryMaxDelayMilliseconds), tradeLockingEnabled, subtractExitQuantity, useFractionalQuantity, hashCodeNullable(timezone), allowExitOutsideTradingWindows, hashCodeNullable(entryMarketPriceType), hashCodeNullable(exitMarketPriceType), hashCodeNullable(exitBreakevenOffset), hashCodeNullable(tradingWindows), hashCodeNullable(entryOrderType), hashCodeNullable(exitOrderType), hashCodeNullable(entryTimeInForce), hashCodeNullable(exitTimeInForce), hashCodeNullable(stopLossType), useSignalSettings, useSignalContract, useSignalQuantity, useSignalTakeProfit, useSignalStopLoss, useSignalEntryOrderType, useSignalExitOrderType, useSignalEntryTimeInForce, useSignalExitTimeInForce, useSignalEntryPrice, useSignalExitPrice, hashCodeNullable(name), autoSubmit, allowAnyTicker, hashCodeNullable(tickers), hashCodeNullable(notificationsChoice), hashCodeNullable(emailsToNotify), hashCodeNullable(connectionAccountId), hashCodeNullable(mode));
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override
