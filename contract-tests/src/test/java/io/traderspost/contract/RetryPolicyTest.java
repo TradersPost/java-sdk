@@ -2,6 +2,7 @@ package io.traderspost.contract;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -167,6 +168,82 @@ class RetryPolicyTest {
 
         assertEquals(2, http.requests.size());
         assertEquals(http.requests.get(0).headers().firstValue("Idempotency-Key").get(), http.requests.get(1).headers().firstValue("Idempotency-Key").get());
+    }
+
+    @Test
+    void aWriteAnsweredWithA2xxThatCannotBeReadHasAnUnknownOutcomeAndItsKey() {
+        for (String body : new String[] {"<html>Bad gateway</html>", "{\"dry_run\":false,\"result\":{", "", "[]", "{}"}) {
+            FakeHttpClient http = new FakeHttpClient().answer(200, body);
+            TradersPostException error = assertThrows(TradersPostException.class, () -> ORDER.accept(client(http)), body);
+
+            assertTrue(error.isOutcomeUnknown(), body);
+            assertFalse(error.isRetryable(), body);
+            assertEquals(200, error.getStatus(), body);
+            assertEquals(http.requests.get(0).headers().firstValue("Idempotency-Key"), error.getIdempotencyKey(), body);
+        }
+    }
+
+    @Test
+    void aReadAnsweredWithA2xxThatCannotBeReadHasNoUnknownOutcome() {
+        TradersPostException error = assertThrows(TradersPostException.class, () -> client(new FakeHttpClient().answer(200, "<html></html>")).account().get());
+
+        assertFalse(error.isOutcomeUnknown());
+        assertEquals(Optional.empty(), error.getIdempotencyKey());
+    }
+
+    @Test
+    void anInterruptedWriteHasAnUnknownOutcomeAndItsKey() {
+        FakeHttpClient http = new FakeHttpClient().hang();
+        Thread.currentThread().interrupt();
+        TradersPostConnectionException error = assertThrows(TradersPostConnectionException.class, () -> ORDER.accept(client(http)));
+
+        assertTrue(Thread.interrupted(), "the flag is kept");
+        assertTrue(error.isOutcomeUnknown());
+        assertFalse(error.isRetryable());
+        assertEquals(http.requests.get(0).headers().firstValue("Idempotency-Key"), error.getIdempotencyKey());
+    }
+
+    @Test
+    void anErrorOrRuntimeExceptionThatCutsOffAWriteGoesOnAsItIsAndCarriesTheKeyAndTheUnknownOutcome() {
+        for (Throwable raised : new Throwable[] {new AssertionError("stop"), new java.util.concurrent.CancellationException("stop")}) {
+            FakeHttpClient http = new FakeHttpClient().raise(raised);
+            Throwable caught = assertThrows(Throwable.class, () -> ORDER.accept(client(http)));
+
+            assertSame(raised, caught);
+            TradersPostException note = (TradersPostException) caught.getSuppressed()[0];
+            assertTrue(note.isOutcomeUnknown());
+            assertFalse(note.isRetryable());
+            assertEquals(http.requests.get(0).headers().firstValue("Idempotency-Key"), note.getIdempotencyKey());
+        }
+
+        AssertionError read = new AssertionError("stop");
+        assertThrows(AssertionError.class, () -> client(new FakeHttpClient().raise(read)).account().get());
+        assertEquals(0, read.getSuppressed().length);
+    }
+
+    @Test
+    void aWriteInterruptedWhileItsBodyStallsHasAnUnknownOutcomeAndKeepsTheFlag() throws Exception {
+        FakeHttpClient http = new FakeHttpClient().stalledBody(201, true);
+        java.util.concurrent.atomic.AtomicReference<TradersPostException> failure = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicBoolean flag = new java.util.concurrent.atomic.AtomicBoolean();
+        Thread caller = new Thread(() -> {
+            try {
+                ORDER.accept(client(http));
+            } catch (TradersPostException error) {
+                failure.set(error);
+                flag.set(Thread.currentThread().isInterrupted());
+            }
+        });
+        caller.start();
+        while (caller.getState() != Thread.State.TIMED_WAITING) {
+            Thread.sleep(1);
+        }
+        caller.interrupt();
+        caller.join(30000);
+
+        assertTrue(failure.get().isOutcomeUnknown());
+        assertEquals(http.requests.get(0).headers().firstValue("Idempotency-Key"), failure.get().getIdempotencyKey());
+        assertTrue(flag.get(), "the flag is kept");
     }
 
     @Test

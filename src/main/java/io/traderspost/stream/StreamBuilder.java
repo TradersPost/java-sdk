@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  *
  * <p>The token needs {@code stream:market} for quotes and {@code stream:trading} for orders and positions. {@link #open()} makes no
  * call: the sessions are opened by the stream's own threads, so a refusal (a bad token, a missing scope, streaming not enabled for
- * the account) arrives as the {@link StreamEvent.Ended} of the endpoint.
+ * the account) arrives as the {@link StreamEvent.Ended} of the endpoint, and the stream then throws it.
  */
 public final class StreamBuilder {
     private final StreamConfig config = new StreamConfig();
@@ -97,7 +97,7 @@ public final class StreamBuilder {
 
     /**
      * Whether to connect again after {@code 4409} (a newer connection replaced this one). Off by default: two programs that both
-     * reconnect would replace each other for ever, so the endpoint ends and you decide.
+     * reconnect would replace each other for ever, so the stream raises a {@link io.traderspost.TradersPostStreamException} and you decide.
      *
      * @param reconnect true to reconnect
      * @return this builder

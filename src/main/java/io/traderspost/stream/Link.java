@@ -3,9 +3,11 @@ package io.traderspost.stream;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.traderspost.TradersPostAuthenticationException;
+import io.traderspost.TradersPostConfigurationException;
 import io.traderspost.TradersPostException;
 import io.traderspost.TradersPostNotFoundException;
 import io.traderspost.TradersPostPermissionException;
+import io.traderspost.TradersPostStreamException;
 import io.traderspost.TradersPostValidationException;
 import io.traderspost.model.StreamingEndpoint;
 import io.traderspost.model.StreamingSession;
@@ -18,8 +20,10 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -60,6 +64,13 @@ final class Link implements Runnable {
         final RuntimeException cause;
         final Duration retryAfter;
         final boolean stable;
+        /** What was thrown by an attempt that will be made again; null when a socket closed. */
+        Throwable failure;
+
+        Outcome failed(Throwable thrown) {
+            failure = thrown;
+            return this;
+        }
 
         Outcome(int code, String reason, boolean stop, RuntimeException cause, Duration retryAfter, boolean stable) {
             this.code = code;
@@ -81,10 +92,15 @@ final class Link implements Runnable {
     private final Map<String, StreamSubscription> awaiting = new HashMap<>();
     private final Map<StreamSubscription, String> serverIds = new IdentityHashMap<>();
     private final Map<StreamSubscription, Boolean> unsubscribeOnAck = new IdentityHashMap<>();
+    // What the server refused on the socket in use; the other link reads it to know whether anything is left.
+    private final Set<StreamSubscription> refused = ConcurrentHashMap.newKeySet();
+    private volatile boolean done;
     private volatile int generation;
     private int commandCounter;
     private int sent;
     private boolean hello;
+    // Some connection of this endpoint has said hello.
+    private boolean greeted;
     private Long goodbyeReconnectMs;
     private Instant lastSeen;
     private Instant nextPing;
@@ -125,6 +141,11 @@ final class Link implements Runnable {
         }
     }
 
+    /** Whether a subscription here is accepted or waiting for its answer. */
+    boolean isLive() {
+        return !done && subscriptions().stream().anyMatch(held -> !refused.contains(held));
+    }
+
     void wake() {
         inbox.offer(new In(WAKE, -1, null, 0, null));
     }
@@ -146,17 +167,22 @@ final class Link implements Runnable {
                 }
                 if (outcome.stop) {
                     owner.deliver(new StreamEvent.Ended(endpoint, outcome.code, outcome.reason, outcome.cause), this::keepAlive);
+                    // Only an idle close has no cause: every other stop is an error, and ends the whole stream.
+                    if (outcome.cause != null) {
+                        owner.fail(outcome.cause);
+                    }
                     return;
                 }
                 attempt = outcome.stable ? 1 : attempt + 1;
                 Duration delay = delay(outcome, attempt - 1);
                 Instant until = config.clock.now().plus(delay);
-                owner.deliver(new StreamEvent.Reconnecting(endpoint, attempt, delay, outcome.code, outcome.reason), this::keepAlive);
+                owner.deliver(new StreamEvent.Reconnecting(endpoint, attempt, delay, outcome.code, outcome.reason, outcome.failure), this::keepAlive);
                 if (!sleep(until)) {
                     return;
                 }
             }
         } finally {
+            done = true;
             owner.linkDone();
         }
     }
@@ -173,11 +199,14 @@ final class Link implements Runnable {
             goodbyeReconnectMs = null;
             return Duration.ofMillis(millis);
         }
-        if (outcome.retryAfter != null) {
-            return outcome.retryAfter;
-        }
         long base = config.backoffBase.toMillis() * (1L << Math.min(Math.max(attempt, 0), 20));
-        return Duration.ofMillis(Math.min(config.backoffMax.toMillis(), base) + (long) (config.random.getAsDouble() * config.jitter.toMillis()));
+        Duration backoff = Duration.ofMillis(Math.min(config.backoffMax.toMillis(), base) + (long) (config.random.getAsDouble() * config.jitter.toMillis()));
+        if (outcome.retryAfter == null) {
+            return backoff;
+        }
+        // What the server asked can only make the wait longer: one that keeps saying 1 s is not asked again every second.
+        Duration asked = outcome.retryAfter.compareTo(StreamConfig.LONGEST_RETRY_AFTER) > 0 ? StreamConfig.LONGEST_RETRY_AFTER : outcome.retryAfter;
+        return asked.compareTo(backoff) > 0 ? asked : backoff;
     }
 
     /** Waits until then (the delay was counted from before the event was handed over); false when the stream was closed meanwhile. */
@@ -203,19 +232,21 @@ final class Link implements Runnable {
         } catch (TradersPostAuthenticationException | TradersPostPermissionException | TradersPostValidationException | TradersPostNotFoundException fatal) {
             return new Outcome(0, "The session was refused: " + fatal.getMessage(), true, fatal, null, false);
         } catch (TradersPostException failure) {
-            if (cannotBeFixedByWaiting(failure.getStatus())) {
+            // A client that cannot make its first call (a token provider that fails) is not fixed by waiting; once the stream has
+            // connected, the provider is asked again with the back-off.
+            if (cannotBeFixedByWaiting(failure.getStatus()) || failure instanceof TradersPostConfigurationException && !greeted) {
                 return new Outcome(0, "The session was refused: " + failure.getMessage(), true, failure, null, false);
             }
-            return new Outcome(0, "The session could not be opened (" + failure.getClass().getSimpleName() + ").", false, null, failure.getRetryAfter().orElse(null), false);
+            return new Outcome(0, "The session could not be opened (" + failure.getClass().getSimpleName() + ").", false, null, failure.getRetryAfter().orElse(null), false).failed(failure);
         } catch (RuntimeException failure) {
-            return new Outcome(0, "The session could not be opened (" + failure.getClass().getSimpleName() + ").", false, null, null, false);
+            return new Outcome(0, "The session could not be opened (" + failure.getClass().getSimpleName() + ").", false, null, null, false).failed(failure);
         }
         StreamingEndpoint target = endpoint == StreamEndpoint.MARKET ? session.getEndpoints().getMarket() : session.getEndpoints().getTrading();
         if (target == null) {
             String reason = endpoint == StreamEndpoint.TRADING
                 ? "The session has no trading endpoint: the token lacks the stream:trading scope, or none of its accounts carries orders and positions (TradersPost Paper carries quotes only; a broker's own paper account streams orders). Poll the orders and positions over REST."
                 : "The session has no market endpoint: the token lacks the stream:market scope.";
-            return new Outcome(0, reason, true, null, null, false);
+            return new Outcome(0, reason, true, new TradersPostStreamException(reason, endpoint, 0), null, false);
         }
         int mine = ++generation;
         inbox.clear();
@@ -227,20 +258,21 @@ final class Link implements Runnable {
             // once, and so does a second refusal in a row, whatever its status (the count starts again after a connection that reached hello).
             int status = refused.getStatus();
             boolean fatal = cannotBeFixedByWaiting(status) && status != 401;
-            boolean again = refusals > 0 && status >= 400 && status < 500;
+            boolean again = refusals > 0 && cannotBeFixedByWaiting(status);
             if (status == 401) {
                 refusals++;
             }
             if (fatal || again) {
-                return new Outcome(0, refused.getMessage(), true, null, null, false);
+                return new Outcome(0, refused.getMessage(), true, new TradersPostStreamException(refused.getMessage(), endpoint, status, refused), null, false);
             }
-            return new Outcome(0, refused.getMessage(), false, null, refused.getRetryAfter(), false);
+            return new Outcome(0, refused.getMessage(), false, null, refused.getRetryAfter(), false).failed(refused);
         } catch (IOException | RuntimeException failure) {
-            return new Outcome(0, "Could not connect (" + failure.getClass().getSimpleName() + ").", false, null, null, false);
+            return new Outcome(0, "Could not connect (" + failure.getClass().getSimpleName() + ").", false, null, null, false).failed(failure);
         }
         if (!session.getSubprotocol().equals(connection.getSubprotocol())) {
             connection.abort();
-            return new Outcome(0, "The server did not choose the subprotocol " + session.getSubprotocol() + ".", true, null, null, false);
+            String mismatch = "The server did not choose the subprotocol " + session.getSubprotocol() + ".";
+            return new Outcome(0, mismatch, true, new TradersPostStreamException(mismatch, endpoint, 0), null, false);
         }
         return serve(connection, mine);
     }
@@ -285,6 +317,7 @@ final class Link implements Runnable {
         awaiting.clear();
         serverIds.clear();
         unsubscribeOnAck.clear();
+        refused.clear();
         goodbyeReconnectMs = null;
         while (true) {
             if (owner.isClosing()) {
@@ -313,7 +346,11 @@ final class Link implements Runnable {
             // The next message is released before this one is handed over, so the JDK is never kept waiting on a slow consumer while its
             // socket has news (it can miss that the peer went away then); the read-ahead is one message.
             connection.request();
-            handle(connection, item.text);
+            Outcome end = handle(connection, item.text);
+            if (end != null) {
+                closeGracefully(connection, mine);
+                return end;
+            }
         }
     }
 
@@ -362,7 +399,9 @@ final class Link implements Runnable {
             if (cannotBeFixedByWaiting(failed.getStatus())) {
                 renewAt = null;
             } else if (failed.getRetryAfter().isPresent()) {
-                Instant asked = config.clock.now().plus(failed.getRetryAfter().get());
+                Duration longest = StreamConfig.LONGEST_RETRY_AFTER;
+                Duration waits = failed.getRetryAfter().get();
+                Instant asked = config.clock.now().plus(waits.compareTo(longest) > 0 ? longest : waits);
                 renewAt = renewAt == null || renewAt.isBefore(asked) ? asked : renewAt;
             }
             // Otherwise the socket ends with its session and the loop connects again; the next try waits longer than the last.
@@ -371,10 +410,12 @@ final class Link implements Runnable {
         }
     }
 
-    private void handle(WebSocketConnector.Connection connection, String text) throws InterruptedException {
+    /** Hands a message over; answers how the stream ends when this one ends it, else null. */
+    private Outcome handle(WebSocketConnector.Connection connection, String text) throws InterruptedException {
         StreamEvent event = StreamParser.parse(endpoint, text);
         if (event instanceof StreamEvent.Hello) {
             hello = true;
+            greeted = true;
             refusals = 0;
             renewAt = renewTime(((StreamEvent.Hello) event).getExpiresAt());
             sendNewSubscriptions(connection);
@@ -389,9 +430,10 @@ final class Link implements Runnable {
                 }
             }
         } else if (event instanceof StreamEvent.ErrorMessage && ((StreamEvent.ErrorMessage) event).getId() != null) {
-            StreamSubscription refused = awaiting.remove(((StreamEvent.ErrorMessage) event).getId());
-            if (refused != null) {
-                unsubscribeOnAck.remove(refused);
+            StreamEvent.ErrorMessage error = (StreamEvent.ErrorMessage) event;
+            StreamSubscription asked = awaiting.remove(error.getId());
+            if (asked != null) {
+                return refuse(error, asked, unsubscribeOnAck.remove(asked) != null);
             }
         } else if (event.getType().equals(StreamMessageType.REAUTHORIZED)) {
             renewAt = renewTime(((StreamEvent.Acknowledgement) event).getExpiresAt());
@@ -400,14 +442,35 @@ final class Link implements Runnable {
             goodbyeReconnectMs = ((StreamEvent.Goodbye) event).getReconnectAfterMs();
         }
         owner.deliver(event, this::keepAlive);
+        return null;
+    }
+
+    /** A refused subscribe: a message while anything else is live, and the end of the stream when nothing is. */
+    private Outcome refuse(StreamEvent.ErrorMessage error, StreamSubscription asked, boolean withdrawn) {
+        refused.add(asked);
+        StreamEvent.ErrorMessage named = error.refusing(asked);
+        owner.deliver(named, this::keepAlive);
+        // One the caller has withdrawn since is no reason to end anything.
+        if (withdrawn || owner.isLive()) {
+            return null;
+        }
+        String message = "The server refused the " + asked.describe() + " subscription (" + named.getCode() + "): " + named.getMessage();
+        return new Outcome(0, message, true, new TradersPostStreamException(message, endpoint, named.getCode(), asked), null, true);
     }
 
     private Instant renewTime(java.time.OffsetDateTime expiresAt) {
         if (expiresAt == null) {
             return null;
         }
-        Instant at = expiresAt.toInstant().minus(config.renewLead);
-        return at.isBefore(config.clock.now()) ? config.clock.now() : at;
+        // The lead ahead of the end, but never sooner than half the time left or ten seconds from now: a session that lasts less than
+        // the lead (or a client clock that runs ahead) must not be renewed in a loop.
+        Instant now = config.clock.now();
+        Duration left = Duration.between(now, expiresAt.toInstant());
+        Duration wait = left.minus(config.renewLead);
+        if (wait.compareTo(left.dividedBy(2)) < 0) {
+            wait = left.dividedBy(2);
+        }
+        return now.plus(wait.compareTo(StreamConfig.MINIMUM_RENEW_WAIT) < 0 ? StreamConfig.MINIMUM_RENEW_WAIT : wait);
     }
 
     private void sendNewSubscriptions(WebSocketConnector.Connection connection) {
@@ -484,25 +547,36 @@ final class Link implements Runnable {
         Instant until = config.clock.now().plus(config.closeTimeout);
         while (config.clock.now().isBefore(until)) {
             In item = config.clock.poll(inbox, Duration.between(config.clock.now(), until));
-            if (item != null && item.generation == mine && (item.kind == CLOSED || item.kind == FAILED)) {
-                return new Outcome(1000, "Closed.", true, null, null, true);
+            if (item != null && item.generation == mine) {
+                if (item.kind == CLOSED || item.kind == FAILED) {
+                    return new Outcome(1000, "Closed.", true, null, null, true);
+                }
+                // A message that was on its way: the server's answer to the close is behind it.
+                if (item.kind == TEXT) {
+                    connection.request();
+                }
             }
         }
         connection.abort();
         return new Outcome(1000, "Closed.", true, null, null, true);
     }
 
+    /** A close that ends the whole stream: the reader is thrown this after the {@code Ended} event. */
+    private Outcome failed(int code, String message, boolean stable) {
+        return new Outcome(code, message, true, new TradersPostStreamException(message, endpoint, code), null, stable);
+    }
+
     /** What a close code means: which end the stream for good, and which are reconnected. */
     private Outcome ended(int code, String reason, Instant opened) {
         boolean stable = Duration.between(opened, config.clock.now()).compareTo(config.stableAfter) >= 0;
         if (code == 4403 || code == 4400) {
-            return new Outcome(code, code == 4403 ? "Access was removed (4403)." : "The server refused a message of the client (4400): this is a bug to report.", true, null, null, stable);
+            return failed(code, code == 4403 ? "Access was removed (4403)." : "The server refused a message of the client (4400): this is a bug to report.", stable);
         }
         if (code == 4410) {
             return new Outcome(code, "The connection was idle (4410): connect again when there is something to watch.", true, null, null, stable);
         }
         if (code == 4409 && !config.reconnectWhenReplaced) {
-            return new Outcome(code, "A newer connection replaced this one (4409).", true, null, null, stable);
+            return failed(code, "A newer connection replaced this one (4409).", stable);
         }
         return new Outcome(code, reason, false, null, null, stable);
     }

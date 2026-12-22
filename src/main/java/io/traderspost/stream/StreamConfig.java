@@ -36,6 +36,11 @@ final class StreamConfig {
     /** No reconnect, whatever the server or the settings say, comes sooner than this after the last: there is no tight loop. */
     static final Duration MINIMUM_WAIT = Duration.ofSeconds(1);
 
+    /** The soonest a session is renewed after it starts or is renewed. */
+    static final Duration MINIMUM_RENEW_WAIT = Duration.ofSeconds(10);
+    /** A {@code Retry-After} is honoured up to this (one hour): a hostile one of ten years must not stall the stream. */
+    static final Duration LONGEST_RETRY_AFTER = Duration.ofHours(1);
+
     /** A ticket is shared with the other endpoint only while it has at least this long to live. */
     private static final Duration TICKET_MARGIN = Duration.ofSeconds(10);
 

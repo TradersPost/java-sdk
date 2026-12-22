@@ -29,6 +29,10 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -51,8 +55,7 @@ public class LockConnectionsInput {
   private LockDuration duration;
 
   public static final String JSON_PROPERTY_UNTIL = "until";
-  @javax.annotation.Nullable
-  private OffsetDateTime until;
+  private JsonNullable<OffsetDateTime> until = JsonNullable.<OffsetDateTime>undefined();
 
   public LockConnectionsInput() { 
   }
@@ -114,7 +117,7 @@ public class LockConnectionsInput {
 
 
   public LockConnectionsInput until(@javax.annotation.Nullable OffsetDateTime until) {
-    this.until = until;
+    this.until = JsonNullable.<OffsetDateTime>of(until);
     return this;
   }
 
@@ -123,17 +126,25 @@ public class LockConnectionsInput {
    * @return until
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_UNTIL, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public OffsetDateTime getUntil() {
-    return until;
+        return until.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_UNTIL, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setUntil(@javax.annotation.Nullable OffsetDateTime until) {
+
+  public JsonNullable<OffsetDateTime> getUntil_JsonNullable() {
+    return until;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_UNTIL)
+  public void setUntil_JsonNullable(JsonNullable<OffsetDateTime> until) {
     this.until = until;
+  }
+
+  public void setUntil(@javax.annotation.Nullable OffsetDateTime until) {
+    this.until = JsonNullable.<OffsetDateTime>of(until);
   }
 
 
@@ -151,12 +162,23 @@ public class LockConnectionsInput {
     LockConnectionsInput lockConnectionsInput = (LockConnectionsInput) o;
     return Objects.equals(this.ids, lockConnectionsInput.ids) &&
         Objects.equals(this.duration, lockConnectionsInput.duration) &&
-        Objects.equals(this.until, lockConnectionsInput.until);
+        equalsNullable(this.until, lockConnectionsInput.until);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(ids, duration, until);
+    return Objects.hash(ids, duration, hashCodeNullable(until));
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override

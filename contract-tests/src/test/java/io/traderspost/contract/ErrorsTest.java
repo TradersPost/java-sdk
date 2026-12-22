@@ -193,6 +193,6 @@ class ErrorsTest {
     @Test
     void aFailureBeforeTheRequestWasSentIsNotUnknown() {
         assertEquals("true/false", advice(WRITE, new FakeHttpClient().fail(new ConnectException("refused"))));
-        assertEquals("false/false", advice(WRITE, new FakeHttpClient().fail(new javax.net.ssl.SSLException("handshake"))));
+        assertEquals("false/false", advice(WRITE, new FakeHttpClient().fail(new javax.net.ssl.SSLHandshakeException("handshake"))));
     }
 }

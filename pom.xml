@@ -5,7 +5,7 @@
     <artifactId>traderspost-sdk</artifactId>
     <packaging>jar</packaging>
     <name>traderspost-sdk</name>
-    <version>0.3.1</version>
+    <version>0.4.0</version>
     <url>https://github.com/TradersPost/traderspost-java-sdk</url>
     <description>The TradersPost API client for Java.</description>
     <scm>
@@ -217,6 +217,11 @@
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
             <version>${jackson-version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openapitools</groupId>
+            <artifactId>jackson-databind-nullable</artifactId>
+            <version>0.2.6</version>
         </dependency>
 
         <!-- @Nullable annotation -->

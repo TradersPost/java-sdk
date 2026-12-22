@@ -27,6 +27,10 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import io.traderspost.model.SignalPayload;
 import io.traderspost.model.SignalSource;
 import java.util.Arrays;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -41,12 +45,10 @@ import io.traderspost.internal.ApiClient;
 })
 public class BuildSignalInput {
   public static final String JSON_PROPERTY_STRATEGY_ID = "strategy_id";
-  @javax.annotation.Nullable
-  private String strategyId;
+  private JsonNullable<String> strategyId = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_SOURCE = "source";
-  @javax.annotation.Nullable
-  private SignalSource source;
+  private JsonNullable<SignalSource> source = JsonNullable.<SignalSource>undefined();
 
   public static final String JSON_PROPERTY_PAYLOAD = "payload";
   @javax.annotation.Nonnull
@@ -56,7 +58,7 @@ public class BuildSignalInput {
   }
 
   public BuildSignalInput strategyId(@javax.annotation.Nullable String strategyId) {
-    this.strategyId = strategyId;
+    this.strategyId = JsonNullable.<String>of(strategyId);
     return this;
   }
 
@@ -65,22 +67,30 @@ public class BuildSignalInput {
    * @return strategyId
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_STRATEGY_ID, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getStrategyId() {
-    return strategyId;
+        return strategyId.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_STRATEGY_ID, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStrategyId(@javax.annotation.Nullable String strategyId) {
+
+  public JsonNullable<String> getStrategyId_JsonNullable() {
+    return strategyId;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_STRATEGY_ID)
+  public void setStrategyId_JsonNullable(JsonNullable<String> strategyId) {
     this.strategyId = strategyId;
+  }
+
+  public void setStrategyId(@javax.annotation.Nullable String strategyId) {
+    this.strategyId = JsonNullable.<String>of(strategyId);
   }
 
 
   public BuildSignalInput source(@javax.annotation.Nullable SignalSource source) {
-    this.source = source;
+    this.source = JsonNullable.<SignalSource>of(source);
     return this;
   }
 
@@ -89,17 +99,25 @@ public class BuildSignalInput {
    * @return source
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_SOURCE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public SignalSource getSource() {
-    return source;
+        return source.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_SOURCE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSource(@javax.annotation.Nullable SignalSource source) {
+
+  public JsonNullable<SignalSource> getSource_JsonNullable() {
+    return source;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_SOURCE)
+  public void setSource_JsonNullable(JsonNullable<SignalSource> source) {
     this.source = source;
+  }
+
+  public void setSource(@javax.annotation.Nullable SignalSource source) {
+    this.source = JsonNullable.<SignalSource>of(source);
   }
 
 
@@ -139,14 +157,25 @@ public class BuildSignalInput {
       return false;
     }
     BuildSignalInput buildSignalInput = (BuildSignalInput) o;
-    return Objects.equals(this.strategyId, buildSignalInput.strategyId) &&
-        Objects.equals(this.source, buildSignalInput.source) &&
+    return equalsNullable(this.strategyId, buildSignalInput.strategyId) &&
+        equalsNullable(this.source, buildSignalInput.source) &&
         Objects.equals(this.payload, buildSignalInput.payload);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(strategyId, source, payload);
+    return Objects.hash(hashCodeNullable(strategyId), hashCodeNullable(source), payload);
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override

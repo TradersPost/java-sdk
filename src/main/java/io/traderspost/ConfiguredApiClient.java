@@ -1,12 +1,17 @@
 package io.traderspost;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.traderspost.internal.ApiClient;
+import io.traderspost.model.CreateOrderInput;
+import io.traderspost.model.ModifyOrderInput;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Iterator;
+import java.util.function.Supplier;
 
 /**
  * The generated {@link ApiClient} set up for this SDK: the token, the User-Agent, the timeout, and one {@link GuardedHttpClient}
@@ -29,7 +34,32 @@ final class ConfiguredApiClient extends ApiClient {
 
         @Override
         public byte[] writeValueAsBytes(Object value) throws JsonProcessingException {
-            return value == null ? "{}".getBytes(StandardCharsets.UTF_8) : super.writeValueAsBytes(value);
+            if (value == null) {
+                return "{}".getBytes(StandardCharsets.UTF_8);
+            }
+            if (value instanceof CreateOrderInput || value instanceof ModifyOrderInput) {
+                // Null says nothing in an order: a member set to null and one left out are the same order, so a repeat with its
+                // idempotency key sends the same bytes. (In a strategy setting null does say something: it clears the setting.)
+                JsonNode order = valueToTree(value);
+                dropNulls(order);
+
+                return super.writeValueAsBytes(order);
+            }
+
+            return super.writeValueAsBytes(value);
+        }
+
+        private static void dropNulls(JsonNode node) {
+            if (node.isObject()) {
+                for (Iterator<JsonNode> members = node.elements(); members.hasNext(); ) {
+                    JsonNode member = members.next();
+                    if (member.isNull()) {
+                        members.remove();
+                    } else {
+                        dropNulls(member);
+                    }
+                }
+            }
         }
     }
 
@@ -37,13 +67,14 @@ final class ConfiguredApiClient extends ApiClient {
     private final HttpClient owned;
     private final HttpClient base;
 
-    ConfiguredApiClient(String token, String baseUrl, String userAgent, Duration timeout, HttpClient httpClient) {
+    ConfiguredApiClient(Supplier<String> tokens, String baseUrl, String userAgent, Duration timeout, HttpClient httpClient) {
         super();
         updateBaseUri(baseUrl.replaceAll("/+$", ""));
         setObjectMapper(new BodyMapper(createDefaultObjectMapper()));
         setReadTimeout(timeout);
         setRequestInterceptor(request -> {
-            request.header("Authorization", "Bearer " + token).header("User-Agent", userAgent);
+            // Asked for here, before anything is sent: a failure is thrown to the caller, and no write is left unknown.
+            request.header("Authorization", "Bearer " + tokens.get()).header("User-Agent", userAgent);
             RequestOptions options = CallContext.current();
             if (options != null) {
                 options.getHeaders().forEach(request::setHeader);
@@ -67,7 +98,40 @@ final class ConfiguredApiClient extends ApiClient {
             throw new TradersPostConfigurationException("No TradersPost API token: pass one to the client (builder().token(...)) or set the "
                 + TradersPostClient.TOKEN_ENVIRONMENT_VARIABLE + " environment variable.");
         }
-        return token.trim();
+        return sendable(token.trim(), "The token cannot be sent in a header: nothing was sent.");
+    }
+
+    /** The token, refused without showing it when it cannot be a header value: the JDK quotes the value it refuses. */
+    private static String sendable(String token, String refusal) {
+        if (!token.chars().allMatch(c -> c >= 0x20 && c < 0x7f)) {
+            throw new TradersPostConfigurationException(refusal);
+        }
+        return token;
+    }
+
+    /** The token of each request: the fixed one, or what the caller's provider answers then. Exactly one of the two. */
+    static Supplier<String> tokens(String given, Supplier<String> provider) {
+        if (provider == null) {
+            String fixed = token(given);
+            return () -> fixed;
+        }
+        if (given != null) {
+            throw new TradersPostConfigurationException("Pass either a token or a token provider to the client, not both.");
+        }
+        return () -> provided(provider);
+    }
+
+    private static String provided(Supplier<String> provider) {
+        String token;
+        try {
+            token = provider.get();
+        } catch (RuntimeException failure) {
+            throw new TradersPostConfigurationException("The token provider failed (" + failure.getClass().getSimpleName() + "): nothing was sent.", failure);
+        }
+        if (token == null || token.trim().isEmpty()) {
+            throw new TradersPostConfigurationException("The token provider gave no token: nothing was sent.");
+        }
+        return sendable(token.trim(), "The token provider gave a value that cannot be sent in a header: nothing was sent.");
     }
 
     /** The address to use: the one given, else production (never an environment variable: a stray one could send a trading token elsewhere); it must be an http(s) URL with a host. */

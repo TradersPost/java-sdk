@@ -9,8 +9,14 @@ public final class StreamPosition {
     private final String averageEntryPrice;
     private final String unrealizedPl;
     private final String marketValue;
+    private final String currentPrice;
+    private final String underlyingSymbol;
+    private final String strikePrice;
+    private final String optionType;
+    private final String expirationDate;
 
-    StreamPosition(String symbol, String assetClass, String side, String quantity, String averageEntryPrice, String unrealizedPl, String marketValue) {
+    StreamPosition(String symbol, String assetClass, String side, String quantity, String averageEntryPrice, String unrealizedPl, String marketValue,
+            String currentPrice, String underlyingSymbol, String strikePrice, String optionType, String expirationDate) {
         this.symbol = symbol;
         this.assetClass = assetClass;
         this.side = side;
@@ -18,6 +24,11 @@ public final class StreamPosition {
         this.averageEntryPrice = averageEntryPrice;
         this.unrealizedPl = unrealizedPl;
         this.marketValue = marketValue;
+        this.currentPrice = currentPrice;
+        this.underlyingSymbol = underlyingSymbol;
+        this.strikePrice = strikePrice;
+        this.optionType = optionType;
+        this.expirationDate = expirationDate;
     }
 
     /**
@@ -81,6 +92,51 @@ public final class StreamPosition {
      */
     public String getMarketValue() {
         return marketValue;
+    }
+
+    /**
+     * The price of one unit at the broker, null when the broker gives none.
+     *
+     * @return a decimal string
+     */
+    public String getCurrentPrice() {
+        return currentPrice;
+    }
+
+    /**
+     * The symbol an option is on, null when the position is not an option.
+     *
+     * @return the symbol
+     */
+    public String getUnderlyingSymbol() {
+        return underlyingSymbol;
+    }
+
+    /**
+     * The strike price of an option, null when the position is not an option.
+     *
+     * @return a decimal string
+     */
+    public String getStrikePrice() {
+        return strikePrice;
+    }
+
+    /**
+     * {@code call} or {@code put}, null when the position is not an option.
+     *
+     * @return the option type
+     */
+    public String getOptionType() {
+        return optionType;
+    }
+
+    /**
+     * The expiration day of an option, null when the position is not an option.
+     *
+     * @return a YYYY-MM-DD day
+     */
+    public String getExpirationDate() {
+        return expirationDate;
     }
 
     @Override

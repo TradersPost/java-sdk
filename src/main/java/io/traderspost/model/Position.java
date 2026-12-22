@@ -25,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.traderspost.model.AssetClass;
+import io.traderspost.model.OptionType;
 import io.traderspost.model.PositionSide;
 import java.util.Arrays;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -40,8 +41,13 @@ import io.traderspost.internal.ApiClient;
   Position.JSON_PROPERTY_SIDE,
   Position.JSON_PROPERTY_QUANTITY,
   Position.JSON_PROPERTY_AVERAGE_ENTRY_PRICE,
+  Position.JSON_PROPERTY_CURRENT_PRICE,
   Position.JSON_PROPERTY_UNREALIZED_PL,
-  Position.JSON_PROPERTY_MARKET_VALUE
+  Position.JSON_PROPERTY_MARKET_VALUE,
+  Position.JSON_PROPERTY_UNDERLYING_SYMBOL,
+  Position.JSON_PROPERTY_STRIKE_PRICE,
+  Position.JSON_PROPERTY_OPTION_TYPE,
+  Position.JSON_PROPERTY_EXPIRATION_DATE
 })
 public class Position {
   public static final String JSON_PROPERTY_SYMBOL = "symbol";
@@ -64,6 +70,10 @@ public class Position {
   @javax.annotation.Nonnull
   private String averageEntryPrice;
 
+  public static final String JSON_PROPERTY_CURRENT_PRICE = "current_price";
+  @javax.annotation.Nullable
+  private String currentPrice;
+
   public static final String JSON_PROPERTY_UNREALIZED_PL = "unrealized_pl";
   @javax.annotation.Nonnull
   private String unrealizedPl;
@@ -71,6 +81,22 @@ public class Position {
   public static final String JSON_PROPERTY_MARKET_VALUE = "market_value";
   @javax.annotation.Nonnull
   private String marketValue;
+
+  public static final String JSON_PROPERTY_UNDERLYING_SYMBOL = "underlying_symbol";
+  @javax.annotation.Nullable
+  private String underlyingSymbol;
+
+  public static final String JSON_PROPERTY_STRIKE_PRICE = "strike_price";
+  @javax.annotation.Nullable
+  private String strikePrice;
+
+  public static final String JSON_PROPERTY_OPTION_TYPE = "option_type";
+  @javax.annotation.Nullable
+  private OptionType optionType;
+
+  public static final String JSON_PROPERTY_EXPIRATION_DATE = "expiration_date";
+  @javax.annotation.Nullable
+  private String expirationDate;
 
   public Position() { 
   }
@@ -195,6 +221,30 @@ public class Position {
   }
 
 
+  public Position currentPrice(@javax.annotation.Nullable String currentPrice) {
+    this.currentPrice = currentPrice;
+    return this;
+  }
+
+  /**
+   * The price of one unit at the broker when the position was read. Null when the broker gives none. A decimal string.
+   * @return currentPrice
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_CURRENT_PRICE, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getCurrentPrice() {
+    return currentPrice;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_CURRENT_PRICE, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCurrentPrice(@javax.annotation.Nullable String currentPrice) {
+    this.currentPrice = currentPrice;
+  }
+
+
   public Position unrealizedPl(@javax.annotation.Nonnull String unrealizedPl) {
     this.unrealizedPl = unrealizedPl;
     return this;
@@ -243,6 +293,102 @@ public class Position {
   }
 
 
+  public Position underlyingSymbol(@javax.annotation.Nullable String underlyingSymbol) {
+    this.underlyingSymbol = underlyingSymbol;
+    return this;
+  }
+
+  /**
+   * The symbol of the instrument an option is on. Null for a position that is not an option.
+   * @return underlyingSymbol
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_UNDERLYING_SYMBOL, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getUnderlyingSymbol() {
+    return underlyingSymbol;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_UNDERLYING_SYMBOL, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setUnderlyingSymbol(@javax.annotation.Nullable String underlyingSymbol) {
+    this.underlyingSymbol = underlyingSymbol;
+  }
+
+
+  public Position strikePrice(@javax.annotation.Nullable String strikePrice) {
+    this.strikePrice = strikePrice;
+    return this;
+  }
+
+  /**
+   * The strike price of an option. A decimal string. Null for a position that is not an option.
+   * @return strikePrice
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_STRIKE_PRICE, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getStrikePrice() {
+    return strikePrice;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_STRIKE_PRICE, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setStrikePrice(@javax.annotation.Nullable String strikePrice) {
+    this.strikePrice = strikePrice;
+  }
+
+
+  public Position optionType(@javax.annotation.Nullable OptionType optionType) {
+    this.optionType = optionType;
+    return this;
+  }
+
+  /**
+   * call or put, for an option. Null otherwise.
+   * @return optionType
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_OPTION_TYPE, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public OptionType getOptionType() {
+    return optionType;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_OPTION_TYPE, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setOptionType(@javax.annotation.Nullable OptionType optionType) {
+    this.optionType = optionType;
+  }
+
+
+  public Position expirationDate(@javax.annotation.Nullable String expirationDate) {
+    this.expirationDate = expirationDate;
+    return this;
+  }
+
+  /**
+   * The expiration day of an option, as YYYY-MM-DD. Null for a position that is not an option.
+   * @return expirationDate
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_EXPIRATION_DATE, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getExpirationDate() {
+    return expirationDate;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_EXPIRATION_DATE, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setExpirationDate(@javax.annotation.Nullable String expirationDate) {
+    this.expirationDate = expirationDate;
+  }
+
+
   /**
    * Return true if this Position object is equal to o.
    */
@@ -260,13 +406,18 @@ public class Position {
         Objects.equals(this.side, position.side) &&
         Objects.equals(this.quantity, position.quantity) &&
         Objects.equals(this.averageEntryPrice, position.averageEntryPrice) &&
+        Objects.equals(this.currentPrice, position.currentPrice) &&
         Objects.equals(this.unrealizedPl, position.unrealizedPl) &&
-        Objects.equals(this.marketValue, position.marketValue);
+        Objects.equals(this.marketValue, position.marketValue) &&
+        Objects.equals(this.underlyingSymbol, position.underlyingSymbol) &&
+        Objects.equals(this.strikePrice, position.strikePrice) &&
+        Objects.equals(this.optionType, position.optionType) &&
+        Objects.equals(this.expirationDate, position.expirationDate);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(symbol, assetClass, side, quantity, averageEntryPrice, unrealizedPl, marketValue);
+    return Objects.hash(symbol, assetClass, side, quantity, averageEntryPrice, currentPrice, unrealizedPl, marketValue, underlyingSymbol, strikePrice, optionType, expirationDate);
   }
 
   @Override
@@ -293,12 +444,32 @@ public class Position {
       sb.append(separator).append("averageEntryPrice=").append(averageEntryPrice);
       separator = ", ";
     }
+    if (currentPrice != null) {
+      sb.append(separator).append("currentPrice=").append(currentPrice);
+      separator = ", ";
+    }
     if (unrealizedPl != null) {
       sb.append(separator).append("unrealizedPl=").append(unrealizedPl);
       separator = ", ";
     }
     if (marketValue != null) {
       sb.append(separator).append("marketValue=").append(marketValue);
+      separator = ", ";
+    }
+    if (underlyingSymbol != null) {
+      sb.append(separator).append("underlyingSymbol=").append(underlyingSymbol);
+      separator = ", ";
+    }
+    if (strikePrice != null) {
+      sb.append(separator).append("strikePrice=").append(strikePrice);
+      separator = ", ";
+    }
+    if (optionType != null) {
+      sb.append(separator).append("optionType=").append(optionType);
+      separator = ", ";
+    }
+    if (expirationDate != null) {
+      sb.append(separator).append("expirationDate=").append(expirationDate);
       separator = ", ";
     }
     return sb.append(")").toString();
@@ -361,6 +532,11 @@ public class Position {
       joiner.add(String.format(java.util.Locale.ROOT, "%saverage_entry_price%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAverageEntryPrice()))));
     }
 
+    // add `current_price` to the URL query string
+    if (getCurrentPrice() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%scurrent_price%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCurrentPrice()))));
+    }
+
     // add `unrealized_pl` to the URL query string
     if (getUnrealizedPl() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sunrealized_pl%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnrealizedPl()))));
@@ -369,6 +545,26 @@ public class Position {
     // add `market_value` to the URL query string
     if (getMarketValue() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%smarket_value%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMarketValue()))));
+    }
+
+    // add `underlying_symbol` to the URL query string
+    if (getUnderlyingSymbol() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sunderlying_symbol%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnderlyingSymbol()))));
+    }
+
+    // add `strike_price` to the URL query string
+    if (getStrikePrice() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sstrike_price%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStrikePrice()))));
+    }
+
+    // add `option_type` to the URL query string
+    if (getOptionType() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%soption_type%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getOptionType()))));
+    }
+
+    // add `expiration_date` to the URL query string
+    if (getExpirationDate() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sexpiration_date%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getExpirationDate()))));
     }
 
     return joiner.toString();

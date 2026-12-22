@@ -14,4 +14,8 @@ public final class TestExceptions {
     public static TradersPostException authentication() {
         return new TradersPostAuthenticationException(401, "unauthenticated", "no", null, null, null, null, null);
     }
+
+    public static TradersPostException configuration() {
+        return new io.traderspost.TradersPostConfigurationException("The token provider failed.");
+    }
 }

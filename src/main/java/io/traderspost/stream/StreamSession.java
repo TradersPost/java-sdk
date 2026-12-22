@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * A running stream: one socket on each endpoint you subscribed to, kept open for as long as you hold it. Read the events in a loop,
@@ -30,9 +31,20 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>What the client does for you, per socket: opens a new session for every connection (a ticket works once), waits for
  * {@code hello}, subscribes (again after every reconnect), pings every 20 seconds and reconnects after 60 seconds of silence, renews
  * the session before it ends without dropping the stream, and reconnects with a back-off (at least the base, 1 s, whatever the server asks)
- * that honours {@code goodbye} and {@code Retry-After}; the market and trading endpoints share the session a reconnect opens, and a
- * refusal that waiting cannot fix (a 4xx other than 408 and 429) ends the endpoint instead of looping, except a 401 on the handshake, which is tried once more with a new session. {@code 4403}, {@code 4400}, {@code 4410} and (unless asked otherwise) {@code 4409} end that endpoint with a
- * {@link StreamEvent.Ended}; the iteration ends when every endpoint has ended or the stream is closed.
+ * that honours {@code goodbye} and {@code Retry-After}; the market and trading endpoints share the session a reconnect opens.
+ *
+ * <p>{@code 4410} (idle) ends that endpoint with a {@link StreamEvent.Ended}; the iteration ends when every endpoint has ended or the
+ * stream is closed.
+ *
+ * <p>Everything else that reconnecting cannot fix ends the whole stream: {@code 4403} (access removed), {@code 4400} (the server
+ * refused a message of the client), {@code 4409} (a newer connection replaced this one) unless you asked to reconnect, a session or a
+ * handshake refused with a 4xx other than {@code 408} and {@code 429} (a {@code 401} on the handshake is tried once more with a new
+ * session), a session with no endpoint for what you subscribed to, and a refused
+ * subscription when no other one is accepted or waiting for its answer (while one is, the refusal is only an
+ * {@link StreamEvent.ErrorMessage}). After the events that came before it, the {@code Ended} of
+ * that endpoint included, the iteration, {@link #next()} and {@link #poll(Duration)} throw, once, and the {@link #publisher()} hands
+ * the error to {@code onError}: the API's own exception for a refused session, such as
+ * {@code TradersPostAuthenticationException}, and a {@link io.traderspost.TradersPostStreamException} otherwise.
  *
  * <p>The events wait in a bounded queue; {@link Overflow} says what happens when it is full. The iterator, {@link #next()},
  * {@link #poll(Duration)} and {@link #publisher()} all read that one queue: use one of them. The threads are daemon threads, and
@@ -47,6 +59,9 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
     private final List<Thread> threads = new ArrayList<>();
     private final AtomicBoolean closing = new AtomicBoolean();
     private final AtomicInteger running = new AtomicInteger();
+    /** What the reader is thrown at the end of the queue; taken by the first that reaches it. */
+    private final AtomicReference<RuntimeException> failure = new AtomicReference<>();
+    private volatile boolean failed;
     private final AtomicLong dropped = new AtomicLong();
     private SubmissionPublisher<StreamEvent> publisher;
     private boolean started;
@@ -82,7 +97,7 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
      * @param subscription what to ask for
      */
     public void subscribe(StreamSubscription subscription) {
-        if (closing.get()) {
+        if (isClosing()) {
             throw new IllegalStateException("The stream is closed.");
         }
         link(subscription.getEndpoint()).add(subscription);
@@ -128,6 +143,7 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
      *
      * @return the event, or null when the stream is over (closed, or every endpoint ended) and everything was read
      * @throws InterruptedException when the calling thread is interrupted
+     * @throws io.traderspost.TradersPostException when the stream ended with an error, after the events before it
      */
     public StreamEvent next() throws InterruptedException {
         StreamEvent event = queue.takeFirst();
@@ -140,6 +156,7 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
      * @param timeout how long to wait
      * @return the event, or null when none came in time (check {@link #isOver()} to tell that from the end)
      * @throws InterruptedException when the calling thread is interrupted
+     * @throws io.traderspost.TradersPostException when the stream ended with an error, after the events before it
      */
     public StreamEvent poll(Duration timeout) throws InterruptedException {
         StreamEvent event = queue.pollFirst(timeout.toNanos(), TimeUnit.NANOSECONDS);
@@ -149,6 +166,10 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
     private StreamEvent finish(StreamEvent event) {
         if (event == END) {
             queue.offerFirst(END);
+            RuntimeException raised = failure.getAndSet(null);
+            if (raised != null) {
+                throw raised;
+            }
             return null;
         }
         return event;
@@ -217,6 +238,8 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
                     }
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
+                } catch (RuntimeException error) {
+                    publisher.closeExceptionally(error);
                 } finally {
                     publisher.close();
                 }
@@ -281,7 +304,23 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
     }
 
     boolean isClosing() {
-        return closing.get();
+        return closing.get() || failed;
+    }
+
+    /** Whether any endpoint has a subscription that is accepted or waiting for its answer. */
+    synchronized boolean isLive() {
+        return links.values().stream().anyMatch(Link::isLive);
+    }
+
+    /** Ends every endpoint; the reader is thrown the error when it has read what is queued. */
+    void fail(RuntimeException error) {
+        failure.set(error);
+        failed = true;
+        synchronized (this) {
+            for (Link link : links.values()) {
+                link.wake();
+            }
+        }
     }
 
     void linkDone() {
@@ -309,7 +348,7 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
             return;
         }
         try {
-            while (queue.size() >= config.queueCapacity && !closing.get()) {
+            while (queue.size() >= config.queueCapacity && !isClosing()) {
                 whileWaiting.run();
                 Thread.sleep(10);
             }

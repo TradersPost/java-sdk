@@ -66,6 +66,8 @@ import io.traderspost.internal.ApiClient;
   Order.JSON_PROPERTY_EXTENDED_HOURS,
   Order.JSON_PROPERTY_CLIENT_ORDER_ID,
   Order.JSON_PROPERTY_ORDER_CLASS,
+  Order.JSON_PROPERTY_UNDERLYING_SYMBOL,
+  Order.JSON_PROPERTY_STRIKE_PRICE,
   Order.JSON_PROPERTY_OPTION_TYPE,
   Order.JSON_PROPERTY_EXPIRATION_DATE,
   Order.JSON_PROPERTY_AVERAGE_FILL_PRICE,
@@ -168,6 +170,14 @@ public class Order {
   public static final String JSON_PROPERTY_ORDER_CLASS = "order_class";
   @javax.annotation.Nonnull
   private OrderClass orderClass;
+
+  public static final String JSON_PROPERTY_UNDERLYING_SYMBOL = "underlying_symbol";
+  @javax.annotation.Nullable
+  private String underlyingSymbol;
+
+  public static final String JSON_PROPERTY_STRIKE_PRICE = "strike_price";
+  @javax.annotation.Nullable
+  private String strikePrice;
 
   public static final String JSON_PROPERTY_OPTION_TYPE = "option_type";
   @javax.annotation.Nullable
@@ -744,6 +754,54 @@ public class Order {
   }
 
 
+  public Order underlyingSymbol(@javax.annotation.Nullable String underlyingSymbol) {
+    this.underlyingSymbol = underlyingSymbol;
+    return this;
+  }
+
+  /**
+   * The symbol of the instrument an option is on. Null for any other order.
+   * @return underlyingSymbol
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_UNDERLYING_SYMBOL, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getUnderlyingSymbol() {
+    return underlyingSymbol;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_UNDERLYING_SYMBOL, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setUnderlyingSymbol(@javax.annotation.Nullable String underlyingSymbol) {
+    this.underlyingSymbol = underlyingSymbol;
+  }
+
+
+  public Order strikePrice(@javax.annotation.Nullable String strikePrice) {
+    this.strikePrice = strikePrice;
+    return this;
+  }
+
+  /**
+   * The strike price of an option. A decimal string. Null for any other order.
+   * @return strikePrice
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_STRIKE_PRICE, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getStrikePrice() {
+    return strikePrice;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_STRIKE_PRICE, required = false)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setStrikePrice(@javax.annotation.Nullable String strikePrice) {
+    this.strikePrice = strikePrice;
+  }
+
+
   public Order optionType(@javax.annotation.Nullable OptionType optionType) {
     this.optionType = optionType;
     return this;
@@ -1193,6 +1251,8 @@ public class Order {
         Objects.equals(this.extendedHours, order.extendedHours) &&
         Objects.equals(this.clientOrderId, order.clientOrderId) &&
         Objects.equals(this.orderClass, order.orderClass) &&
+        Objects.equals(this.underlyingSymbol, order.underlyingSymbol) &&
+        Objects.equals(this.strikePrice, order.strikePrice) &&
         Objects.equals(this.optionType, order.optionType) &&
         Objects.equals(this.expirationDate, order.expirationDate) &&
         Objects.equals(this.averageFillPrice, order.averageFillPrice) &&
@@ -1214,7 +1274,7 @@ public class Order {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, symbol, assetClass, side, instruction, type, status, quantity, filledQuantity, notional, estimatedQuantity, limitPrice, stopPrice, trailType, trailPrice, trailPercent, timeInForce, goodUntilDate, extendedHours, clientOrderId, orderClass, optionType, expirationDate, averageFillPrice, fees, feeCurrency, rejectReason, parentOrderId, replaces, replacedBy, createdAt, submittedAt, filledAt, expiredAt, canceledAt, failedAt, replacedAt, legs);
+    return Objects.hash(id, symbol, assetClass, side, instruction, type, status, quantity, filledQuantity, notional, estimatedQuantity, limitPrice, stopPrice, trailType, trailPrice, trailPercent, timeInForce, goodUntilDate, extendedHours, clientOrderId, orderClass, underlyingSymbol, strikePrice, optionType, expirationDate, averageFillPrice, fees, feeCurrency, rejectReason, parentOrderId, replaces, replacedBy, createdAt, submittedAt, filledAt, expiredAt, canceledAt, failedAt, replacedAt, legs);
   }
 
   @Override
@@ -1303,6 +1363,14 @@ public class Order {
     }
     if (orderClass != null) {
       sb.append(separator).append("orderClass=").append(orderClass);
+      separator = ", ";
+    }
+    if (underlyingSymbol != null) {
+      sb.append(separator).append("underlyingSymbol=").append(underlyingSymbol);
+      separator = ", ";
+    }
+    if (strikePrice != null) {
+      sb.append(separator).append("strikePrice=").append(strikePrice);
       separator = ", ";
     }
     if (optionType != null) {
@@ -1511,6 +1579,16 @@ public class Order {
     // add `order_class` to the URL query string
     if (getOrderClass() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sorder_class%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getOrderClass()))));
+    }
+
+    // add `underlying_symbol` to the URL query string
+    if (getUnderlyingSymbol() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sunderlying_symbol%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnderlyingSymbol()))));
+    }
+
+    // add `strike_price` to the URL query string
+    if (getStrikePrice() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%sstrike_price%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStrikePrice()))));
     }
 
     // add `option_type` to the URL query string

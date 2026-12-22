@@ -26,6 +26,10 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.traderspost.model.TradingMode;
 import java.util.Arrays;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -43,8 +47,7 @@ public class StreamingAccountSelection {
   private String connectionAccountId;
 
   public static final String JSON_PROPERTY_MODE = "mode";
-  @javax.annotation.Nullable
-  private TradingMode mode;
+  private JsonNullable<TradingMode> mode = JsonNullable.<TradingMode>undefined();
 
   public StreamingAccountSelection() { 
   }
@@ -74,7 +77,7 @@ public class StreamingAccountSelection {
 
 
   public StreamingAccountSelection mode(@javax.annotation.Nullable TradingMode mode) {
-    this.mode = mode;
+    this.mode = JsonNullable.<TradingMode>of(mode);
     return this;
   }
 
@@ -83,17 +86,25 @@ public class StreamingAccountSelection {
    * @return mode
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_MODE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public TradingMode getMode() {
-    return mode;
+        return mode.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_MODE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMode(@javax.annotation.Nullable TradingMode mode) {
+
+  public JsonNullable<TradingMode> getMode_JsonNullable() {
+    return mode;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_MODE)
+  public void setMode_JsonNullable(JsonNullable<TradingMode> mode) {
     this.mode = mode;
+  }
+
+  public void setMode(@javax.annotation.Nullable TradingMode mode) {
+    this.mode = JsonNullable.<TradingMode>of(mode);
   }
 
 
@@ -110,12 +121,23 @@ public class StreamingAccountSelection {
     }
     StreamingAccountSelection streamingAccountSelection = (StreamingAccountSelection) o;
     return Objects.equals(this.connectionAccountId, streamingAccountSelection.connectionAccountId) &&
-        Objects.equals(this.mode, streamingAccountSelection.mode);
+        equalsNullable(this.mode, streamingAccountSelection.mode);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(connectionAccountId, mode);
+    return Objects.hash(connectionAccountId, hashCodeNullable(mode));
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override
