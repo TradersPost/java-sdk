@@ -535,12 +535,23 @@ public abstract class StreamEvent {
         private final String id;
         private final String subscriptionId;
         private final OffsetDateTime expiresAt;
+        private final List<RejectedSymbol> rejectedSymbols;
 
-        Acknowledgement(StreamEndpoint endpoint, StreamMessageType type, String raw, OffsetDateTime ts, String id, String subscriptionId, OffsetDateTime expiresAt) {
+        Acknowledgement(StreamEndpoint endpoint, StreamMessageType type, String raw, OffsetDateTime ts, String id, String subscriptionId, OffsetDateTime expiresAt, List<RejectedSymbol> rejectedSymbols) {
             super(endpoint, type, raw, ts);
+            this.rejectedSymbols = Collections.unmodifiableList(rejectedSymbols);
             this.id = id;
             this.subscriptionId = subscriptionId;
             this.expiresAt = expiresAt;
+        }
+
+        /**
+         * The symbols a {@code subscribed} or {@code modified} answer says it did not subscribe, and why. The others were.
+         *
+         * @return the symbols, empty when there are none
+         */
+        public List<RejectedSymbol> getRejectedSymbols() {
+            return rejectedSymbols;
         }
 
         /**
@@ -577,12 +588,31 @@ public abstract class StreamEvent {
         private final String id;
         private final String code;
         private final String message;
+        private final StreamSubscription subscription;
 
         ErrorMessage(StreamEndpoint endpoint, String raw, OffsetDateTime ts, String id, String code, String message) {
+            this(endpoint, raw, ts, id, code, message, null);
+        }
+
+        private ErrorMessage(StreamEndpoint endpoint, String raw, OffsetDateTime ts, String id, String code, String message, StreamSubscription subscription) {
             super(endpoint, StreamMessageType.ERROR, raw, ts);
+            this.subscription = subscription;
             this.id = id;
             this.code = code;
             this.message = message;
+        }
+
+        /**
+         * The subscription the server refused, when the refused command was a subscribe.
+         *
+         * @return the subscription, or null
+         */
+        public StreamSubscription getSubscription() {
+            return subscription;
+        }
+
+        ErrorMessage refusing(StreamSubscription refused) {
+            return new ErrorMessage(getEndpoint(), getRaw(), getTs(), id, code, message, refused);
         }
 
         /**
@@ -675,9 +705,11 @@ public abstract class StreamEvent {
         private final Duration delay;
         private final int code;
         private final String reason;
+        private final Throwable cause;
 
-        Reconnecting(StreamEndpoint endpoint, int attempt, Duration delay, int code, String reason) {
+        Reconnecting(StreamEndpoint endpoint, int attempt, Duration delay, int code, String reason, Throwable cause) {
             super(endpoint, StreamMessageType.RECONNECTING, null, null);
+            this.cause = cause;
             this.attempt = attempt;
             this.delay = delay;
             this.code = code;
@@ -720,12 +752,22 @@ public abstract class StreamEvent {
         public String getReason() {
             return reason;
         }
+
+        /**
+         * What was thrown when the session or the connection could not be opened, with its own cause (what a token provider threw is the
+         * cause of a {@code TradersPostConfigurationException}); null for a socket that was closed.
+         *
+         * @return the failure, or null
+         */
+        public Throwable getCause() {
+            return cause;
+        }
     }
 
     /**
      * The client's: the endpoint is over and will not be reconnected: you closed the stream, access was removed ({@code 4403}), the
      * client sent something wrong ({@code 4400}), the connection was idle ({@code 4410}), a newer connection replaced it ({@code 4409},
-     * unless you asked to reconnect), or the session could not be opened (a bad token, no scope, streaming not enabled). When every
+     * unless you asked to reconnect), or the session or the handshake was refused (a bad token, no scope, streaming not enabled). When every
      * endpoint has ended, the iteration of the stream ends.
      */
     public static final class Ended extends StreamEvent {
@@ -759,7 +801,9 @@ public abstract class StreamEvent {
         }
 
         /**
-         * The failure when the session could not be opened, such as a {@code TradersPostAuthenticationException}.
+         * The error the stream throws next: the API's exception for a refused session, such as a
+         * {@code TradersPostAuthenticationException}, else a {@code TradersPostStreamException}. Null for an idle close
+         * ({@code 4410}), which does not end the stream with an error.
          *
          * @return the cause, or null
          */

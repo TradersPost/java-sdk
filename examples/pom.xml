@@ -11,6 +11,7 @@
     <modules>
         <module>quickstart</module>
         <module>dry-run-order</module>
+        <module>oauth-sign-in</module>
         <module>another-environment</module>
         <module>stream-orders</module>
         <module>stream-quotes</module>

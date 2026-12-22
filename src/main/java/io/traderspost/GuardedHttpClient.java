@@ -1,5 +1,7 @@
 package io.traderspost;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -30,8 +32,11 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.GZIPInputStream;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLHandshakeException;
+import javax.net.ssl.SSLPeerUnverifiedException;
 import javax.net.ssl.SSLParameters;
 import javax.net.ssl.SSLSession;
 
@@ -108,6 +113,40 @@ final class GuardedHttpClient extends HttpClient {
         }
     }
 
+    /** A 2xx answer to a write whose body is not a JSON object (a page of a proxy, a body cut short): the write may have been applied. */
+    static final class UnreadableAnswer extends IOException {
+        private static final long serialVersionUID = 1L;
+        private static final ObjectMapper JSON = new ObjectMapper();
+        final int status;
+        final transient HttpHeaders headers;
+
+        private UnreadableAnswer(int status, HttpHeaders headers) {
+            super("The API answered " + status + " to a write with something that could not be read.");
+            this.status = status;
+            this.headers = headers;
+        }
+
+        /** Refuses an answer whose body, read into memory by then, is not a JSON object; the body can be read again afterwards. */
+        static void check(HttpResponse<?> response) throws IOException {
+            if (!(response.body() instanceof ByteArrayInputStream)) {
+                return;
+            }
+            ByteArrayInputStream body = (ByteArrayInputStream) response.body();
+            boolean gzip = response.headers().firstValue("Content-Encoding").map("gzip"::equalsIgnoreCase).orElse(false);
+            boolean object;
+            try {
+                JsonNode tree = JSON.readTree(gzip ? new GZIPInputStream(body) : body);
+                object = tree != null && tree.isObject();
+            } catch (IOException unreadable) {
+                object = false;
+            }
+            body.reset();
+            if (!object) {
+                throw new UnreadableAnswer(response.statusCode(), response.headers());
+            }
+        }
+    }
+
     GuardedHttpClient(HttpClient delegate, String host) {
         this.delegate = delegate;
         this.host = host;
@@ -118,7 +157,9 @@ final class GuardedHttpClient extends HttpClient {
         boolean never = request.headers().firstValue(NEVER_RETRIED).isPresent();
         HttpRequest keyed = prepared(request);
         boolean write = isWrite(keyed);
-        String key = write && !isPreview(keyed) ? keyed.headers().firstValue("Idempotency-Key").orElse(null) : null;
+        // A preview changes nothing: it has no key, and its outcome is never unknown.
+        boolean changes = write && !isPreview(keyed);
+        String key = changes ? keyed.headers().firstValue("Idempotency-Key").orElse(null) : null;
 
         RequestOptions options = CallContext.current();
         if (options != null && options.getIdempotencyKey() != null) {
@@ -136,17 +177,39 @@ final class GuardedHttpClient extends HttpClient {
             response = delegate.send(keyed, handler);
             answered = true;
             response = buffered(response, keyed.timeout().orElse(null), started);
+        } catch (InterruptedException interrupted) {
+            // The request may be on the wire already: a write that is applied has no known outcome.
+            interrupted.addSuppressed(new SendNote(!write, changes, key));
+            throw interrupted;
         } catch (IOException failure) {
             // A failure once the answer had started may come after the change was made, which only a read can ignore.
             failure.addSuppressed(new HostNote(host));
-            failure.addSuppressed(new SendNote(repeatableFailure(failure, write, answered), outcomeUnknownFailure(failure, write, answered), key));
+            failure.addSuppressed(new SendNote(repeatableFailure(failure, write, answered), outcomeUnknownFailure(failure, changes, answered), key));
             throw failure;
+        } catch (RuntimeException | Error thrown) {
+            // Not the SDK's to replace (a cancellation, an Error): it goes on as it is, and says what a cut off write was sent with.
+            if (key != null) {
+                TradersPostException note = new TradersPostConnectionException("The call was cut off before its answer was read.", null);
+                thrown.addSuppressed(note.outcomeUnknown(true).sent(key, null));
+            }
+            throw thrown;
         }
         if (options != null && options.getOnResponse() != null) {
             options.getOnResponse().accept(new ResponseMetadata(response.statusCode(), response.headers()));
         }
-        boolean repeatable = repeatable(response, write, never);
-        return marked(response, repeatable, outcomeUnknown(response, write, never, repeatable), key);
+        if (key != null && response.statusCode() / 100 == 2) {
+            try {
+                UnreadableAnswer.check(response);
+            } catch (UnreadableAnswer unreadable) {
+                unreadable.addSuppressed(new SendNote(false, true, key));
+                throw unreadable;
+            }
+            CallContext.applied(key);
+        }
+        // What the server says about the outcome counts on any status, and then the call is never advised to be repeated.
+        boolean said = changes && saysOutcomeUnknown(response);
+        boolean repeatable = !said && repeatable(response, write, never);
+        return marked(response, repeatable, said || changes && outcomeUnknown(response, write, never, repeatable), key);
     }
 
     /**
@@ -322,6 +385,16 @@ final class GuardedHttpClient extends HttpClient {
             || failure.getCause() instanceof ConnectException || failure.getCause() instanceof UnresolvedAddressException);
     }
 
+    /** Whether the failure is of the TLS handshake (a certificate that is not trusted), before which nothing was written. */
+    private static boolean isHandshake(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause() == cause ? null : cause.getCause()) {
+            if (cause instanceof SSLHandshakeException || cause instanceof SSLPeerUnverifiedException) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Whether the failure is a TLS one, which some JDKs wrap in a plain {@code IOException}: a certificate that is not trusted is not a failure to repeat. */
     private static boolean isTls(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause() == cause ? null : cause.getCause()) {
@@ -334,11 +407,11 @@ final class GuardedHttpClient extends HttpClient {
 
     /**
      * Whether a write that failed to get the whole answer may have been applied: any write that is not {@linkplain #repeatableFailure
-     * repeatable} (the connection was made, or the answer had started), but a TLS failure, which is before anything was sent.
-     * Never a read.
+     * repeatable} (the connection was made, or the answer had started), but a failed TLS handshake, which is before anything was
+     * sent. Any other TLS failure can come while the answer is awaited. Never a read.
      */
     static boolean outcomeUnknownFailure(IOException failure, boolean write, boolean afterAnswer) {
-        return write && !isTls(failure) && !repeatableFailure(failure, write, afterAnswer);
+        return write && !(!afterAnswer && isHandshake(failure)) && !repeatableFailure(failure, write, afterAnswer);
     }
 
     /**
@@ -390,13 +463,29 @@ final class GuardedHttpClient extends HttpClient {
         if (response.headers().firstValue("Idempotency-Key-Kept").map("true"::equalsIgnoreCase).orElse(false)) {
             return false;
         }
-        if (response.body() instanceof ByteArrayInputStream) {
-            ByteArrayInputStream stream = (ByteArrayInputStream) response.body();
-            String text = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-            stream.reset();
-            return !text.replaceAll("\\s", "").contains("\"outcome_unknown\":true");
+        return !saysOutcomeUnknown(response);
+    }
+
+    /**
+     * Whether the problem of the answer leaves the outcome unknown: it says {@code "outcome_unknown": true}, or it is the 409
+     * {@code idempotency_in_progress} of a key in progress or kept, which does not say whether the first call was applied. The body is in
+     * memory by then, and can be read again.
+     */
+    private static boolean saysOutcomeUnknown(HttpResponse<?> response) {
+        if (response.statusCode() / 100 == 2 || !(response.body() instanceof ByteArrayInputStream)) {
+            return false;
         }
-        return true;
+        ByteArrayInputStream body = (ByteArrayInputStream) response.body();
+        boolean gzip = response.headers().firstValue("Content-Encoding").map("gzip"::equalsIgnoreCase).orElse(false);
+        try {
+            JsonNode tree = UnreadableAnswer.JSON.readTree(gzip ? new GZIPInputStream(body) : body);
+            return tree != null && (tree.path("outcome_unknown").asBoolean(false)
+                || response.statusCode() == 409 && "idempotency_in_progress".equals(tree.path("code").asText()));
+        } catch (IOException notJson) {
+            return false;
+        } finally {
+            body.reset();
+        }
     }
 
     static boolean isWrite(HttpRequest request) {

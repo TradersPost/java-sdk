@@ -121,6 +121,11 @@ public final class StreamSubscription {
         return endpoint;
     }
 
+    /** What it asks for, to name it in a message. */
+    String describe() {
+        return String.join(" and ", channels) + (symbols.isEmpty() ? "" : " " + String.join(", ", symbols));
+    }
+
     /** The JSON of the subscribe command with this id. */
     String command(String id) {
         ObjectNode command = JSON.createObjectNode();

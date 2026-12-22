@@ -10,6 +10,7 @@ import io.traderspost.stream.StreamBuilder;
 import io.traderspost.stream.StreamEvent;
 import io.traderspost.stream.StreamSession;
 import io.traderspost.stream.StreamSubscription;
+import io.traderspost.stream.WebSocketConnector;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -101,6 +102,45 @@ class StreamingWireTest {
             assertEquals(2, sessions.get(), "one session for each connection");
             assertEquals("Bearer wire-ticket-2", gateway.authHeaders.get(1));
             assertEquals(2, gateway.received.stream().filter(m -> m.contains("\"op\":\"subscribe\"")).count());
+        }
+    }
+
+    @Test
+    void theJdkConnectorHandsOverNoFurtherMessageUntilTheStreamAsksForIt() throws Exception {
+        try (FakeGateway gateway = new FakeGateway()) {
+            gateway.validTickets.add("held");
+            java.util.concurrent.BlockingQueue<String> handed = new java.util.concurrent.LinkedBlockingQueue<>();
+            WebSocketConnector.Connection connection = WebSocketConnector.jdk(null).connect(java.net.URI.create(gateway.url()), "traderspost.v1", "held",
+                new WebSocketConnector.Handler() {
+                    @Override
+                    public void onText(String text) {
+                        handed.add(text);
+                    }
+
+                    @Override
+                    public void onClose(int code, String reason) {
+                        handed.add("closed " + code);
+                    }
+
+                    @Override
+                    public void onError(Throwable error) {
+                        handed.add("failed " + error);
+                    }
+                }, Duration.ofSeconds(5));
+            try {
+                assertTrue(handed.poll(5, TimeUnit.SECONDS).contains("\"hello\""));
+                gateway.last.sendText("{\"type\":\"second\"}");
+                gateway.last.sendText("{\"type\":\"third\"}");
+
+                assertEquals(null, handed.poll(300, TimeUnit.MILLISECONDS), "nothing more until it is asked for");
+                connection.request();
+                assertTrue(handed.poll(5, TimeUnit.SECONDS).contains("second"));
+                assertEquals(null, handed.poll(300, TimeUnit.MILLISECONDS), "one for each request");
+                connection.request();
+                assertTrue(handed.poll(5, TimeUnit.SECONDS).contains("third"));
+            } finally {
+                connection.abort();
+            }
         }
     }
 

@@ -32,6 +32,10 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -100,28 +104,23 @@ public class Problem {
   private String broker;
 
   public static final String JSON_PROPERTY_BROKER_STATUS = "broker_status";
-  @javax.annotation.Nullable
-  private Integer brokerStatus;
+  private JsonNullable<Integer> brokerStatus = JsonNullable.<Integer>undefined();
 
   public static final String JSON_PROPERTY_BROKER_STATUS_TEXT = "broker_status_text";
-  @javax.annotation.Nullable
-  private String brokerStatusText;
+  private JsonNullable<String> brokerStatusText = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_NEXT_STEP = "next_step";
   @javax.annotation.Nullable
   private BrokerFailureNextStep nextStep;
 
   public static final String JSON_PROPERTY_SUPPORT_EMAIL = "support_email";
-  @javax.annotation.Nullable
-  private String supportEmail;
+  private JsonNullable<String> supportEmail = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_CONNECTION_ID = "connection_id";
-  @javax.annotation.Nullable
-  private String connectionId;
+  private JsonNullable<String> connectionId = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_LOG_ID = "log_id";
-  @javax.annotation.Nullable
-  private String logId;
+  private JsonNullable<String> logId = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_REQUIRED_SCOPES = "required_scopes";
   @javax.annotation.Nullable
@@ -379,7 +378,7 @@ public class Problem {
 
 
   public Problem brokerStatus(@javax.annotation.Nullable Integer brokerStatus) {
-    this.brokerStatus = brokerStatus;
+    this.brokerStatus = JsonNullable.<Integer>of(brokerStatus);
     return this;
   }
 
@@ -388,22 +387,30 @@ public class Problem {
    * @return brokerStatus
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_BROKER_STATUS, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public Integer getBrokerStatus() {
-    return brokerStatus;
+        return brokerStatus.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_BROKER_STATUS, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setBrokerStatus(@javax.annotation.Nullable Integer brokerStatus) {
+
+  public JsonNullable<Integer> getBrokerStatus_JsonNullable() {
+    return brokerStatus;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_BROKER_STATUS)
+  public void setBrokerStatus_JsonNullable(JsonNullable<Integer> brokerStatus) {
     this.brokerStatus = brokerStatus;
+  }
+
+  public void setBrokerStatus(@javax.annotation.Nullable Integer brokerStatus) {
+    this.brokerStatus = JsonNullable.<Integer>of(brokerStatus);
   }
 
 
   public Problem brokerStatusText(@javax.annotation.Nullable String brokerStatusText) {
-    this.brokerStatusText = brokerStatusText;
+    this.brokerStatusText = JsonNullable.<String>of(brokerStatusText);
     return this;
   }
 
@@ -412,17 +419,25 @@ public class Problem {
    * @return brokerStatusText
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_BROKER_STATUS_TEXT, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getBrokerStatusText() {
-    return brokerStatusText;
+        return brokerStatusText.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_BROKER_STATUS_TEXT, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setBrokerStatusText(@javax.annotation.Nullable String brokerStatusText) {
+
+  public JsonNullable<String> getBrokerStatusText_JsonNullable() {
+    return brokerStatusText;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_BROKER_STATUS_TEXT)
+  public void setBrokerStatusText_JsonNullable(JsonNullable<String> brokerStatusText) {
     this.brokerStatusText = brokerStatusText;
+  }
+
+  public void setBrokerStatusText(@javax.annotation.Nullable String brokerStatusText) {
+    this.brokerStatusText = JsonNullable.<String>of(brokerStatusText);
   }
 
 
@@ -451,7 +466,7 @@ public class Problem {
 
 
   public Problem supportEmail(@javax.annotation.Nullable String supportEmail) {
-    this.supportEmail = supportEmail;
+    this.supportEmail = JsonNullable.<String>of(supportEmail);
     return this;
   }
 
@@ -460,22 +475,30 @@ public class Problem {
    * @return supportEmail
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_SUPPORT_EMAIL, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getSupportEmail() {
-    return supportEmail;
+        return supportEmail.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_SUPPORT_EMAIL, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSupportEmail(@javax.annotation.Nullable String supportEmail) {
+
+  public JsonNullable<String> getSupportEmail_JsonNullable() {
+    return supportEmail;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_SUPPORT_EMAIL)
+  public void setSupportEmail_JsonNullable(JsonNullable<String> supportEmail) {
     this.supportEmail = supportEmail;
+  }
+
+  public void setSupportEmail(@javax.annotation.Nullable String supportEmail) {
+    this.supportEmail = JsonNullable.<String>of(supportEmail);
   }
 
 
   public Problem connectionId(@javax.annotation.Nullable String connectionId) {
-    this.connectionId = connectionId;
+    this.connectionId = JsonNullable.<String>of(connectionId);
     return this;
   }
 
@@ -484,22 +507,30 @@ public class Problem {
    * @return connectionId
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_CONNECTION_ID, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getConnectionId() {
-    return connectionId;
+        return connectionId.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_CONNECTION_ID, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setConnectionId(@javax.annotation.Nullable String connectionId) {
+
+  public JsonNullable<String> getConnectionId_JsonNullable() {
+    return connectionId;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_CONNECTION_ID)
+  public void setConnectionId_JsonNullable(JsonNullable<String> connectionId) {
     this.connectionId = connectionId;
+  }
+
+  public void setConnectionId(@javax.annotation.Nullable String connectionId) {
+    this.connectionId = JsonNullable.<String>of(connectionId);
   }
 
 
   public Problem logId(@javax.annotation.Nullable String logId) {
-    this.logId = logId;
+    this.logId = JsonNullable.<String>of(logId);
     return this;
   }
 
@@ -508,17 +539,25 @@ public class Problem {
    * @return logId
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_LOG_ID, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getLogId() {
-    return logId;
+        return logId.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_LOG_ID, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLogId(@javax.annotation.Nullable String logId) {
+
+  public JsonNullable<String> getLogId_JsonNullable() {
+    return logId;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_LOG_ID)
+  public void setLogId_JsonNullable(JsonNullable<String> logId) {
     this.logId = logId;
+  }
+
+  public void setLogId(@javax.annotation.Nullable String logId) {
+    this.logId = JsonNullable.<String>of(logId);
   }
 
 
@@ -576,18 +615,29 @@ public class Problem {
         Objects.equals(this.errors, problem.errors) &&
         Objects.equals(this.kind, problem.kind) &&
         Objects.equals(this.broker, problem.broker) &&
-        Objects.equals(this.brokerStatus, problem.brokerStatus) &&
-        Objects.equals(this.brokerStatusText, problem.brokerStatusText) &&
+        equalsNullable(this.brokerStatus, problem.brokerStatus) &&
+        equalsNullable(this.brokerStatusText, problem.brokerStatusText) &&
         Objects.equals(this.nextStep, problem.nextStep) &&
-        Objects.equals(this.supportEmail, problem.supportEmail) &&
-        Objects.equals(this.connectionId, problem.connectionId) &&
-        Objects.equals(this.logId, problem.logId) &&
+        equalsNullable(this.supportEmail, problem.supportEmail) &&
+        equalsNullable(this.connectionId, problem.connectionId) &&
+        equalsNullable(this.logId, problem.logId) &&
         Objects.equals(this.requiredScopes, problem.requiredScopes);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(type, title, status, code, detail, requestId, docsUrl, errors, kind, broker, brokerStatus, brokerStatusText, nextStep, supportEmail, connectionId, logId, requiredScopes);
+    return Objects.hash(type, title, status, code, detail, requestId, docsUrl, errors, kind, broker, hashCodeNullable(brokerStatus), hashCodeNullable(brokerStatusText), nextStep, hashCodeNullable(supportEmail), hashCodeNullable(connectionId), hashCodeNullable(logId), requiredScopes);
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override

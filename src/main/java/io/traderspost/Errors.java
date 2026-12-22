@@ -66,10 +66,16 @@ final class Errors {
      */
     static <W, T> T unwrap(Object answer, Class<W> expected, Function<W, T> member) {
         if (!expected.isInstance(answer)) {
-            throw new TradersPostApiException(200, "unexpected_response", "The API answered "
-                + (answer == null ? "nothing" : answer.getClass().getSimpleName()) + " where " + expected.getSimpleName() + " was expected.", null, null, null, null, null);
+            throw unreadable(new TradersPostApiException(200, "unexpected_response", "The API answered "
+                + (answer == null ? "nothing" : answer.getClass().getSimpleName()) + " where " + expected.getSimpleName() + " was expected.", null, null, null, null, null));
         }
         return member.apply(expected.cast(answer));
+    }
+
+    /** An answer that could not be read: when it was to a write that the API answered with a 2xx, the write may have been applied. */
+    private static TradersPostException unreadable(TradersPostException failure) {
+        String key = CallContext.appliedKey();
+        return key == null ? failure : failure.outcomeUnknown(true).sent(key, null);
     }
 
     static TradersPostException from(ApiException error) {
@@ -96,13 +102,24 @@ final class Errors {
     }
 
     private static TradersPostException failureOf(Throwable cause) {
+        // A body read that was interrupted ends in an IOException, and some JDKs leave the thread's flag cleared: set it again.
+        for (Throwable under = cause.getCause(); under != null && under != under.getCause(); under = under.getCause()) {
+            if (under instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+        }
         if (cause instanceof InterruptedException) {
             Thread.currentThread().interrupt();
             return new TradersPostConnectionException("The call was interrupted.", cause);
         }
+        if (cause instanceof GuardedHttpClient.UnreadableAnswer) {
+            GuardedHttpClient.UnreadableAnswer answer = (GuardedHttpClient.UnreadableAnswer) cause;
+            return new TradersPostApiException(answer.status, "invalid_response", answer.getMessage(), null,
+                answer.headers.firstValue("X-Request-Id").orElse(null), null, answer.headers, cause);
+        }
         if (cause instanceof JsonProcessingException) {
-            return new TradersPostApiException(200, "invalid_response", "The API answered something that is not what the SDK expects: "
-                + ((JsonProcessingException) cause).getOriginalMessage(), null, null, null, null, cause);
+            return unreadable(new TradersPostApiException(200, "invalid_response", "The API answered something that is not what the SDK expects: "
+                + ((JsonProcessingException) cause).getOriginalMessage(), null, null, null, null, cause));
         }
         if (cause instanceof HttpTimeoutException) {
             return new TradersPostTimeoutException("The API did not answer in time" + hostOf(cause) + ".", cause);
@@ -239,21 +256,28 @@ final class Errors {
         return problem;
     }
 
-    /** The {@code Retry-After} header, in seconds or as a date; null when absent or unreadable. */
+    /** The longest wait taken from a {@code Retry-After} header, in seconds (ten years): a larger one is cut to it. */
+    private static final long MAX_RETRY_AFTER_SECONDS = 315360000L;
+
+    /** The {@code Retry-After} header, in seconds or as a date, at most ten years; null when absent, negative or unreadable. */
     static Duration retryAfter(HttpHeaders headers) {
         String value = headers == null ? null : headers.firstValue("Retry-After").orElse(null);
         if (value == null) {
             return null;
         }
+        String trimmed = value.trim();
+        if (trimmed.matches("[0-9]+")) {
+            // Digits only: a number of any length is a number of seconds, never a parse error or an overflow.
+            return trimmed.length() > 10 ? Duration.ofSeconds(MAX_RETRY_AFTER_SECONDS) : Duration.ofSeconds(Math.min(Long.parseLong(trimmed), MAX_RETRY_AFTER_SECONDS));
+        }
         try {
-            return Duration.ofSeconds(Math.max(0, Long.parseLong(value.trim())));
-        } catch (NumberFormatException notSeconds) {
-            try {
-                Duration wait = Duration.between(ZonedDateTime.now(), ZonedDateTime.parse(value.trim(), DateTimeFormatter.RFC_1123_DATE_TIME));
-                return wait.isNegative() ? Duration.ZERO : wait;
-            } catch (RuntimeException notADate) {
-                return null;
+            Duration wait = Duration.between(ZonedDateTime.now(), ZonedDateTime.parse(trimmed, DateTimeFormatter.RFC_1123_DATE_TIME));
+            if (wait.isNegative()) {
+                return Duration.ZERO;
             }
+            return wait.getSeconds() > MAX_RETRY_AFTER_SECONDS ? Duration.ofSeconds(MAX_RETRY_AFTER_SECONDS) : wait;
+        } catch (RuntimeException notADate) {
+            return null;
         }
     }
 

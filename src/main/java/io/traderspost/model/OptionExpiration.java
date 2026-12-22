@@ -115,7 +115,7 @@ public class OptionExpiration {
   }
 
   /**
-   * How many days from today the contract expires.
+   * Calendar days from today in New York to the date: 0 expires today.
    * @return daysToExpiration
    */
   @javax.annotation.Nonnull

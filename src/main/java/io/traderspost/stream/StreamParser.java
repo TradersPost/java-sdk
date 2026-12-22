@@ -61,7 +61,7 @@ final class StreamParser {
             case "modified":
             case "reauthorized":
             case "pong":
-                return new StreamEvent.Acknowledgement(endpoint, StreamMessageType.fromValue(type), raw, ts, text(json, "id"), text(json, "subscription_id"), time(json, "expires_at"));
+                return new StreamEvent.Acknowledgement(endpoint, StreamMessageType.fromValue(type), raw, ts, text(json, "id"), text(json, "subscription_id"), time(json, "expires_at"), rejected(json.path("rejected_symbols")));
             case "error":
                 return new StreamEvent.ErrorMessage(endpoint, raw, ts, text(json, "id"), text(json, "code"), text(json, "message"));
             case "goodbye":
@@ -110,7 +110,7 @@ final class StreamParser {
             if (stream.equals("orders")) {
                 orders.add(MAPPER.treeToValue(item, Order.class));
             } else {
-                positions.add(new StreamPosition(text(item, "symbol"), text(item, "asset_class"), text(item, "side"), text(item, "quantity"), text(item, "average_entry_price"), text(item, "unrealized_pl"), text(item, "market_value")));
+                positions.add(new StreamPosition(text(item, "symbol"), text(item, "asset_class"), text(item, "side"), text(item, "quantity"), text(item, "average_entry_price"), text(item, "unrealized_pl"), text(item, "market_value"), text(item, "current_price"), text(item, "underlying_symbol"), text(item, "strike_price"), text(item, "option_type"), text(item, "expiration_date")));
             }
         }
         return new StreamEvent.Snapshot(endpoint, raw, ts, text(json, "subscription_id"), source(json), stream, json.path("seq").asLong(), time(json, "as_of"), text(json, "reason"), json.path("part").asInt(1), json.path("parts").asInt(1), orders, positions);
@@ -122,6 +122,14 @@ final class StreamParser {
 
     private static StreamSource source(JsonNode node) {
         return new StreamSource(text(node, "connection_account_id"), node.hasNonNull("mode") ? TradingMode.fromValue(node.get("mode").asText()) : null, text(node, "broker_slug"), text(node, "platform_broker_slug"), text(node, "source"));
+    }
+
+    private static List<RejectedSymbol> rejected(JsonNode array) {
+        List<RejectedSymbol> symbols = new ArrayList<>();
+        for (JsonNode entry : array) {
+            symbols.add(new RejectedSymbol(text(entry, "symbol"), text(entry, "code")));
+        }
+        return symbols;
     }
 
     private static String text(JsonNode node, String name) {

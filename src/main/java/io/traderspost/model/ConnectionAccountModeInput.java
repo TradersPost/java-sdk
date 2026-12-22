@@ -26,6 +26,10 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.traderspost.model.TradingMode;
 import java.util.Arrays;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -38,14 +42,13 @@ import io.traderspost.internal.ApiClient;
 })
 public class ConnectionAccountModeInput {
   public static final String JSON_PROPERTY_MODE = "mode";
-  @javax.annotation.Nullable
-  private TradingMode mode;
+  private JsonNullable<TradingMode> mode = JsonNullable.<TradingMode>undefined();
 
   public ConnectionAccountModeInput() { 
   }
 
   public ConnectionAccountModeInput mode(@javax.annotation.Nullable TradingMode mode) {
-    this.mode = mode;
+    this.mode = JsonNullable.<TradingMode>of(mode);
     return this;
   }
 
@@ -54,17 +57,25 @@ public class ConnectionAccountModeInput {
    * @return mode
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_MODE, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public TradingMode getMode() {
-    return mode;
+        return mode.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_MODE, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMode(@javax.annotation.Nullable TradingMode mode) {
+
+  public JsonNullable<TradingMode> getMode_JsonNullable() {
+    return mode;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_MODE)
+  public void setMode_JsonNullable(JsonNullable<TradingMode> mode) {
     this.mode = mode;
+  }
+
+  public void setMode(@javax.annotation.Nullable TradingMode mode) {
+    this.mode = JsonNullable.<TradingMode>of(mode);
   }
 
 
@@ -80,12 +91,23 @@ public class ConnectionAccountModeInput {
       return false;
     }
     ConnectionAccountModeInput connectionAccountModeInput = (ConnectionAccountModeInput) o;
-    return Objects.equals(this.mode, connectionAccountModeInput.mode);
+    return equalsNullable(this.mode, connectionAccountModeInput.mode);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(mode);
+    return Objects.hash(hashCodeNullable(mode));
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override

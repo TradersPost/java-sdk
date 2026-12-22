@@ -23,6 +23,12 @@ import io.traderspost.TradersPostPermissionException;
 import io.traderspost.TradersPostRateLimitException;
 import io.traderspost.TradersPostServerException;
 import io.traderspost.TradersPostValidationException;
+import io.traderspost.model.CreateOrderInput;
+import io.traderspost.model.CreateStrategyInput;
+import io.traderspost.model.OrderSide;
+import io.traderspost.model.OrderType;
+import io.traderspost.model.QuantityCalculationMethod;
+import io.traderspost.model.StopLossLegInput;
 import io.traderspost.model.Strategy;
 import java.io.IOException;
 import java.net.URI;
@@ -323,5 +329,37 @@ class ContractTest {
         assertNotNull(error.getCause());
         assertTrue(error.isRetryable());
         assertInstanceOf(IOException.class, error.getCause());
+    }
+
+    @Test
+    void aStrategySettingSetToNullIsSentAsNullAndOneNeverSetIsLeftOut() throws Exception {
+        var changes = new CreateStrategyInput().name("s").quantityCalculationMethod(QuantityCalculationMethod.AMOUNT_PER_POSITION).amountPerPosition("1000")
+            .quantity((String) null).takeProfitValueType(null).tickers(null);
+
+        client(TOKEN).strategies().create(changes).idempotencyKey("key-1").execute();
+        client(TOKEN).strategies().create(changes).idempotencyKey("key-1").execute();
+        client(TOKEN).strategies().create(new CreateStrategyInput().name("s").amountPerPosition("1000")).execute();
+
+        JsonNode seen = get("/__requests");
+        assertEquals(MAPPER.readTree("{\"name\":\"s\",\"quantity_calculation_method\":\"amount_per_position\",\"amount_per_position\":\"1000\",\"quantity\":null,"
+            + "\"take_profit_value_type\":null,\"tickers\":null}"), MAPPER.readTree(seen.get(0).get("body").asText()));
+        assertEquals(seen.get(0).get("body").asText(), seen.get(1).get("body").asText(), "a repeat under one key is the same bytes");
+        assertEquals(MAPPER.readTree("{\"name\":\"s\",\"amount_per_position\":\"1000\"}"), MAPPER.readTree(seen.get(2).get("body").asText()));
+    }
+
+    @Test
+    void anOrderMemberSetToNullIsSentAsTheSameBytesAsOneNeverSet() throws Exception {
+        String account = "8f0c2b6e-4a1d-4f7e-9c35-2d1e7a9b0c11";
+        var order = new CreateOrderInput().symbol("AAPL").side(OrderSide.BUY).orderType(OrderType.MARKET).quantity("1");
+        var withNulls = new CreateOrderInput().symbol("AAPL").side(OrderSide.BUY).orderType(OrderType.MARKET).quantity("1")
+            .limitPrice((String) null).timeInForce(null).takeProfit(null).stopLoss(new StopLossLegInput().stopPrice("1").limitPrice((String) null));
+        order.stopLoss(new StopLossLegInput().stopPrice("1"));
+
+        client(TOKEN).orders().create(account, order).idempotencyKey("key-1").execute();
+        client(TOKEN).orders().create(account, withNulls).idempotencyKey("key-1").execute();
+
+        JsonNode seen = get("/__requests");
+        assertFalse(seen.get(1).get("body").asText().contains("null"), seen.get(1).get("body").asText());
+        assertEquals(seen.get(0).get("body").asText(), seen.get(1).get("body").asText());
     }
 }

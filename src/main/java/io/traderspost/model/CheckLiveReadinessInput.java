@@ -25,6 +25,10 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Arrays;
+import org.openapitools.jackson.nullable.JsonNullable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.openapitools.jackson.nullable.JsonNullable;
+import java.util.NoSuchElementException;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -38,18 +42,16 @@ import io.traderspost.internal.ApiClient;
 })
 public class CheckLiveReadinessInput {
   public static final String JSON_PROPERTY_CONNECTION_ID = "connection_id";
-  @javax.annotation.Nullable
-  private String connectionId;
+  private JsonNullable<String> connectionId = JsonNullable.<String>undefined();
 
   public static final String JSON_PROPERTY_CONNECTION_ACCOUNT_ID = "connection_account_id";
-  @javax.annotation.Nullable
-  private String connectionAccountId;
+  private JsonNullable<String> connectionAccountId = JsonNullable.<String>undefined();
 
   public CheckLiveReadinessInput() { 
   }
 
   public CheckLiveReadinessInput connectionId(@javax.annotation.Nullable String connectionId) {
-    this.connectionId = connectionId;
+    this.connectionId = JsonNullable.<String>of(connectionId);
     return this;
   }
 
@@ -58,22 +60,30 @@ public class CheckLiveReadinessInput {
    * @return connectionId
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_CONNECTION_ID, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getConnectionId() {
-    return connectionId;
+        return connectionId.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_CONNECTION_ID, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setConnectionId(@javax.annotation.Nullable String connectionId) {
+
+  public JsonNullable<String> getConnectionId_JsonNullable() {
+    return connectionId;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_CONNECTION_ID)
+  public void setConnectionId_JsonNullable(JsonNullable<String> connectionId) {
     this.connectionId = connectionId;
+  }
+
+  public void setConnectionId(@javax.annotation.Nullable String connectionId) {
+    this.connectionId = JsonNullable.<String>of(connectionId);
   }
 
 
   public CheckLiveReadinessInput connectionAccountId(@javax.annotation.Nullable String connectionAccountId) {
-    this.connectionAccountId = connectionAccountId;
+    this.connectionAccountId = JsonNullable.<String>of(connectionAccountId);
     return this;
   }
 
@@ -82,17 +92,25 @@ public class CheckLiveReadinessInput {
    * @return connectionAccountId
    */
   @javax.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_CONNECTION_ACCOUNT_ID, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonIgnore
   public String getConnectionAccountId() {
-    return connectionAccountId;
+        return connectionAccountId.orElse(null);
   }
 
-
   @JsonProperty(value = JSON_PROPERTY_CONNECTION_ACCOUNT_ID, required = false)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setConnectionAccountId(@javax.annotation.Nullable String connectionAccountId) {
+
+  public JsonNullable<String> getConnectionAccountId_JsonNullable() {
+    return connectionAccountId;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_CONNECTION_ACCOUNT_ID)
+  public void setConnectionAccountId_JsonNullable(JsonNullable<String> connectionAccountId) {
     this.connectionAccountId = connectionAccountId;
+  }
+
+  public void setConnectionAccountId(@javax.annotation.Nullable String connectionAccountId) {
+    this.connectionAccountId = JsonNullable.<String>of(connectionAccountId);
   }
 
 
@@ -108,13 +126,24 @@ public class CheckLiveReadinessInput {
       return false;
     }
     CheckLiveReadinessInput checkLiveReadinessInput = (CheckLiveReadinessInput) o;
-    return Objects.equals(this.connectionId, checkLiveReadinessInput.connectionId) &&
-        Objects.equals(this.connectionAccountId, checkLiveReadinessInput.connectionAccountId);
+    return equalsNullable(this.connectionId, checkLiveReadinessInput.connectionId) &&
+        equalsNullable(this.connectionAccountId, checkLiveReadinessInput.connectionAccountId);
+  }
+
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(connectionId, connectionAccountId);
+    return Objects.hash(hashCodeNullable(connectionId), hashCodeNullable(connectionAccountId));
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override
