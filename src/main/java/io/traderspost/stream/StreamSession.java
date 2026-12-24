@@ -1,6 +1,8 @@
 package io.traderspost.stream;
 
 import java.time.Duration;
+import java.util.Set;
+import java.util.EnumSet;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Iterator;
@@ -33,13 +35,15 @@ import java.util.concurrent.atomic.AtomicReference;
  * the session before it ends without dropping the stream, and reconnects with a back-off (at least the base, 1 s, whatever the server asks)
  * that honours {@code goodbye} and {@code Retry-After}; the market and trading endpoints share the session a reconnect opens.
  *
- * <p>{@code 4410} (idle) ends that endpoint with a {@link StreamEvent.Ended}; the iteration ends when every endpoint has ended or the
- * stream is closed.
+ * <p>{@code 4410} (idle) reconnects an endpoint that has a subscription; one with none ends with a {@link StreamEvent.Ended}, until
+ * {@link #subscribe(StreamSubscription)} opens it again. The iteration ends when every endpoint has ended or the stream is closed, and
+ * an ended stream takes no more subscriptions.
  *
  * <p>Everything else that reconnecting cannot fix ends the whole stream: {@code 4403} (access removed), {@code 4400} (the server
  * refused a message of the client), {@code 4409} (a newer connection replaced this one) unless you asked to reconnect, a session or a
  * handshake refused with a 4xx other than {@code 408} and {@code 429} (a {@code 401} on the handshake is tried once more with a new
- * session), a session with no endpoint for what you subscribed to, and a refused
+ * session), a session with no endpoint for what you subscribed to (one that only {@link #subscribe(StreamSubscription)} asked
+ * for, while something else is subscribed, ends alone instead, with its {@code Ended}), and a refused
  * subscription when no other one is accepted or waiting for its answer (while one is, the refusal is only an
  * {@link StreamEvent.ErrorMessage}). After the events that came before it, the {@code Ended} of
  * that endpoint included, the iteration, {@link #next()} and {@link #poll(Duration)} throw, once, and the {@link #publisher()} hands
@@ -56,21 +60,31 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
     private final StreamConfig config;
     private final LinkedBlockingDeque<StreamEvent> queue;
     private final Map<StreamEndpoint, Link> links = new EnumMap<>(StreamEndpoint.class);
+    // The endpoints of the builder: a session without one of them ends the stream.
+    private final Set<StreamEndpoint> built = EnumSet.noneOf(StreamEndpoint.class);
     private final List<Thread> threads = new ArrayList<>();
+    private static final Duration SUBSCRIBER_GRACE = Duration.ofSeconds(5);
     private final AtomicBoolean closing = new AtomicBoolean();
     private final AtomicInteger running = new AtomicInteger();
     /** What the reader is thrown at the end of the queue; taken by the first that reaches it. */
     private final AtomicReference<RuntimeException> failure = new AtomicReference<>();
     private volatile boolean failed;
+    /** Some connection, of either endpoint, has said hello: the client has made its calls, so one that fails now is made again. */
+    volatile boolean greeted;
     private final AtomicLong dropped = new AtomicLong();
-    private SubmissionPublisher<StreamEvent> publisher;
+    private Flow.Publisher<StreamEvent> publisher;
     private boolean started;
+    /** Every endpoint has ended: the end is queued and nothing can be added. */
+    private boolean ended;
+    /** An endpoint is about to end the stream: nothing can be added, though its socket may still be closing. */
+    private boolean ending;
 
     StreamSession(StreamConfig config, List<StreamSubscription> subscriptions) {
         this.config = config;
-        this.queue = new LinkedBlockingDeque<>(config.queueCapacity + 8);
+        this.queue = new LinkedBlockingDeque<>((int) Math.min(Integer.MAX_VALUE, config.queueCapacity + 8L));
         for (StreamSubscription subscription : subscriptions) {
             link(subscription.getEndpoint()).add(subscription);
+            built.add(subscription.getEndpoint());
         }
     }
 
@@ -95,12 +109,37 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
      * {@code hello}, and again after every reconnect. The endpoint of it is opened if it was not.
      *
      * @param subscription what to ask for
+     * @throws IllegalStateException when the stream was closed, is ending with an error, or every endpoint has ended
      */
-    public void subscribe(StreamSubscription subscription) {
-        if (isClosing()) {
+    public synchronized void subscribe(StreamSubscription subscription) {
+        if (isClosing() || ending || ended) {
             throw new IllegalStateException("The stream is closed.");
         }
         link(subscription.getEndpoint()).add(subscription);
+    }
+
+    /**
+     * Ends an endpoint the server closed as idle, unless a subscription is still to be served: the next
+     * {@link #subscribe(StreamSubscription)} then opens a new one.
+     */
+    synchronized boolean retire(Link link) {
+        if (link.isLive()) {
+            return false;
+        }
+        links.remove(link.endpoint(), link);
+        return true;
+    }
+
+    /**
+     * Ends an endpoint the session has no address for without ending the stream: one that only {@link #subscribe(StreamSubscription)}
+     * asked for, while another endpoint still has a subscription. Its subscriptions go with it.
+     */
+    synchronized boolean drop(Link link) {
+        if (built.contains(link.endpoint()) || links.values().stream().noneMatch(other -> other != link && other.isLive())) {
+            return false;
+        }
+        links.remove(link.endpoint(), link);
+        return true;
     }
 
     /**
@@ -159,7 +198,7 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
      * @throws io.traderspost.TradersPostException when the stream ended with an error, after the events before it
      */
     public StreamEvent poll(Duration timeout) throws InterruptedException {
-        StreamEvent event = queue.pollFirst(timeout.toNanos(), TimeUnit.NANOSECONDS);
+        StreamEvent event = queue.pollFirst(StreamConfig.capped(timeout).toNanos(), TimeUnit.NANOSECONDS);
         return event == null ? null : finish(event);
     }
 
@@ -222,36 +261,65 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
     }
 
     /**
-     * The events as a {@link Flow.Publisher}: the first call starts a thread that reads the queue and submits to the subscribers
-     * (a slow subscriber slows it, and the {@link Overflow} policy applies behind it). Do not mix it with the iterator.
+     * The events as a {@link Flow.Publisher}: the first subscriber starts a thread that reads the queue and submits to the subscribers,
+     * so nothing is read before there is someone to give it to (a slow subscriber slows it, and the {@link Overflow} policy applies
+     * behind it). Do not mix it with the iterator.
      *
      * @return the publisher
      */
     public synchronized Flow.Publisher<StreamEvent> publisher() {
         if (publisher == null) {
-            publisher = new SubmissionPublisher<>();
-            Thread pump = new Thread(() -> {
-                try {
-                    StreamEvent event;
-                    while ((event = next()) != null) {
-                        publisher.submit(event);
-                    }
-                } catch (InterruptedException interrupted) {
-                    Thread.currentThread().interrupt();
-                } catch (RuntimeException error) {
-                    publisher.closeExceptionally(error);
-                } finally {
-                    publisher.close();
+            SubmissionPublisher<StreamEvent> submissions = new SubmissionPublisher<>();
+            AtomicBoolean reading = new AtomicBoolean();
+            publisher = subscriber -> {
+                submissions.subscribe(subscriber);
+                if (reading.compareAndSet(false, true)) {
+                    pump(submissions);
                 }
-            }, "traderspost-stream-publisher");
-            pump.setDaemon(true);
-            pump.start();
+            };
         }
         return publisher;
     }
 
+    private void pump(SubmissionPublisher<StreamEvent> submissions) {
+        Thread pump = new Thread(() -> {
+            try {
+                StreamEvent event;
+                while ((event = next()) != null && room(submissions)) {
+                    submissions.submit(event);
+                }
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            } catch (RuntimeException error) {
+                submissions.closeExceptionally(error);
+            } finally {
+                submissions.close();
+            }
+        }, "traderspost-stream-publisher");
+        pump.setDaemon(true);
+        pump.start();
+    }
+
     /**
-     * How many events were dropped under {@link Overflow#DROP_OLDEST}.
+     * Waits until every subscriber has room, so that {@code submit} never blocks: that wait cannot be interrupted. False when the stream
+     * was closed and a subscriber still asked for nothing for five seconds: the rest is left unsubmitted.
+     */
+    private boolean room(SubmissionPublisher<StreamEvent> submissions) throws InterruptedException {
+        long closedAt = 0;
+        while (submissions.estimateMaximumLag() >= submissions.getMaxBufferCapacity()) {
+            if (isClosed()) {
+                closedAt = closedAt == 0 ? System.nanoTime() : closedAt;
+                if (System.nanoTime() - closedAt > SUBSCRIBER_GRACE.toNanos()) {
+                    return false;
+                }
+            }
+            Thread.sleep(10);
+        }
+        return true;
+    }
+
+    /**
+     * How many quotes were dropped under {@link Overflow#DROP_OLDEST}.
      *
      * @return the count
      */
@@ -282,6 +350,7 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
         synchronized (this) {
             for (Link link : links.values()) {
                 link.wake();
+                link.interruptOpening();
             }
             toJoin = new ArrayList<>(threads);
         }
@@ -307,9 +376,21 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
         return closing.get() || failed;
     }
 
-    /** Whether any endpoint has a subscription that is accepted or waiting for its answer. */
-    synchronized boolean isLive() {
-        return links.values().stream().anyMatch(Link::isLive);
+    /** Refuses every subscribe from here on: one accepted while the stream ends would never be sent. */
+    synchronized void ending() {
+        ending = true;
+    }
+
+    /**
+     * {@link #ending()} unless an endpoint has a subscription that is accepted or waiting for its answer, decided together so that no
+     * subscribe falls between the two.
+     */
+    synchronized boolean endUnlessLive() {
+        if (links.values().stream().anyMatch(Link::isLive)) {
+            return false;
+        }
+        ending = true;
+        return true;
     }
 
     /** Ends every endpoint; the reader is thrown the error when it has read what is queued. */
@@ -323,8 +404,9 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
         }
     }
 
-    void linkDone() {
+    synchronized void linkDone() {
         if (running.decrementAndGet() <= 0) {
+            ended = true;
             end();
         }
     }
@@ -338,25 +420,34 @@ public final class StreamSession implements AutoCloseable, Iterable<StreamEvent>
 
     /** Puts an event in the queue, by the policy; {@code whileWaiting} runs while a full queue holds it back. */
     void deliver(StreamEvent event, Runnable whileWaiting) {
-        if (config.overflow == Overflow.DROP_OLDEST) {
-            while (queue.size() >= config.queueCapacity) {
-                if (queue.pollFirst() != null) {
-                    dropped.incrementAndGet();
-                }
-            }
-            queue.offerLast(event);
-            return;
-        }
         try {
             while (queue.size() >= config.queueCapacity && !isClosing()) {
+                if (config.overflow == Overflow.DROP_OLDEST && dropOldestQuote()) {
+                    continue;
+                }
+                whileWaiting.run();
+                Thread.sleep(10);
+            }
+            // The deque has room to spare, but an event it refuses is never lost: it waits, unless the stream is being closed.
+            while (!queue.offerLast(event) && !isClosing()) {
                 whileWaiting.run();
                 Thread.sleep(10);
             }
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            return;
         }
-        queue.offerLast(event);
+    }
+
+    /** Only a quote may be lost: the next one of its symbol replaces it. False when none is waiting. */
+    private boolean dropOldestQuote() {
+        for (java.util.Iterator<StreamEvent> waiting = queue.iterator(); waiting.hasNext();) {
+            if (waiting.next() instanceof StreamEvent.QuoteUpdate) {
+                waiting.remove();
+                dropped.incrementAndGet();
+                return true;
+            }
+        }
+        return false;
     }
 
     void start() {

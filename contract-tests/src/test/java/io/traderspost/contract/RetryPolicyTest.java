@@ -74,12 +74,12 @@ class RetryPolicyTest {
 
     @Test
     void aWriteIsRetryableOnlyWhereTheClientRepeatsItAndNothingCanHaveBeenApplied() {
-        matrix(WRITE, true, false, false, true, false, true, false, false);
+        matrix(WRITE, true, false, false, true, false, false, false, false);
     }
 
     @Test
-    void anOrderIsRetryableOnlyAfter429OrAFailureBeforeTheRequestWasSent() {
-        matrix(ORDER, true, false, false, false, false, true, false, false);
+    void anOrderIsRetryableOnlyAfter429WithAClientOfTheCaller() {
+        matrix(ORDER, true, false, false, false, false, false, false, false);
     }
 
     @Test
@@ -193,8 +193,7 @@ class RetryPolicyTest {
 
     @Test
     void anInterruptedWriteHasAnUnknownOutcomeAndItsKey() {
-        FakeHttpClient http = new FakeHttpClient().hang();
-        Thread.currentThread().interrupt();
+        FakeHttpClient http = new FakeHttpClient().interrupted();
         TradersPostConnectionException error = assertThrows(TradersPostConnectionException.class, () -> ORDER.accept(client(http)));
 
         assertTrue(Thread.interrupted(), "the flag is kept");
@@ -235,9 +234,7 @@ class RetryPolicyTest {
             }
         });
         caller.start();
-        while (caller.getState() != Thread.State.TIMED_WAITING) {
-            Thread.sleep(1);
-        }
+        assertTrue(http.reading.await(30, java.util.concurrent.TimeUnit.SECONDS));
         caller.interrupt();
         caller.join(30000);
 

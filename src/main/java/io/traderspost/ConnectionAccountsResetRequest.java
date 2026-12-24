@@ -28,7 +28,7 @@ public class ConnectionAccountsResetRequest {
      * @return this request
      */
     public ConnectionAccountsResetRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

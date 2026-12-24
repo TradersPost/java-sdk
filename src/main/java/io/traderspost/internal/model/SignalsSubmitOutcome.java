@@ -116,7 +116,7 @@ public class SignalsSubmitOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'SignalsSubmitWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'SignalsSubmitWritten'");
             }
 
             // deserialize SignalsSubmitPreviewed
@@ -142,7 +142,7 @@ public class SignalsSubmitOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'SignalsSubmitPreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'SignalsSubmitPreviewed'");
             }
 
             if (match == 1) {

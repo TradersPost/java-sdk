@@ -1,5 +1,6 @@
 package io.traderspost;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 
@@ -39,6 +40,7 @@ public final class RegisteredClient {
     }
 
     /** @return the secret of a confidential app; null for a public one. Keep it out of source control. */
+    @JsonIgnore
     public String getClientSecret() {
         return clientSecret;
     }

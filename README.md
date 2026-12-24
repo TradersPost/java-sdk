@@ -8,7 +8,7 @@ read and change your account, strategies, subscriptions, orders and positions fr
 | Package | Maven artifact `io.traderspost:traderspost-sdk` (packages `io.traderspost` for the client and its errors, `io.traderspost.model` for the data, `io.traderspost.stream` for streaming) |
 | Requires | Java 11 or newer (the client uses `java.net.http`); built and tested on JDK 11 and 21 |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
-| Status | **Preview.** Version 0.4.0 is published to Maven Central. |
+| Status | **Preview.** Version 0.5.0 is published to Maven Central. |
 
 ## Install
 
@@ -18,14 +18,14 @@ Requires JDK 11 or newer. With Maven:
 <dependency>
   <groupId>io.traderspost</groupId>
   <artifactId>traderspost-sdk</artifactId>
-  <version>0.4.0</version>
+  <version>0.5.0</version>
 </dependency>
 ```
 
 With Gradle:
 
 ```kotlin
-implementation("io.traderspost:traderspost-sdk:0.4.0")
+implementation("io.traderspost:traderspost-sdk:0.5.0")
 ```
 
 ## Authentication
@@ -67,19 +67,26 @@ token for [Authentication](#authentication): the account of the person who appro
    comes from the authorization server you asked (the `iss` of RFC 9207). A redirect that repeats `state`, `iss` or `code` is refused.
    When the person said no, or anything is wrong, it raises `TradersPostOAuthException`, and the code is not used.
 5. **Trade the code for tokens** with `oauth.exchange(code, redirectUri, codeVerifier)` and the code verifier. A code works once: using it twice is an
-   `invalid_grant` that also revokes the tokens it gave. If the call ends in a connection or timeout error, the server may already have
+   `invalid_grant` that also revokes the tokens it gave. If the call ends without an answer (a connection or timeout error, or a call
+   you cancelled or aborted), or with an answer that cannot be used (a proxy's 5xx, not JSON, too large), the server may already have
    spent the code: start the sign-in again rather than send it twice.
 6. **Use the access token** as the token of the client, where you would pass a personal API token ([Authentication](#authentication)).
 7. **Renew it** with `oauth.refresh(refreshToken)` before it ends (`tokens.expired(margin)` says when). The refresh token changes at each renewal:
    **store the new one**, and keep the tokens like passwords. A renewal may ask for fewer scopes than the approval gave, never more.
-   After a connection or timeout error the old refresh token may already be spent, and sending a spent one again revokes the whole
-   grant: if the renewal fails that way, sign the person in again instead of retrying with it.
+   A renewal that ends without an answer (a connection or timeout error, or a call you cancelled or aborted), or with an answer that
+   cannot be used (a proxy's 5xx, not JSON, too large), may already have spent the old refresh token, and sending a spent one again
+   revokes the whole grant: sign the person in again instead of retrying with it.
    A program that renews by itself (a token provider) therefore forgets the refresh token before it sends it, and keeps the new tokens in
-   memory before it stores them, so a failure of either step never sends a spent token.
+   memory before it stores them, so a failure of either step never sends a spent token. It lets a renewal that has started finish and
+   keeps its tokens, also when the caller that needed them gives up or the program is about to end.
+   Programs that share one stored token need a lock that all of them take. Under it, each reads the stored tokens again and renews only
+   if those have expired. It stores them **without** the refresh token before it sends it, so none is there to be sent twice, and stores
+   the new tokens before it lets the lock go. If the renewal fails, it puts the old token back and never sends it again itself: another
+   program, or a restart, may try it once. A program that finds no refresh token signs the person in again.
 
 The tokens come back as `TokenSet`. The SDK does not store them, does not renew them by itself and does not listen for the
 redirect: your app does, in the way its kind of app does it (a web page, a command line tool on a loopback address, a private-use
-address scheme on a phone). Printing a `TokenSet` or turning it into JSON (`json_encode`, `JSON.stringify`) leaves the
+address scheme on a phone). Printing a `TokenSet` or turning it into JSON leaves the
 tokens out on purpose, so store the access token, the refresh token, the expiry and the scopes yourself
 (in an encrypted store, like a password) and rebuild the `TokenSet` from them with `new TokenSet(accessToken, "Bearer", refreshToken, scopes, expiresAt)`.
 
@@ -183,13 +190,19 @@ public class Main {
 ### Keeping the access token fresh
 
 An access token lasts about an hour. Give the client a **token provider** instead of a fixed token, and a program or a stream that runs longer
-keeps working: `TradersPostClient.builder().tokenProvider(new CurrentToken(oauth, tokens, save)).build()`. The client asks it before every request
-and before every streaming session is opened (the first connection, a renewal, a reconnect), caches nothing and refreshes nothing itself.
+keeps working. The client asks it before every request and before every streaming session is opened (the first connection, a renewal, a
+reconnect), caches nothing and refreshes nothing itself. The provider below has a thread of its own that only `close()` ends, and the program
+does not end before it, so keep the provider in a variable and close it:
+`try (CurrentToken provider = new CurrentToken(oauth, tokens, save); TradersPostClient client = TradersPostClient.builder().tokenProvider(provider).build()) { ... }`.
 
 ```java
+import java.util.concurrent.*;
 import java.util.function.*;
 
-final class CurrentToken implements Supplier<String> {
+final class CurrentToken implements Supplier<String>, AutoCloseable {
+    // A refresh runs here: no interrupt of a caller or of a closing stream reaches it, so its answer is not lost.
+    private final ExecutorService refreshes = Executors.newSingleThreadExecutor();
+    private Future<String> current; // shared by every call that needs a token
     private final OAuth oauth;
     private final Consumer<TokenSet> save;
     private TokenSet tokens;
@@ -203,7 +216,26 @@ final class CurrentToken implements Supplier<String> {
     }
 
     @Override
-    public synchronized String get() {
+    public String get() {
+        Future<String> token;
+        synchronized (this) {
+            if (current == null || current.isDone()) {
+                current = refreshes.submit(this::accessToken);
+            }
+            token = current;
+        }
+        try {
+            return token.get();
+        } catch (InterruptedException interrupted) { // only the wait ends, and nothing is sent with this token
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while waiting for the access token.", interrupted);
+        } catch (ExecutionException failed) {
+            throw new IllegalStateException(failed.getCause().getMessage(), failed.getCause());
+        }
+    }
+
+    // Only the refresh thread runs this.
+    private String accessToken() {
         if (tokens.expired(Duration.ofSeconds(60))) {
             String spent = unsent;
             if (spent == null) {
@@ -220,13 +252,36 @@ final class CurrentToken implements Supplier<String> {
         }
         return tokens.getAccessToken();
     }
+
+    // Before the program ends: a refresh that is still running holds the only copy of the new tokens.
+    @Override
+    public void close() {
+        refreshes.shutdown();
+        Future<String> running;
+        synchronized (this) {
+            running = current;
+        }
+        if (running == null) {
+            return;
+        }
+        try {
+            running.get(1, TimeUnit.MINUTES);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt(); // the thread is no daemon: the program still waits for it when main returns
+        } catch (ExecutionException | TimeoutException failed) {
+            System.err.println("The access token was not renewed: " + failed);
+        }
+    }
 }
 ```
 
 **Never send a refresh token twice.** Each one works once, and using a spent one revokes the whole sign-in. So the class forgets it before it
 sends it (a refresh that fails may have spent it: the person signs in again), and keeps the new tokens in memory before it stores them (a
-store that fails leaves the program with the good ones). `synchronized` covers one process: programs that share a store need a lock of their
-own around the load, the refresh and the save.
+store that fails leaves the program with the good ones). Close it after the client (in `try`-with-resources, declare it first), so the program
+waits for a refresh that is still running.
+
+The refresh thread covers one process: programs that share a store take a lock of their own, as the renewal step above describes. An
+interrupt ends `refresh` at once, which is why the class runs it on a thread of its own.
 
 ## Quick start
 
@@ -306,6 +361,7 @@ var client = TradersPostClient.builder()
 `tokenProvider(supplier)` takes the place of `token(...)` for a token that changes while the client lives (see [keeping the access token
 fresh](#keeping-the-access-token-fresh)). Set one of the two: both, or neither and no `TRADERSPOST_TOKEN`, is a `TradersPostConfigurationException`.
 When the supplier throws or answers nothing, the call fails with that exception (what it threw is its cause) before anything is sent.
+The `timeout` does not cover the supplier: one that blocks holds the call, so give it a time limit of its own.
 
 `new TradersPostClient(token)` is the same with the defaults. `baseUrl` must be an `http` or `https` URL with a host (and is
 production when you do not set it): anything else throws a `TradersPostConfigurationException` from `build()`, not from the first
@@ -317,7 +373,7 @@ The same in every SDK:
 - **Production by default.** The client calls `https://api.traderspost.io` unless you set `.baseUrl(...)`; [Another environment](#another-environment-development-and-testing) shows the options and the opt-in helper that read an address.
 - **Gateway.** `.gatewayUrl(...)` moves the streams only (a path on it, such as a proxy at `/tp`, is kept in front of the stream path); left out, a stream connects to the address its streaming session names. The ticket is sent to that host: name only one you trust.
 - **Timeout.** 30 seconds by default, for the headers and the body of one request.
-- **Sharing.** The client is immutable and safe to share between threads: make one and reuse it. It is `AutoCloseable`: `close()` ends the threads of the `HttpClient` the SDK made for itself on JDK 21 and later, and does nothing on JDK 11 to 20 or for an `HttpClient` you passed in (that one is yours to close).
+- **Sharing.** The client is immutable and safe to share between threads: make one and reuse it. It is `AutoCloseable`: `close()` closes the streams the client opened, then ends the threads of the `HttpClient` the SDK made for itself on JDK 21 and later (an `HttpClient` you passed in is yours to close).
 
 ## Types
 
@@ -330,9 +386,9 @@ Ids are `String`s in the models, and every argument or filter that takes a recor
 The API's enums (`OrderSide`, `StrategyStyle`...) are final classes with constants (`OrderSide.BUY`), not Java `enum`s (see Versioning for a value the API adds later):
 `getValue()` is the text the API sent. Compare with `equals` (`side.equals(OrderSide.BUY)`) or switch on the text
 (`switch (side.getValue()) { case "buy": ... }`); `isKnown()` says whether it is one of the constants, and `values()` lists them.
-`toString()` of a model is one line, `Strategy(id=..., name=...)`, safe to log.
+`toString()` of a model is one line, `Strategy(id=..., name=...)`, safe to log. The webhook URL (`strategies().getWebhook(...)`, `rotateWebhook`) and the stream tickets (`streaming().open()`) are hidden in `toString()` only: JSON of a `WebhookUrl`, `StreamingEndpoint` or `StreamingSession` holds them in full.
 
-A `symbols` filter takes a `List<String>` or the comma separated `String`. Filters named `start` and `end` take a `String` (a date or a date and time) or a `java.time.LocalDate`; they need
+A `symbols` filter takes a `List<String>` or the comma separated `String` (the symbols `quotes().list(accountId, symbols)` asks for are the comma separated `String` only). Filters named `start` and `end` take a `String` (a date or a date and time) or a `java.time.LocalDate`; they need
 `dateRange(DateRange.CUSTOM)`.
 
 ## Another environment (development and testing)
@@ -411,7 +467,7 @@ var oauth = OAuth.builder().baseUrl("https://api.dev.example").clientId("...").h
 
 ## Pagination
 
-A list call answers one page: `getData()` holds the items and `getPagination()` the cursor of the next page, as `getNextCursor()`. To walk every item without handling cursors, use `autoPagingIterable()` in place of `execute()` at the end of the request: an `Iterable` over every item of every page. It requests a page only when the loop needs one, so you can stop early and the requests stop with you: nothing is read ahead, and no helper collects everything (each page is one request, so you decide how many to make). It keeps the filters you set, `limit` sets the size of a page, and the walk ends when the API says there is no next page or a page repeats its cursor. An error from the API throws the `TradersPostException` from the loop.
+A list call answers one page: `getData()` holds the items and `getPagination()` the cursor of the next page, as `getNextCursor()`. To walk every item without handling cursors, use `autoPagingIterable()` in place of `execute()` at the end of the request: an `Iterable` over every item of every page. It requests a page only when the loop needs one, so you can stop early and the requests stop with you: nothing is read ahead, and no helper collects everything (each page is one request, so you decide how many to make). It keeps the filters you set, `limit` sets the size of a page, and the walk ends when the API says there is no next page or a page repeats its cursor. An error from the API throws the `TradersPostException` from the loop. Quotes and the expirations and strikes of options are not paged, so there is no next page to ask for: a call quotes at most 25 symbols, and strikes are the 12 rows nearest the current price unless you ask for more (200 at most).
 
 ```java
 for (Strategy strategy : client.strategies().list().owned(true).autoPagingIterable()) {
@@ -430,7 +486,7 @@ The options of a call apply to that call only; the client is untouched.
 | `timeout(Duration)` | This call's deadline, for the headers **and** the body, instead of the client's. |
 | `idempotencyKey(String)` | A write only: the key this call is sent with, instead of the random one. A read or a preview given one is an invalid-argument error, since a key means nothing there. The request of a preview has no `idempotencyKey(...)` setter either. |
 | `header(name, value)` | Extra request headers for this call (a trace id). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` are the SDK's (add to the User-Agent with the client's own option): naming one is an invalid-argument error, and nothing is sent. It throws a `TradersPostInvalidArgumentException` when you build the options. |
-| `onResponse(...)` | A callback that receives the status, the headers and the request id of the final answer, an error answer included. It runs before the call returns or throws. |
+| `onResponse(...)` | A callback that receives the status, the headers and the request id of the final answer, an error answer included. It runs before the call returns or throws. What it throws goes on as it is, with the details of the call among its suppressed exceptions: the `TradersPostApiException` of a refusal, or for an accepted write a `TradersPostConnectionException` with the key and the request id (an answer did come). |
 | Cancelling: interrupting the thread | The call ends with a `TradersPostConnectionException` whose cause is the `InterruptedException`, and the interrupt flag stays set. |
 
 ```java
@@ -467,7 +523,7 @@ Preview an order before you send it with `client.orders().previewCreate(accountI
 
 Everything the SDK throws is a `TradersPostException`, which is unchecked: `catch (TradersPostException error)` catches it all, and a call does not have to declare it.
 
-API errors share the branch `TradersPostApiException`, with a subclass for each status in the table below; any other status is `TradersPostApiException` itself, so no refusal is lost. Connection, timeout, configuration and invalid-argument errors are outside that branch: nothing answered, or nothing was sent.
+API errors share the branch `TradersPostApiException`, with a subclass for each status in the table below; any other status is `TradersPostApiException` itself, so no refusal is lost. Connection, timeout, configuration and invalid-argument errors are outside that branch: no whole answer arrived, or nothing was sent.
 
 | Status | Exception | When |
 |---|---|---|
@@ -481,7 +537,7 @@ API errors share the branch `TradersPostApiException`, with a subclass for each 
 | 429 | `TradersPostRateLimitException` | too many requests; `getRetryAfter()` says how long the API asks to wait |
 | 5xx | `TradersPostServerException` | the API or a broker behind it failed |
 | any other (405, 410, 413, ...) | `TradersPostApiException` itself | a refusal without a kind of its own |
-| none | `TradersPostConnectionException` | no answer: refused, reset, DNS, TLS |
+| none | `TradersPostConnectionException` | no whole answer arrived: refused, reset, cut off, DNS, TLS |
 | none | `TradersPostTimeoutException` | the deadline passed, before the headers or while the body was read |
 | none | `TradersPostConfigurationException` | the client was built without a token, or with an option that cannot work: nothing was sent |
 | none | `TradersPostInvalidArgumentException` | an argument the client refuses before sending it: nothing was sent |
@@ -515,14 +571,16 @@ What an error holds (the status, the headers, the body and the problem only when
 | `getRequestId()` | the id to quote to TradersPost support (the problem's, else the `X-Request-Id` header) |
 | `getRetryAfter()` | how long the API asked to wait, from `Retry-After` as seconds or as an HTTP date (an `Optional<Duration>`, empty when absent) |
 | `getHeaders()` | all the headers of the answer |
-| `getBody()` | the body of the answer exactly as it came |
-| `getIdempotencyKey()` | for a write, the `Idempotency-Key` it was sent with (yours, or the one the SDK made), also when no answer came; empty for a read |
+| `getBody()` | the body of the answer, not parsed |
+| `getIdempotencyKey()` | for a write, the `Idempotency-Key` it was sent with (yours, or the one the SDK made), also when no whole answer came; empty for a read |
 | `isRetryable()` | advice: whether sending the same call again is safe (below) |
 | `isOutcomeUnknown()` | whether a write may have been applied (below) |
 
 All the getters are on `TradersPostException` itself, so the root answers them for any error (`getStatus()` is 0 and `getHeaders()` empty when nothing answered). `getBody()` is the raw text (`null` when there was none), `getHeaders()` has lower-case names, and `getIdempotencyKey()` is an `Optional<String>` (empty for a read). `getCause()` is the `IOException` of a `TradersPostConnectionException`, and the cause of a `TradersPostTimeoutException` is kept. `TradersPostConfigurationException` is no token, a base URL that is not a URL or a timeout that is not positive; `TradersPostInvalidArgumentException` a required argument that is missing. `TradersPostStreamException` is a stream that ended for good: close 4400, 4403 or 4409, a refused handshake, or a session with no endpoint for a subscription. The API exceptions are made by the SDK: their constructors are not public.
 
-`retryable` is advice only: the SDK never retries a call, you decide. **`outcome_unknown`** is true only for a write that may have been applied and for which there is no definitive answer: a problem body that says `outcome_unknown: true` marks a write so on any status, a `4xx` included, as is a write answered `409` `idempotency_in_progress`, and a read and a preview never are; [Retries and idempotency](#retries-and-idempotency) says when, and what to do then.
+An answer that cannot be read keeps its text on `getBody()`, and no message repeats it. The exception is an operation whose successful answer holds a secret (the webhook address, the stream ticket, an OAuth token): the body of its 2xx answer is never kept, whatever went wrong with it. An error answer that says it is gzip and cannot be unpacked has no body: it keeps its status, and after a `5xx` to a write the outcome is unknown.
+
+`retryable` is advice only: the SDK never retries a call, you decide. **`outcome_unknown`** is true only for a write that may have been applied and for which there is no definitive answer: a problem body that says `outcome_unknown: true` marks a write so on any status, a `4xx` included, as is a write answered `409` `idempotency_in_progress` (or a `409` whose body names no code), and a read and a preview never are; [Retries and idempotency](#retries-and-idempotency) says when, and what to do then.
 
 ## Retries and idempotency
 
@@ -534,7 +592,10 @@ the whole answer, headers and body.
 Every write (`POST`, `PUT`, `PATCH`, `DELETE`) carries an `Idempotency-Key`: a random UUID for each call, or yours (`.idempotencyKey("...")` on the request). The error of a
 failed write names the key it was sent with (`error.getIdempotencyKey()`). To repeat a write, send it again with the **same** key: the API answers the first
 result if the call was applied and applies it once if not, so nothing is done twice. A new key is a new call. The API keeps a key for 24 hours and answers a
-repeated key with the first result and the header `Idempotent-Replayed: true`. A call that failed before anything was applied does not use its key up. When
+repeated key with the first result and the header `Idempotent-Replayed: true`. One answer is not repeated in full: the new URL of a rotated
+strategy webhook is a secret, so a repeated key of that call says the rotation was applied and leaves the URL out, and the SDK reports it as an
+error with the code `secret_not_replayed`. Read the URL with the get-webhook call (`GET /v1/strategies/{id}/webhook`); do not
+rotate again with a new key, which replaces the URL again. A call that failed before anything was applied does not use its key up. When
 the answer says the key is kept (`Idempotency-Key-Kept: true`) the call may have been applied: the same key is refused with a `409`
 `idempotency_in_progress` until the first call is settled, so read the state first. A missed order is better than a duplicate one.
 
@@ -556,7 +617,7 @@ try {
 `error.isRetryable()` is **advice only**, and the SDK never acts on it. It is true only where repeating the same call (a write: with the same idempotency key)
 is safe:
 
-- A read: after a `429`, `502`, `503` or `504`, and when no answer came (a timeout included).
+- A read: after a `429`, `502`, `503` or `504`, and when no whole answer came (a timeout included).
 - A write: only after a `429`, after a `503` that carries `Retry-After` and does not say `outcome_unknown` or `Idempotency-Key-Kept: true`, and after a
   connection that failed before the request was sent (host not found, connection refused).
 - A write that reaches a broker (placing, modifying or cancelling an order, cancelling all orders, closing a position, closing all positions, and the
@@ -566,22 +627,22 @@ is safe:
   state, then decide), and for every other `4xx`.
 
 `error.isOutcomeUnknown()` is true only for a **write** that may have been applied, with no definitive answer. A problem body that says
-`outcome_unknown: true` marks a write unknown on **any** status, a `422` included. It is also true for a write after a timeout, a lost connection or a
-stalled body once the request was sent, a success answer that cannot be read, a `408`, or a bare `502`, `503` or `504` (a `503` without `Retry-After`,
-or one that says `Idempotency-Key-Kept: true`); a `500` or any other `5xx` never counts on its own for a write that does not reach a broker. For a write
+`outcome_unknown: true`, or an answer with `Idempotency-Key-Kept: true`, marks a write unknown on **any** status, a `422` or a `500` included. It is also true for a write after a timeout, a lost connection or a
+stalled body once the request was sent, a success answer that cannot be read, a `408`, or a bare `502`, `503` or `504` (a `503` without `Retry-After`); a `500` or any other `5xx` never counts on its own for a write that does not reach a broker. For a write
 that reaches a broker (the list above) any `5xx` (`500`, `502`, `503` with or without `Retry-After`, `504`) and a `408` leave the outcome unknown,
-whatever `Retry-After` or the body say: the API cannot tell whether the order reached the broker. It is never true for a read or a preview (a dry run
-changes nothing), whatever the answer says, nor for a failure before the request was sent, nor for a `429` or another `4xx` whose body does not say it
+whatever `Retry-After` or the body say: the API cannot tell whether the order reached the broker. A `5xx` whose
+compressed body cannot be read leaves any write of unknown outcome, also with `Retry-After`: the unread body may have said so. It is never true for a read or a preview (a dry run
+changes nothing), whatever the answer says, nor for a failure before the request was sent, nor for a `429` or another `4xx` whose body and headers do not say it
 (one exception, below), and never together with the advice to retry. **When the
 outcome is unknown the call may have been applied: read the state, or repeat it with the same idempotency key; never repeat it with a new key.**
 
-The exception is a write answered `409` `idempotency_in_progress`: its outcome is unknown too, because the answer does not say whether the first
-call was applied. It comes when a key is used again while the first call is still running (also when the HTTP library underneath sent the same request
+The exception is a write answered `409` `idempotency_in_progress`, or a `409` whose body names no code: its outcome is unknown too, because the answer does not say whether the first
+call was applied. That code comes when a key is used again while the first call is still running (also when the HTTP library underneath sent the same request
 a second time over a connection that had died), or when the key was kept by a call that may have been applied. With `Retry-After` the first call is
 still running: wait that long and send the same request with the same key. Without `Retry-After` the same key is not run again: read the state, and
 only if the change did not happen send it with a new key.
 
-A failure of the TLS handshake (a certificate that is not trusted) is a `TradersPostConnectionException` that is neither retryable nor `outcome_unknown`: nothing was sent, and repeating the call cannot help until the trust is fixed (see [your own certificate authority](#your-own-certificate-authority)).
+A failure of the TLS handshake (a certificate that is not trusted) is a `TradersPostConnectionException` that is neither retryable nor `outcome_unknown`: nothing was sent, and repeating the call cannot help until the trust is fixed (see [your own certificate authority](#your-own-certificate-authority)). That is the SDK's own client.
 
 Set your own key and keep it with the intent, so every attempt of one action sends the same one; without it, `error.getIdempotencyKey()` is the one the client
 made, and you send it again the same way. See [Safe retries](https://docs.traderspost.io/docs/developer-resources/public-api-conventions#safe-retries-with-idempotency-key)
@@ -589,6 +650,16 @@ for the API's rules.
 
 `isOutcomeUnknown()` is also true for a write whenever the API's problem says `outcome_unknown: true`, whatever the status, and it is never true for a
 preview (a dry run), which changes nothing.
+
+One answer is not repeated: a rotated webhook address is a secret, so `rotateWebhook` with a key the API has already answered throws a
+`TradersPostApiException` with the code `secret_not_replayed`. The rotation was applied: read the address with `getWebhook`, and do not rotate
+again with a new key, which replaces it again.
+The same error is thrown for any rotation answered without a usable address, whether or not it was a repeat.
+
+A write that your own `HttpClient` fails with any exception, a runtime one included, is a `TradersPostConnectionException` that is `outcome_unknown`
+and carries the key of the call. A cancellation and an `Error` go on as they are.
+A client you pass with `httpClient(...)` must not retry by itself: what the SDK reports of a write is the last attempt. A write that such a client
+fails is of unknown outcome and not retryable, also a refused connection or a failed handshake, as the SDK cannot see what it sent before.
 
 ## The HTTP answer
 
@@ -735,6 +806,9 @@ A subscription names what to watch:
 
 Every subscription is sent again after each reconnect, so you subscribe once. A subscription over the limits of your plan is refused.
 
+The gateway limits how fast commands may arrive, so the SDK paces what it sends: more than 15 subscriptions take a moment to start (100
+take about 11 seconds), and so they do again after a reconnect. Those already accepted deliver meanwhile.
+
 `quotes(...)`, `ordersAndPositions()`, and `subscribe(StreamSubscription)` on the builder for the filters (`StreamSubscription.quotes("AAPL").minIntervalMs(250)`, `.accounts(id)`, `.sources("massive")`). `session.subscribe(...)` adds one to a running stream. They are sent after every `hello`, so a reconnect restores them.
 `session.unsubscribe(subscription)` stops one (the same object you subscribed with; `session.getSubscriptions()` lists them, those
 of `quotes(...)` and `ordersAndPositions()` included): it is no longer restored after a reconnect and the client sends the server's `unsubscribe` for it. It answers `false` for one the stream
@@ -781,7 +855,7 @@ try (StreamSession stream = client.stream()
 
 `StreamSubscription.quotes("AAPL")` takes the quotes of all your accounts, or name the Paper account with `.accounts(id)`. TradersPost's own feeds (`massive`, `traderspost`, listed as `sources` in the market socket's `hello`) are named with `StreamSubscription.quotes("AAPL").sources("massive")`, with no account at all: those quotes arrive with `getSource().getSource()` set to the feed id and no account.
 
-`ordersAndPositions()` on a session with no trading endpoint ends the whole stream: an `Ended` event that says so, then a `TradersPostStreamException`. Open a stream with quotes only for a Paper account. The `422 no_streamable_accounts` refusal (a `TradersPostValidationException`) happens only for a token with `stream:trading` alone when no account carries orders and positions. Poll with `GET` for a Paper account's orders and positions.
+`ordersAndPositions()` on a session with no trading endpoint ends the whole stream: an `Ended` event that says so, then a `TradersPostStreamException`. When only `subscribe` on the open stream asked for that endpoint (nothing given to the builder did) and something else is subscribed, it ends alone: the same `Ended` event, its subscriptions are dropped, and the rest of the stream goes on. Open a stream with quotes only for a Paper account. The `422 no_streamable_accounts` refusal (a `TradersPostValidationException`) happens only for a token with `stream:trading` alone when no account carries orders and positions. Poll with `GET` for a Paper account's orders and positions.
 
 ### Staying connected
 
@@ -805,6 +879,9 @@ positions: replace what you hold with a snapshot, do not merge it (a large state
 snapshots: the next quote replaces the last. Each order and position event carries a `seq` that rises by one for each account and stream,
 so a `seq` that skips means you missed something: ask for new snapshots.
 
+After `access.changed` a subscription that names accounts goes on with those that are left (your own object is not changed), and an account
+that comes back must be subscribed again. An account list that is emptied ends that subscription, unless it also names sources: it then goes on with the sources alone.
+
 A reconnect makes one request to open a session, which the market and the trading endpoint share while their tickets are valid. A renewal that fails is tried again after 30 s, then 1, then 2 minutes, honouring `Retry-After`, and not at all after a `4xx` that waiting cannot fix. `goodbye.reconnect_after_ms` gets up to 50% jitter. The offered subprotocol is `traderspost.v1` with `Authorization: Bearer <ticket>`.
 
 ### Close codes and refusals
@@ -813,7 +890,7 @@ A reconnect makes one request to open a session, which the market and the tradin
 |---|---|---|
 | `4403` | access removed (a revoked token, a lost scope) | stops with an error, no retry |
 | `4400` | protocol error | stops with an error, no retry |
-| `4410` | idle: nothing subscribed, or no ping answered | ends that endpoint for good |
+| `4410` | idle: nothing subscribed, or no ping answered | reconnects while you have a subscription there; otherwise ends that endpoint (a new subscribe opens it again, unless it was the last one and the stream has ended) |
 | `4409` | a newer connection of yours replaced this one | stops with an error (both endpoints, when one stream carries both), unless you ask to reconnect: two programs that share a token would otherwise replace each other for ever |
 | any other (`1006`, `4401`, `4408`, `4429`, `4500`, `4503`, `4509`...) | the connection ended | reconnects with the back-off, new session |
 
@@ -827,7 +904,7 @@ A subscription the server refuses (an `error` in answer to a subscribe) ends the
 accepted and no pending subscription. While another subscription is live, the refusal arrives as a message and the stream goes on. Either way the
 error says which subscription was refused.
 
-`4410` (idle) ends that endpoint with an `Ended` event and no reconnect. Everything else that reconnecting cannot fix ends the whole stream with an error: after the events before it, the `Ended` event included, the loop, `next()` and `poll(..)` throw it, and the publisher hands it to `onError`. A session the API refuses with a `4xx` other than `408` and `429` (`401`, `403`, `422` such as `streaming_not_available`) throws the API's typed exception. `4403` (access removed), `4400` (protocol error), `4409` (a newer connection replaced this one), a WebSocket handshake refused with such a `4xx` (a `401` gets one more try with a new session) and a session with no endpoint for what you subscribed to throw a `TradersPostStreamException` (`getEndpoint()`, `getCloseCode()`, `getStatus()`). `reconnectWhenReplaced(true)` on the builder reconnects after `4409` instead.
+`4410` (idle) reconnects an endpoint that has a subscription; one with none ends with an `Ended` event until you `subscribe` again. When every endpoint has ended the stream is over and `subscribe` throws an `IllegalStateException`. Everything else that reconnecting cannot fix ends the whole stream with an error: after the events before it, the `Ended` event included, the loop, `next()` and `poll(..)` throw it, and the publisher hands it to `onError`. A session the API refuses with a `4xx` other than `408` and `429` (`401`, `403`, `422` such as `streaming_not_available`) throws the API's typed exception. `4403` (access removed), `4400` (protocol error), `4409` (a newer connection replaced this one), a WebSocket handshake refused with such a `4xx` (a `401` gets one more try with a new session) and a session with no endpoint for what you subscribed to (unless only `subscribe` on the open stream asked for it and something else is subscribed: that endpoint ends alone) throw a `TradersPostStreamException` (`getEndpoint()`, `getCloseCode()`, `getStatus()`). `reconnectWhenReplaced(true)` on the builder reconnects after `4409` instead.
 
 A subscription the server refuses is an `ErrorMessage` whose `getSubscription()` names it. While another subscription is accepted or waiting for
 its answer, the stream goes on. When none is, the stream ends: the loop throws a `TradersPostStreamException` with the server's `getCode()` and
@@ -845,12 +922,12 @@ latest, and `minIntervalMs` paces them further). Between the socket and your cod
 Orders, positions and snapshots are never dropped silently. A reader that stays far behind is handled by the server, which sends only the latest quote
 of each symbol and, at a backlog of about 2 MiB, closes the socket with `4509`; the stream reconnects and the snapshots bring you up to date.
 
-The queue holds 1000 events (`queueCapacity`). When it is full, `Overflow.BLOCK` (the default) stops reading from the socket until you catch up: nothing is lost by the SDK, the server notices, and the client answers its `4509` by reconnecting and recovering from the snapshots. While it is blocked the socket is read one message ahead and no further, and the JDK cannot answer the server's pings: keep the loop moving. `Overflow.DROP_OLDEST` keeps reading and drops the oldest event instead (`getDroppedEvents()` counts them); a dropped order is repaired by the next snapshot.
+The queue holds 1000 events (`queueCapacity`). When it is full, `Overflow.BLOCK` (the default) stops reading from the socket until you catch up: nothing is lost by the SDK, the server notices, and the client answers its `4509` by reconnecting and recovering from the snapshots. While it is blocked the socket is read one message ahead and no further, and the JDK cannot answer the server's pings: keep the loop moving. `Overflow.DROP_OLDEST` drops the oldest waiting quote instead (`getDroppedEvents()` counts them) and never anything else: with no quote waiting it blocks as `BLOCK` does.
 
 ### Closing
 
-Close the stream when you are done: it closes the sockets with `1000`, ends every wait and releases its tasks or threads. Closing it twice
-is safe. A ticket or a token is never written to an error message, a message or a log.
+Close the stream when you are done: it closes the sockets, ends every wait and releases its tasks or threads. Closing it twice
+is safe. The SDK never writes a ticket or a token to an error message, a message or a log.
 
 `StreamSession` is `AutoCloseable`: leaving the `try` closes it, and the waits end at once on `close()`.
 
@@ -861,7 +938,7 @@ sockets to a relay, a proxy or a gateway of your own: the scheme, host and port 
 (`wss://stream.traderspost.io/v1/trading` becomes `wss://relay.internal:8443/v1/trading`); `http` and `ws` give a plain `ws` socket. A path on the gateway
 stays in front of the stream path, as the path of `baseUrl` does for the REST calls (`wss://proxy.example/tp` gives `wss://proxy.example/tp/v1/trading`; a trailing slash makes no
 difference). The value is a ws, wss, http or https address with a host and no query or credentials, or `TradersPostConfigurationException`. The ticket is sent to that host, so name only one you trust. The REST calls (opening the sessions) go
-to the client's `baseUrl`. The builder also has `heartbeat(...)`, `renewLead(...)`, `backoff(base, max, jitter)` (a wait shorter than one second is raised to one second, whatever the base) and `httpClient(...)` (proxy, TLS).
+to the client's `baseUrl`. The builder also has `heartbeat(...)`, `renewLead(...)`, `backoff(base, max, jitter)` (a wait shorter than one second is raised to one second, whatever the base) and `httpClient(...)` (proxy, TLS; like the client's own, it must not follow redirects, or `open()` throws `TradersPostConfigurationException`). A message over 1 MiB fails the socket, which reconnects.
 
 `WebSocketConnector` is the seam where the stream meets the network: `connector(...)` replaces it, and `clock(...)` takes a `StreamClock`, so with fakes a stream runs
 with no network and no real time. A connector opens a socket and hands the handler one text message at a time (the next only after `request()`):
@@ -929,6 +1006,8 @@ the wire. The repository's `contract-tests` do both. To test against the real AP
 - **Decimal amounts (quantities, prices) are strings**, so nothing is rounded on the way; see [Decimals](#decimals).
 - **Errors are `application/problem+json`** (RFC 9457) with a stable `code` (`getCode()`): switch on it, never on
   the message.
+- **Do not log webhook URLs or stream tickets.** The object you ask for holds the real value, and what your program logs is up to
+  it. Anyone with a webhook URL can send signals to the strategy.
 - **The SDK never retries a call.** It sends each call once; the `retryable` and `outcome_unknown` flags of an error are advice for you to act
   on, spelled as the language does (see [Retries and idempotency](#retries-and-idempotency)).
 
@@ -943,7 +1022,7 @@ reads them instead of failing.
 
 The models are regenerated from the API description, so a new field of the API appears as a new getter. The API's enums are classes, not Java `enum`s: a value a later version adds reads as a value that keeps its text and is sent back unchanged.
 
-Classes in `io.traderspost.internal` and the classes `io.traderspost.model.*Written`, `*Previewed` and `*Outcome` are the generator's plumbing, not API: use the methods of the client, which answer the result and the preview themselves.
+Classes in `io.traderspost.internal` and the classes `io.traderspost.internal.model.*Written`, `*Previewed` and `*Outcome` are the generator's plumbing, not API: use the methods of the client, which answer the result and the preview themselves.
 
 `TradersPostClient.VERSION` is the version of the SDK.
 

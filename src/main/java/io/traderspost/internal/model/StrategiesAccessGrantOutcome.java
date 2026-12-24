@@ -116,7 +116,7 @@ public class StrategiesAccessGrantOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'StrategiesAccessGrantWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'StrategiesAccessGrantWritten'");
             }
 
             // deserialize StrategiesAccessGrantPreviewed
@@ -142,7 +142,7 @@ public class StrategiesAccessGrantOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'StrategiesAccessGrantPreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'StrategiesAccessGrantPreviewed'");
             }
 
             if (match == 1) {

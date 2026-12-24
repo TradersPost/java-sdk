@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.traderspost.internal.RetryAfter;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,6 +30,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -77,6 +82,11 @@ public final class OAuth {
 
     /** Ends reads that outlast their deadline: closing the stream wakes the thread that waits in it. */
     private static final ScheduledExecutorService WATCHDOG = watchdog();
+    private static final ExecutorService READERS = Executors.newCachedThreadPool(task -> {
+        Thread thread = new Thread(task, "traderspost-oauth-body");
+        thread.setDaemon(true);
+        return thread;
+    });
 
     private static ScheduledExecutorService watchdog() {
         ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(1, task -> {
@@ -103,6 +113,9 @@ public final class OAuth {
         String base = builder.baseUrl == null ? TradersPostClient.DEFAULT_BASE_URL : builder.baseUrl;
         this.baseUrl = base.replaceAll("/+$", "");
         requireSecureAddress(this.baseUrl, "The base URL of the OAuth helpers");
+        if (this.baseUrl.indexOf('?') >= 0 || this.baseUrl.indexOf('#') >= 0) {
+            throw new TradersPostConfigurationException("The base URL of the OAuth helpers takes no query and no fragment: the paths of the endpoints are added to it.");
+        }
         if (builder.timeout == null || builder.timeout.isZero() || builder.timeout.isNegative()) {
             throw new TradersPostConfigurationException("The timeout must be positive.");
         }
@@ -369,7 +382,7 @@ public final class OAuth {
 
         @Override
         public String toString() {
-            return "OAuth.Builder{baseUrl=" + baseUrl + ", clientId=" + clientId + ", clientAuth=" + clientAuth + "}";
+            return "OAuth.Builder{baseUrl=" + (baseUrl == null ? null : baseUrl.replaceFirst("//[^/?#]*@", "//***@")) + ", clientId=" + clientId + ", clientAuth=" + clientAuth + "}";
         }
 
         /**
@@ -699,6 +712,9 @@ public final class OAuth {
     /**
      * Trades the code for tokens. A code works once: using it again is an {@code invalid_grant} that also revokes what it issued.
      *
+     * <p>After an interrupt, a timeout, a connection error or an answer that cannot be used (a 5xx of a proxy, no JSON, too large) the
+     * code counts as spent: do not send it again; the person signs in again.</p>
+     *
      * @param code the code of the redirect ({@link #parseCallback})
      * @param redirectUri the one of the authorization request, exactly
      * @param codeVerifier the one of the {@link AuthorizationRequest}: 43 to 128 characters of A-Z a-z 0-9 - . _ ~
@@ -740,6 +756,9 @@ public final class OAuth {
     /**
      * Renews the access token. The refresh token rotates: store the one in the result. A server that answers none keeps the old one
      * valid, so the result carries it.
+     *
+     * <p>After an interrupt, a timeout, a connection error or an answer that cannot be used (a 5xx of a proxy, no JSON, too large) the
+     * refresh token counts as spent: do not send it again; the person signs in again.</p>
      *
      * @param refreshToken the refresh token
      * @param scopes asks for fewer scopes than the grant has (the new access token carries only those); null or empty keeps them all
@@ -957,7 +976,7 @@ public final class OAuth {
         byte[] raw = read(response.body(), host, deadline, status);
         String text = new String(raw, StandardCharsets.UTF_8);
         if (status >= 300) {
-            Duration retryAfter = Errors.retryAfter(response.headers());
+            Duration retryAfter = RetryAfter.of(response.headers());
             String challenge = response.headers().allValues("WWW-Authenticate").isEmpty() ? null : String.join(", ", response.headers().allValues("WWW-Authenticate"));
             String code = null;
             String description = null;
@@ -979,8 +998,33 @@ public final class OAuth {
         return new Answer(status, text);
     }
 
-    /** Reads the body until the deadline of the request; a body of more than {@link #BODY_LIMIT} bytes is not an answer of an OAuth endpoint. */
+    /**
+     * The body, read on another thread so that an interrupt of the caller's ends the wait and keeps the flag: the response stream of
+     * JDK 11 swallows one and goes on reading.
+     */
     private static byte[] read(InputStream stream, String host, long deadline, int status) {
+        FutureTask<byte[]> reading = new FutureTask<>(() -> drain(stream, host, deadline, status));
+        READERS.execute(reading);
+        try {
+            return reading.get();
+        } catch (InterruptedException interrupted) {
+            try {
+                stream.close();
+            } catch (IOException ignored) {
+                // The answer is being abandoned anyway.
+            }
+            Thread.currentThread().interrupt();
+            throw new TradersPostConnectionException("The OAuth request to " + host + " was interrupted.", interrupted);
+        } catch (ExecutionException failed) {
+            if (failed.getCause() instanceof Error) {
+                throw (Error) failed.getCause();
+            }
+            throw (RuntimeException) failed.getCause();
+        }
+    }
+
+    /** Reads the body until the deadline of the request; a body of more than {@link #BODY_LIMIT} bytes is not an answer of an OAuth endpoint. */
+    private static byte[] drain(InputStream stream, String host, long deadline, int status) {
         AtomicBoolean late = new AtomicBoolean();
         ScheduledFuture<?> guard = WATCHDOG.schedule(() -> {
             late.set(true);
@@ -990,8 +1034,8 @@ public final class OAuth {
                 // Closing is only to wake the reader.
             }
         }, Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
         try {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
             while (out.size() <= BODY_LIMIT) {
                 int n = stream.read(buffer, 0, Math.min(buffer.length, BODY_LIMIT + 1 - out.size()));
@@ -1000,7 +1044,7 @@ public final class OAuth {
                 }
                 out.write(buffer, 0, n);
             }
-            if (late.get()) {
+            if (late.get() && !whole(out)) {
                 throw new TradersPostTimeoutException("The OAuth answer of " + host + " did not arrive in time.", null);
             }
             if (out.size() > BODY_LIMIT) {
@@ -1008,6 +1052,9 @@ public final class OAuth {
             }
             return out.toByteArray();
         } catch (IOException failed) {
+            if (whole(out)) {
+                return out.toByteArray();
+            }
             if (late.get()) {
                 throw new TradersPostTimeoutException("The OAuth answer of " + host + " did not arrive in time.", failed);
             }
@@ -1019,6 +1066,16 @@ public final class OAuth {
             } catch (IOException ignored) {
                 // Nothing more to read.
             }
+        }
+    }
+
+    /** Whether all of an answer is there although its end did not come in time: it can hold the only copy of a new refresh token. */
+    private static boolean whole(ByteArrayOutputStream read) {
+        try {
+            JsonNode json = MAPPER.readTree(read.toByteArray());
+            return json != null && json.isObject();
+        } catch (IOException cut) {
+            return false;
         }
     }
 }

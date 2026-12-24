@@ -158,6 +158,20 @@ class OAuthTest {
     }
 
     @Test
+    void aWholeTokenAnswerIsKeptThoughItsEndCameTooLate() {
+        for (boolean failsWhenClosed : new boolean[] {false, true}) {
+            FakeHttpClient http = new FakeHttpClient().unendedBody(200, GOOD_TOKEN, failsWhenClosed);
+            OAuth oauth = oauth().clientId("app-1").httpClient(http).timeout(Duration.ofMillis(100)).build();
+
+            assertEquals("r2", oauth.refresh("r1").getRefreshToken());
+        }
+        FakeHttpClient cut = new FakeHttpClient().unendedBody(200, GOOD_TOKEN.substring(0, 40), false);
+        OAuth oauth = oauth().clientId("app-1").httpClient(cut).timeout(Duration.ofMillis(100)).build();
+
+        assertThrows(TradersPostTimeoutException.class, () -> oauth.refresh("r1"));
+    }
+
+    @Test
     void theCodeChallengeIsTheOneOfTheRfc7636Example() {
         assertEquals(vectors.get("pkce").get("challenge").asText(), OAuth.codeChallenge(verifier()));
     }
@@ -741,6 +755,29 @@ class OAuthTest {
     }
 
     @Test
+    void jacksonLeavesTheTokensAndTheClientSecretOut() throws Exception {
+        TokenSet set = new TokenSet("access-secret", "Bearer", "refresh-secret", Collections.singletonList("read:account"), Instant.now());
+        reply = "{\"client_id\":\"app-1\",\"client_secret\":\"registered-secret\"}";
+        RegisteredClient registered = oauth().build().register("x", Collections.singletonList("https://a/cb"), ClientAuthMethod.CLIENT_SECRET_POST);
+        assertEquals("registered-secret", registered.getClientSecret());
+
+        for (Object value : new Object[] {set, registered}) {
+            String json = MAPPER.copy().findAndRegisterModules().writeValueAsString(value);
+            assertFalse(json.contains("secret"), json);
+            String plain = MAPPER.writeValueAsString(value);
+            assertFalse(plain.contains("secret"), plain);
+        }
+    }
+
+    @Test
+    void theModelsThatHoldASecretDoNotPrintIt() throws Exception {
+        String url = MAPPER.readValue("{\"webhook_id\":\"w1\",\"url\":\"https://hooks.example/w1/the-password\"}", io.traderspost.model.WebhookUrl.class).toString();
+        assertTrue(url.contains("w1") && !url.contains("the-password"), url);
+        String endpoint = new io.traderspost.model.StreamingEndpoint().url("wss://stream.example").ticket("the-ticket").toString();
+        assertTrue(endpoint.contains("stream.example") && !endpoint.contains("the-ticket"), endpoint);
+    }
+
+    @Test
     void noPrintedFormOfTheHelpersOrTheirErrorsShowsASecret() {
         String secret = "sup3r-s3cret-value";
         OAuth.Builder builder = oauth().clientId("app-1").clientSecret(secret).authorizationEndpoint(base + "/oauth/authorize");
@@ -960,5 +997,40 @@ class OAuthTest {
     void theTokensAreNotInTheTextOfATokenSet() {
         String text = new TokenSet("secret-access", "Bearer", "secret-refresh", Collections.singletonList("read:account"), Instant.now()).toString();
         assertFalse(text.contains("secret"), text);
+    }
+
+    /** Answers one request with the bytes given and then ends the connection, however much of the answer they are. */
+    private String answerThenEnd(String answer) throws java.io.IOException {
+        java.net.ServerSocket server = new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress());
+        Thread serving = new Thread(() -> {
+            try (server; java.net.Socket socket = server.accept()) {
+                socket.getInputStream().read(new byte[65536]);
+                socket.getOutputStream().write(answer.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                socket.getOutputStream().flush();
+                socket.shutdownOutput();
+                socket.getInputStream().readAllBytes();
+            } catch (java.io.IOException ignored) {
+                // The client went away: the test says what it saw.
+            }
+        });
+        serving.setDaemon(true);
+        serving.start();
+        return "http://127.0.0.1:" + server.getLocalPort();
+    }
+
+    @Test
+    void aWholeTokenAnswerIsKeptWhenTheConnectionThenBreaks() throws Exception {
+        String token = "{\"access_token\":\"a2\",\"refresh_token\":\"r2\",\"token_type\":\"Bearer\",\"expires_in\":3600}";
+        String head = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n";
+        String[] broken = {
+            head + "Transfer-Encoding: chunked\r\n\r\n" + Integer.toHexString(token.length()) + "\r\n" + token + "\r\n",
+            head + "Content-Length: " + (token.length() + 10) + "\r\n\r\n" + token,
+        };
+        for (String answer : broken) {
+            assertEquals("r2", OAuth.builder().clientId("app-1").baseUrl(answerThenEnd(answer)).build().refresh("r1").getRefreshToken(), answer);
+        }
+        OAuth cut = OAuth.builder().clientId("app-1").baseUrl(answerThenEnd(head + "Content-Length: " + token.length() + "\r\n\r\n" + token.substring(0, token.length() - 1))).build();
+
+        assertThrows(io.traderspost.TradersPostConnectionException.class, () -> cut.refresh("r1"));
     }
 }

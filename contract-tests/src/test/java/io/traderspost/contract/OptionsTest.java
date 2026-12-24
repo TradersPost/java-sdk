@@ -77,6 +77,35 @@ class OptionsTest {
     }
 
     @Test
+    void aUserAgentSuffixThatCannotBeAHeaderIsRefusedWhenTheClientIsBuilt() {
+        for (String suffix : new String[] {"my\u2019app/1.0", "app/1.0\r\nX-Injected: 1", "se\u00f1al/1"}) {
+            io.traderspost.TradersPostConfigurationException refused = assertThrows(io.traderspost.TradersPostConfigurationException.class,
+                () -> TradersPostClient.builder().token("t").userAgentSuffix(suffix).build(), suffix);
+            assertTrue(!refused.getMessage().contains(suffix), "the value is not shown");
+        }
+    }
+
+    @Test
+    void anIdempotencyKeyOrAHeaderValueThatCannotBeAHeaderIsRefusedBeforeAnythingIsSent() {
+        FakeHttpClient http = new FakeHttpClient().answer(200, OK);
+        TradersPostClient client = client(http);
+
+        for (String value : new String[] {"signal-1\r\nX-Injected: 1", "se\u00f1al-1", "signal-\u2603"}) {
+            List<Runnable> calls = new ArrayList<>();
+            calls.add(() -> client.strategies().create(new CreateStrategyInput()).execute(RequestOptions.builder().idempotencyKey(value).build()));
+            calls.add(() -> client.strategies().create(new CreateStrategyInput()).idempotencyKey(value).execute());
+            calls.add(() -> client.account().get(RequestOptions.builder().header("X-Trace-Id", value).build()));
+
+            for (Runnable call : calls) {
+                TradersPostInvalidArgumentException refused = assertThrows(TradersPostInvalidArgumentException.class, call::run, value);
+                assertTrue(!refused.getMessage().contains(value), "the value is not shown");
+            }
+        }
+
+        assertEquals(0, http.requests.size(), "nothing was sent");
+    }
+
+    @Test
     void aPreviewTakesNoIdempotencyKeyTheOptionIsRefusedAndTheClientSendsNone() {
         FakeHttpClient http = new FakeHttpClient().answer(200, "{\"dry_run\":true,\"result\":null,\"preview\":{}}");
         TradersPostClient client = client(http);

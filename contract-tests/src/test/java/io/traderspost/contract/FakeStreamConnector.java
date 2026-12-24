@@ -47,6 +47,7 @@ final class FakeStreamConnector implements WebSocketConnector {
         @Override
         public CompletableFuture<Void> sendText(String text) {
             sent.add(text);
+            onSend.accept(this, text);
             return CompletableFuture.completedFuture(null);
         }
 
@@ -87,6 +88,8 @@ final class FakeStreamConnector implements WebSocketConnector {
     final Deque<Object> plan = new ArrayDeque<>();
     volatile String hello = "";
     volatile Consumer<Conn> onConnect = conn -> conn.server(hello);
+    /** Runs on the stream's thread as it sends a command. */
+    volatile java.util.function.BiConsumer<Conn, String> onSend = (conn, text) -> { };
 
     @Override
     public synchronized Connection connect(URI url, String subprotocol, String ticket, Handler handler, Duration timeout) throws java.io.IOException {
@@ -96,23 +99,25 @@ final class FakeStreamConnector implements WebSocketConnector {
         }
         Conn conn = new Conn(url, subprotocol, ticket, handler);
         connections.add(conn);
+        notifyAll();
         onConnect.accept(conn);
         return conn;
     }
 
     /** Waits for the nth socket to be opened. */
-    Conn awaitConnection(int index) throws InterruptedException {
+    synchronized Conn awaitConnection(int index) throws InterruptedException {
         long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
         while (connections.size() <= index) {
-            if (System.nanoTime() > until) {
+            long left = TimeUnit.NANOSECONDS.toMillis(until - System.nanoTime());
+            if (left <= 0) {
                 throw new AssertionError("socket " + index + " was never opened; opened: " + connections.size());
             }
-            Thread.sleep(2);
+            wait(left);
         }
         return connections.get(index);
     }
 
-    /** A clock that moves only when the test says so; waits are short real polls, so a test can run a stream through minutes in a moment. */
+    /** A clock that moves only when the test says so; a wait ends after a millisecond of real time at most, so the stream reads the time again at once. */
     static final class Clock implements StreamClock {
         private volatile Instant now = Instant.parse("2026-01-02T15:00:00Z");
         private final java.util.concurrent.ConcurrentHashMap<Thread, Integer> visits = new java.util.concurrent.ConcurrentHashMap<>();
@@ -124,8 +129,9 @@ final class FakeStreamConnector implements WebSocketConnector {
 
         @Override
         public <T> T poll(BlockingQueue<T> queue, Duration max) throws InterruptedException {
-            visits.merge(Thread.currentThread(), 1, Integer::sum);
-            return queue.poll(Math.min(max.toNanos(), TimeUnit.MILLISECONDS.toNanos(30)), TimeUnit.NANOSECONDS);
+            // Only a poll that finds nothing queued is counted: at that point the thread has handled all it was given.
+            visits.merge(Thread.currentThread(), queue.isEmpty() ? 1 : 0, Integer::sum);
+            return queue.poll(Math.min(max.toNanos(), TimeUnit.MILLISECONDS.toNanos(1)), TimeUnit.NANOSECONDS);
         }
 
         void advance(Duration by) {
@@ -133,9 +139,9 @@ final class FakeStreamConnector implements WebSocketConnector {
         }
 
         /**
-         * Returns once every stream thread that is alive has gone round its loop twice since the call, so it has looked at the
-         * current time and at everything delivered before the call: what a test asserts "has not happened" against. No sleep: a
-         * thread that polls its inbox through this clock counts the visits. The 30 s is only the bound of a failure.
+         * Returns once every stream thread that is alive has twice since the call come to its clock with nothing left in its inbox, so
+         * it has looked at the current time and handled everything delivered before the call: what a test asserts "has not
+         * happened" against. It waits for those polls and for no length of time. The 30 s is only the bound of a failure.
          */
         void settle() throws InterruptedException {
             java.util.Map<Thread, Integer> before = new java.util.HashMap<>(visits);

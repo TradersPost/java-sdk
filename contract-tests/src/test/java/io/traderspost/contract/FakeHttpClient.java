@@ -43,7 +43,14 @@ final class FakeHttpClient extends HttpClient {
      * {@code IOException} ({@code failsWhenClosed}) or, as some streams do, quietly with the end of the data.
      */
     FakeHttpClient stalledBody(int status, boolean failsWhenClosed, String... headers) {
-        answers.add(new Object[] {status, new StalledStream(failsWhenClosed), headers});
+        answers.add(new Object[] {status, new StalledStream(failsWhenClosed, reading), headers});
+        return this;
+    }
+
+    /** Queues an answer whose body arrives and is never ended: once closed it fails ({@code failsWhenClosed}) or reads as ended. */
+    FakeHttpClient unendedBody(int status, String body, boolean failsWhenClosed) {
+        answers.add(new Object[] {status, new java.io.SequenceInputStream(
+            new java.io.ByteArrayInputStream(body.getBytes(java.nio.charset.StandardCharsets.UTF_8)), new StalledStream(failsWhenClosed, reading)), new String[0]});
         return this;
     }
 
@@ -58,17 +65,50 @@ final class FakeHttpClient extends HttpClient {
         return this;
     }
 
+    /** Counted down when the client has begun to read a body that stalls. */
+    final java.util.concurrent.CountDownLatch reading = new java.util.concurrent.CountDownLatch(1);
+
+    /** Queues a body that never comes and that no interrupt ends, only a close: JDK 11's own response stream does that. */
+    FakeHttpClient deafBody(int status) {
+        answers.add(new Object[] {status, new java.io.InputStream() {
+            private final java.util.concurrent.CountDownLatch closed = new java.util.concurrent.CountDownLatch(1);
+
+            @Override
+            public int read() throws IOException {
+                reading.countDown();
+                while (true) {
+                    try {
+                        closed.await();
+                        throw new IOException("closed");
+                    } catch (InterruptedException swallowed) {
+                        // As the stream of JDK 11 does.
+                    }
+                }
+            }
+
+            @Override
+            public void close() {
+                closed.countDown();
+            }
+        }, new String[0]});
+        return this;
+    }
+
     /** A body that blocks until it is closed. */
     private static final class StalledStream extends java.io.InputStream {
         private final java.util.concurrent.CountDownLatch closed = new java.util.concurrent.CountDownLatch(1);
         private final boolean failsWhenClosed;
 
-        StalledStream(boolean failsWhenClosed) {
+        private final java.util.concurrent.CountDownLatch reading;
+
+        StalledStream(boolean failsWhenClosed, java.util.concurrent.CountDownLatch reading) {
             this.failsWhenClosed = failsWhenClosed;
+            this.reading = reading;
         }
 
         @Override
         public int read() throws IOException {
+            reading.countDown();
             try {
                 if (!closed.await(30, java.util.concurrent.TimeUnit.SECONDS)) {
                     throw new IOException("the test's stalled body was never closed");
@@ -100,6 +140,12 @@ final class FakeHttpClient extends HttpClient {
         return this;
     }
 
+    /** Queues an interrupt that comes once the request is on its way. */
+    FakeHttpClient interrupted() {
+        answers.add(new InterruptedException("interrupted while waiting for the answer"));
+        return this;
+    }
+
     /** Queues a failure to get any answer. */
     FakeHttpClient fail(IOException failure) {
         answers.add(failure);
@@ -116,6 +162,9 @@ final class FakeHttpClient extends HttpClient {
         }
         if (next instanceof Error) {
             throw (Error) next;
+        }
+        if (next instanceof InterruptedException) {
+            throw (InterruptedException) next;
         }
         if (next instanceof IOException) {
             throw (IOException) next;

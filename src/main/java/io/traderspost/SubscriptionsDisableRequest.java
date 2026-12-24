@@ -26,7 +26,7 @@ public class SubscriptionsDisableRequest {
      * @return this request
      */
     public SubscriptionsDisableRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

@@ -116,7 +116,7 @@ public class TradersPostException extends RuntimeException {
     }
 
     /**
-     * The id of the request ({@code X-Request-Id}): quote it to support. Null when there was no answer.
+     * The id of the request ({@code X-Request-Id}): quote it to support. Null when there was no answer or it named none.
      *
      * @return the value
      */
@@ -136,7 +136,8 @@ public class TradersPostException extends RuntimeException {
 
     /**
      * The body of the answer as text, as it came (the {@link #getProblem() problem} is it parsed); null when there was no answer
-     * or no body.
+     * or no body, and for a successful (2xx) answer of an operation whose answer holds a secret (a webhook address, a stream ticket,
+     * an OAuth token), whatever went wrong with it.
      *
      * @return the value
      */
@@ -183,18 +184,19 @@ public class TradersPostException extends RuntimeException {
     }
 
     /**
-     * Whether the call may have been applied and the SDK has no definitive answer: true only for a write (POST, PUT, PATCH, DELETE)
-     * that got a timeout or a lost connection after the request was sent, an interrupt of the calling thread, a 2xx that could not be
-     * read, a body that stalled or broke, a 408, or a bare 502, 503 or
-     * 504 (a 503 without {@code Retry-After}, or one that says {@code outcome_unknown} or {@code Idempotency-Key-Kept: true}). It is
-     * also true on any status when the answer to a write says {@code outcome_unknown: true}. Otherwise it is never true for a 4xx
-     * other than 408; it is never true for a read, a preview (dry run) or a failure before the request was sent, and never together
-     * with {@link #isRetryable()}.
+     * Whether the call may have been applied and the SDK has no definitive answer: true only for a write (POST, PUT, PATCH, DELETE).
+     * It is true after a timeout or a lost connection once the request was sent, an interrupt of the calling thread, a 2xx that could
+     * not be read, a body that stalled or broke, a 408, or a bare 502, 503 or 504 (a 503 without {@code Retry-After}). For an order or
+     * position write it is true after any 5xx, a 500 and a 503 with {@code Retry-After} included. For any write it is true after a 5xx
+     * whose compressed body could not be read, and on any status when the answer says {@code outcome_unknown: true} or
+     * {@code Idempotency-Key-Kept: true}. Otherwise it is never true for a 4xx other than 408 and the 409 below; it is never true for a
+     * read or a preview (dry run), nor when the SDK's own client failed before the request was sent, and never together with
+     * {@link #isRetryable()}.
      *
      * <p>When it is true the call may have been applied: read the state, or repeat it with the same idempotency key
      * ({@link #getIdempotencyKey()}); never repeat it with a new key.
-     * A write answered 409 {@code idempotency_in_progress} (its key is in progress or kept) is unknown too: that answer does not
-     * say whether the first call was applied.
+     * A write answered 409 {@code idempotency_in_progress} (its key is in progress or kept), or a 409 whose body names no code, is
+     * unknown too: that answer does not say whether the first call was applied.
      *
      * @return the value
      */

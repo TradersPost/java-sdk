@@ -20,11 +20,17 @@ public final class ResponseMetadata {
         this.statusCode = statusCode;
         Map<String, List<String>> visible = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         headers.map().forEach((name, values) -> {
-            if (!name.startsWith(":") && !name.regionMatches(true, 0, "X-TradersPost-", 0, 14)) {
+            if (!name.startsWith(":") && !isMarker(name)) {
                 visible.put(name, values);
             }
         });
         this.headers = Collections.unmodifiableMap(visible);
+    }
+
+    /** The headers the SDK adds to an answer for itself. */
+    private static boolean isMarker(String name) {
+        return name.equalsIgnoreCase(GuardedHttpClient.REPEATABLE) || name.equalsIgnoreCase(GuardedHttpClient.KEY_SENT)
+            || name.equalsIgnoreCase(GuardedHttpClient.OUTCOME_UNKNOWN);
     }
 
     /**

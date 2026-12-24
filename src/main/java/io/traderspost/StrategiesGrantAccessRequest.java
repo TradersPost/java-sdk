@@ -28,7 +28,7 @@ public class StrategiesGrantAccessRequest {
      * @return this request
      */
     public StrategiesGrantAccessRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

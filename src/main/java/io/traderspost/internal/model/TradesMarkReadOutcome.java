@@ -116,7 +116,7 @@ public class TradesMarkReadOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'TradesMarkReadWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'TradesMarkReadWritten'");
             }
 
             // deserialize TradesMarkReadPreviewed
@@ -142,7 +142,7 @@ public class TradesMarkReadOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'TradesMarkReadPreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'TradesMarkReadPreviewed'");
             }
 
             if (match == 1) {

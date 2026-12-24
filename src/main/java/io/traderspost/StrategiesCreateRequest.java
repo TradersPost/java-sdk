@@ -26,7 +26,7 @@ public class StrategiesCreateRequest {
      * @return this request
      */
     public StrategiesCreateRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

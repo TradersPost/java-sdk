@@ -116,7 +116,7 @@ public class ConnectionAccountsOrdersCancelAllOutcome extends AbstractOpenApiSch
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsOrdersCancelAllWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsOrdersCancelAllWritten'");
             }
 
             // deserialize ConnectionAccountsOrdersCancelAllPreviewed
@@ -142,7 +142,7 @@ public class ConnectionAccountsOrdersCancelAllOutcome extends AbstractOpenApiSch
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsOrdersCancelAllPreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsOrdersCancelAllPreviewed'");
             }
 
             if (match == 1) {

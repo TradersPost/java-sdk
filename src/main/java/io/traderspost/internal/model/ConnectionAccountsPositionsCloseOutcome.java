@@ -116,7 +116,7 @@ public class ConnectionAccountsPositionsCloseOutcome extends AbstractOpenApiSche
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsPositionsCloseWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsPositionsCloseWritten'");
             }
 
             // deserialize ConnectionAccountsPositionsClosePreviewed
@@ -142,7 +142,7 @@ public class ConnectionAccountsPositionsCloseOutcome extends AbstractOpenApiSche
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsPositionsClosePreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsPositionsClosePreviewed'");
             }
 
             if (match == 1) {

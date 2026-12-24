@@ -49,7 +49,7 @@ jobs:
       - name: Compile, package and install (the Javadoc is built by its own job)
         timeout-minutes: 5
         run: mvn -q -B install -DskipTests -Dmaven.javadoc.skip=true -Dtraderspost.strict=true
-      - name: The README Quick start is the example, and the five examples compile (warnings fail)
+      - name: The README Quick start is the example, and the six examples compile (warnings fail)
         timeout-minutes: 5
         run: |
           node contract/check-readme.js README.md examples/quickstart/src/main/java/Main.java java

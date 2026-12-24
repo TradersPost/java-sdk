@@ -26,7 +26,7 @@ public class ConnectionsLockManyRequest {
      * @return this request
      */
     public ConnectionsLockManyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

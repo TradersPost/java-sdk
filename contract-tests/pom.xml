@@ -20,7 +20,7 @@
         <dependency>
             <groupId>io.traderspost</groupId>
             <artifactId>traderspost-sdk</artifactId>
-            <version>0.4.0</version>
+            <version>0.5.0</version>
         </dependency>
         <dependency>
             <groupId>org.mockito</groupId>
@@ -76,6 +76,20 @@
                         <TRADERSPOST_GATEWAY_URL>wss://environment-gateway.invalid</TRADERSPOST_GATEWAY_URL>
                     </environmentVariables>
                 </configuration>
+                <executions>
+                    <!-- Java before 18 reads bytes with the platform's charset, which is not UTF-8 on Windows or in a POSIX locale. -->
+                    <execution>
+                        <id>platform-charset-not-utf-8</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off -Dfile.encoding=windows-1252</argLine>
+                            <test>CharsetTest</test>
+                            <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

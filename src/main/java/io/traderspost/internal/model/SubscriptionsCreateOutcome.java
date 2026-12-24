@@ -116,7 +116,7 @@ public class SubscriptionsCreateOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'SubscriptionsCreateWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'SubscriptionsCreateWritten'");
             }
 
             // deserialize SubscriptionsCreatePreviewed
@@ -142,7 +142,7 @@ public class SubscriptionsCreateOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'SubscriptionsCreatePreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'SubscriptionsCreatePreviewed'");
             }
 
             if (match == 1) {

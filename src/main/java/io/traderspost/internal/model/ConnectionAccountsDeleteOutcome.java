@@ -116,7 +116,7 @@ public class ConnectionAccountsDeleteOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsDeleteWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsDeleteWritten'");
             }
 
             // deserialize ConnectionAccountsDeletePreviewed
@@ -142,7 +142,7 @@ public class ConnectionAccountsDeleteOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsDeletePreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsDeletePreviewed'");
             }
 
             if (match == 1) {

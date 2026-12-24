@@ -104,7 +104,7 @@ public class ProblemError extends AbstractOpenApiSchema {
                     }
                 }
                 if (attemptParsing) {
-                    deserialized = tree.traverse(jp.getCodec()).readValueAs(FieldError.class);
+                    if (!tree.has("field")) { throw new IOException("no field"); } deserialized = tree.traverse(jp.getCodec()).readValueAs(FieldError.class);
                     // TODO: there is no validation against JSON schema constraints
                     // (min, max, enum, pattern...), this does not perform a strict JSON
                     // validation, which means the 'match' count may be higher than it should be.
@@ -113,7 +113,7 @@ public class ProblemError extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'FieldError'", e);
+                log.log(Level.FINER, "Input data does not match schema 'FieldError'");
             }
 
             // deserialize SignalError
@@ -130,7 +130,7 @@ public class ProblemError extends AbstractOpenApiSchema {
                     }
                 }
                 if (attemptParsing) {
-                    deserialized = tree.traverse(jp.getCodec()).readValueAs(SignalError.class);
+                    if (!tree.has("code")) { throw new IOException("no code"); } deserialized = tree.traverse(jp.getCodec()).readValueAs(SignalError.class);
                     // TODO: there is no validation against JSON schema constraints
                     // (min, max, enum, pattern...), this does not perform a strict JSON
                     // validation, which means the 'match' count may be higher than it should be.
@@ -139,7 +139,7 @@ public class ProblemError extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'SignalError'", e);
+                log.log(Level.FINER, "Input data does not match schema 'SignalError'");
             }
 
             if (match == 1) {

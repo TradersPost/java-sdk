@@ -4,7 +4,7 @@ import io.traderspost.model.Problem;
 import java.net.http.HttpHeaders;
 import java.time.Duration;
 
-/** The token may not do this: a scope it lacks or a resource it may not touch (HTTP 403),. */
+/** The token may not do this: a scope it lacks or a resource it may not touch (HTTP 403). */
 public class TradersPostPermissionException extends TradersPostApiException {
     private static final long serialVersionUID = 1L;
 
@@ -25,7 +25,9 @@ public class TradersPostPermissionException extends TradersPostApiException {
         }
         java.util.List<String> scopes = new java.util.ArrayList<>();
         for (io.traderspost.model.TokenScope scope : problem.getRequiredScopes()) {
-            scopes.add(scope.getValue());
+            if (scope != null) {
+                scopes.add(scope.getValue());
+            }
         }
         return java.util.Collections.unmodifiableList(scopes);
     }

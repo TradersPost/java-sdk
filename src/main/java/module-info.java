@@ -18,6 +18,7 @@ module io.traderspost {
     exports io.traderspost.stream;
 
     // Jackson reads and writes the models and the generated answers by reflection.
+    opens io.traderspost to com.fasterxml.jackson.databind;
     opens io.traderspost.model to com.fasterxml.jackson.databind;
     opens io.traderspost.internal.model to com.fasterxml.jackson.databind;
     opens io.traderspost.internal to com.fasterxml.jackson.databind;

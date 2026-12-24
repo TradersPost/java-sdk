@@ -72,11 +72,12 @@ public class CheckLiveReadinessInput {
     return connectionId;
   }
   
-  @JsonProperty(JSON_PROPERTY_CONNECTION_ID)
+  @JsonIgnore
   public void setConnectionId_JsonNullable(JsonNullable<String> connectionId) {
     this.connectionId = connectionId;
   }
 
+  @JsonProperty(JSON_PROPERTY_CONNECTION_ID)
   public void setConnectionId(@javax.annotation.Nullable String connectionId) {
     this.connectionId = JsonNullable.<String>of(connectionId);
   }
@@ -104,11 +105,12 @@ public class CheckLiveReadinessInput {
     return connectionAccountId;
   }
   
-  @JsonProperty(JSON_PROPERTY_CONNECTION_ACCOUNT_ID)
+  @JsonIgnore
   public void setConnectionAccountId_JsonNullable(JsonNullable<String> connectionAccountId) {
     this.connectionAccountId = connectionAccountId;
   }
 
+  @JsonProperty(JSON_PROPERTY_CONNECTION_ACCOUNT_ID)
   public void setConnectionAccountId(@javax.annotation.Nullable String connectionAccountId) {
     this.connectionAccountId = JsonNullable.<String>of(connectionAccountId);
   }

@@ -32,11 +32,13 @@ import java.util.Map;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 /**
  * Runs the OAuth helpers against the mock TradersPost API (contract/server.js). Set CONTRACT_BASE_URL to its address; without it the
  * tests are skipped. CI sets it and fails if it is missing.
  */
+@ResourceLock("mock-api")
 class OAuthContractTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final HttpClient HTTP = HttpClient.newHttpClient();

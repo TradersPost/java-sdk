@@ -1,5 +1,5 @@
 # Publishes this SDK to Maven Central when a release is published in this repository (the release a TradersPost SDK release creates with its
-# tag vX.Y.Z), or by hand from the Actions tab with the tag to publish. It deploys to Maven Central through the Central Portal. It needs the repository secrets MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD (a Central Portal user token), MAVEN_GPG_PRIVATE_KEY and MAVEN_GPG_PASSPHRASE (the key that signs the artifacts, whose public part is on a key server), and the verified namespace io.traderspost. The package is generated: this file comes
+# tag vX.Y.Z), or by hand from the Actions tab with the tag to publish. It deploys to Maven Central through the Central Portal. It needs the secrets MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD (a Central Portal user token), MAVEN_GPG_PRIVATE_KEY and MAVEN_GPG_PASSPHRASE (the key that signs the artifacts, whose public part is on a key server), all set on the release environment and not on the repository, and the verified namespace io.traderspost. The package is generated: this file comes
 # from the TradersPost repository, so change it there, not here.
 #
 # A published version is never replaced, so the job first checks that the tag is the version the package says it is.

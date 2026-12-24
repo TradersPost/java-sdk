@@ -116,7 +116,7 @@ public class ConnectionAccountsDisableOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsDisableWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsDisableWritten'");
             }
 
             // deserialize ConnectionAccountsDisablePreviewed
@@ -142,7 +142,7 @@ public class ConnectionAccountsDisableOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsDisablePreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsDisablePreviewed'");
             }
 
             if (match == 1) {

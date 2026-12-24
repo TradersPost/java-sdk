@@ -38,7 +38,7 @@ public class ConnectionAccountsDeleteRequest {
      * @return this request
      */
     public ConnectionAccountsDeleteRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

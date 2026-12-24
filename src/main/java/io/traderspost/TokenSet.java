@@ -1,5 +1,7 @@
 package io.traderspost;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -33,6 +35,7 @@ public final class TokenSet {
     }
 
     /** @return the access token: send it as the bearer token */
+    @JsonIgnore
     public String getAccessToken() {
         return accessToken;
     }
@@ -43,6 +46,7 @@ public final class TokenSet {
     }
 
     /** @return the refresh token, which renews the access token and is replaced at each renewal (store the new one); null when the grant has none */
+    @JsonIgnore
     public String getRefreshToken() {
         return refreshToken;
     }
@@ -63,8 +67,15 @@ public final class TokenSet {
     }
 
     /** @return when the access token stops working, counted from the time of the answer; empty when the server did not say */
+    @JsonIgnore
     public Optional<Instant> getExpiresAt() {
         return Optional.ofNullable(expiresAt);
+    }
+
+    // A plain ObjectMapper writes neither an Optional nor an Instant, and would fail on the whole set.
+    @JsonProperty("expiresAt")
+    private String expiresAtText() {
+        return expiresAt == null ? null : expiresAt.toString();
     }
 
     /**

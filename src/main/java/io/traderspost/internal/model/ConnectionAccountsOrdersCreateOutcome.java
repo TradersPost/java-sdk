@@ -116,7 +116,7 @@ public class ConnectionAccountsOrdersCreateOutcome extends AbstractOpenApiSchema
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsOrdersCreateWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsOrdersCreateWritten'");
             }
 
             // deserialize ConnectionAccountsOrdersCreatePreviewed
@@ -142,7 +142,7 @@ public class ConnectionAccountsOrdersCreateOutcome extends AbstractOpenApiSchema
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsOrdersCreatePreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsOrdersCreatePreviewed'");
             }
 
             if (match == 1) {

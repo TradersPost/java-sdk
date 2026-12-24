@@ -72,7 +72,7 @@ public class OrdersCancelAllRequest {
      * @return this request
      */
     public OrdersCancelAllRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

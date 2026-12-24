@@ -116,7 +116,7 @@ public class ConnectionsLockOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionsLockWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionsLockWritten'");
             }
 
             // deserialize ConnectionsLockPreviewed
@@ -142,7 +142,7 @@ public class ConnectionsLockOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionsLockPreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionsLockPreviewed'");
             }
 
             if (match == 1) {

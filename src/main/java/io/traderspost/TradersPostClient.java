@@ -4,12 +4,15 @@ package io.traderspost;
 import io.traderspost.internal.api.*;
 import io.traderspost.internal.model.*;
 import io.traderspost.stream.StreamBuilder;
+import io.traderspost.stream.StreamSession;
 import io.traderspost.model.*;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.Supplier;
 
 /**
@@ -19,13 +22,13 @@ import java.util.function.Supplier;
  * the SDK never retries a call: the caller decides. A call that does not
  * succeed throws a {@link TradersPostException}, which is unchecked.
  *
- * <p>The client is safe to share between threads: make one and reuse it. {@link #close()} is only needed to end the threads of the
- * HTTP client it made for itself, on JDK 21 and later. Its resources are interfaces, so
+ * <p>The client is safe to share between threads: make one and reuse it. {@link #close()} closes the streams it opened and ends the
+ * threads of the HTTP client it made for itself (on JDK 21 and later). Its resources are interfaces, so
  * code that uses them can be tested with a fake or a mock; the class itself is not final.
  */
 public class TradersPostClient implements AutoCloseable {
     /** The version of this SDK, sent in the User-Agent. */
-    public static final String VERSION = "0.4.0";
+    public static final String VERSION = "0.5.0";
 
     /** The User-Agent every request carries. */
     public static final String USER_AGENT = "traderspost-java/" + VERSION;
@@ -42,6 +45,8 @@ public class TradersPostClient implements AutoCloseable {
     private final String baseUrl;
     private final String gatewayUrl;
     private final ConfiguredApiClient connection;
+    // Weak: a running stream is held by its own threads, one that is over and forgotten can be collected.
+    private final Set<StreamSession> streams = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private final AccountResource account;
     private final BrokersResource brokers;
     private final ConnectionAccountsResource connectionAccounts;
@@ -91,6 +96,10 @@ public class TradersPostClient implements AutoCloseable {
         String baseUrl = ConfiguredApiClient.baseUrl(builder.baseUrl);
         if (builder.timeout == null || builder.timeout.isZero() || builder.timeout.isNegative()) {
             throw new TradersPostConfigurationException("The timeout must be positive.");
+        }
+        if (builder.gatewayUrl != null) {
+            // Refused now, not at the first stream.
+            new StreamBuilder(null, null).gatewayUrl(builder.gatewayUrl);
         }
         String userAgent = builder.userAgentSuffix == null || builder.userAgentSuffix.trim().isEmpty() ? USER_AGENT : USER_AGENT + " " + builder.userAgentSuffix.trim();
         ConfiguredApiClient connection = new ConfiguredApiClient(tokens, baseUrl, userAgent, builder.timeout, builder.httpClient);
@@ -190,13 +199,24 @@ public class TradersPostClient implements AutoCloseable {
      * @return a builder of a stream
      */
     public StreamBuilder stream() {
-        StreamBuilder builder = new StreamBuilder(() -> streaming().open().execute(), connection.webSocketClient());
+        StreamBuilder builder = new StreamBuilder(() -> streaming().open().execute(), connection.webSocketClient()).onOpen(streams::add);
         return gatewayUrl == null ? builder : builder.gatewayUrl(gatewayUrl);
     }
 
-    /** Ends the threads of the HTTP client the SDK made for itself (JDK 21 and later). A client you passed in is yours to close. */
+    /**
+     * Closes the streams this client opened, then ends the threads of the HTTP client the SDK made for itself (JDK 21 and later, where it
+     * would otherwise wait for an open stream). An HTTP client you passed in is yours to close.
+     */
     @Override
     public void close() {
+        StreamSession[] open;
+        synchronized (streams) {
+            open = streams.toArray(new StreamSession[0]);
+            streams.clear();
+        }
+        for (StreamSession stream : open) {
+            stream.close();
+        }
         connection.close();
     }
 
@@ -298,7 +318,7 @@ public class TradersPostClient implements AutoCloseable {
 
         /**
          * The {@code java.net.http.HttpClient} to send with, for a proxy, an executor or TLS settings of your own, or a fake in a
-         * test. The SDK adds its Idempotency-Keys around it, and never retries. Default: a new client with a connect timeout of {@code timeout}.
+         * test. It must not follow redirects (HttpClient.Redirect.NEVER, the default). The SDK adds its Idempotency-Keys around it, and never retries. Default: a new client with a connect timeout of {@code timeout}.
          *
          * @param httpClient the client to send with
          * @return this builder
@@ -464,7 +484,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsDeleteRequest delete(java.util.UUID id) {
-            return delete(java.util.Objects.requireNonNull(id, "id").toString());
+            return delete(id == null ? null : id.toString());
         }
 
         /**
@@ -483,7 +503,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsPreviewDeleteRequest previewDelete(java.util.UUID id) {
-            return previewDelete(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewDelete(id == null ? null : id.toString());
         }
 
         /**
@@ -518,7 +538,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsDisableRequest disable(java.util.UUID id) {
-            return disable(java.util.Objects.requireNonNull(id, "id").toString());
+            return disable(id == null ? null : id.toString());
         }
 
         /**
@@ -537,7 +557,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsPreviewDisableRequest previewDisable(java.util.UUID id) {
-            return previewDisable(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewDisable(id == null ? null : id.toString());
         }
 
         /**
@@ -572,7 +592,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsEnableRequest enable(java.util.UUID id) {
-            return enable(java.util.Objects.requireNonNull(id, "id").toString());
+            return enable(id == null ? null : id.toString());
         }
 
         /**
@@ -591,7 +611,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsPreviewEnableRequest previewEnable(java.util.UUID id) {
-            return previewEnable(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewEnable(id == null ? null : id.toString());
         }
 
         /**
@@ -626,7 +646,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsGetRequest get(java.util.UUID id) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString());
+            return get(id == null ? null : id.toString());
         }
 
         /**
@@ -644,7 +664,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsGetBrokerAccountRequest getBrokerAccount(java.util.UUID id) {
-            return getBrokerAccount(java.util.Objects.requireNonNull(id, "id").toString());
+            return getBrokerAccount(id == null ? null : id.toString());
         }
 
         /**
@@ -669,7 +689,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsLockRequest lock(java.util.UUID id) {
-            return lock(java.util.Objects.requireNonNull(id, "id").toString());
+            return lock(id == null ? null : id.toString());
         }
 
         /**
@@ -688,7 +708,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsPreviewLockRequest previewLock(java.util.UUID id) {
-            return previewLock(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewLock(id == null ? null : id.toString());
         }
 
         /**
@@ -725,7 +745,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsResetRequest reset(java.util.UUID id, ResetConnectionAccountInput body) {
-            return reset(java.util.Objects.requireNonNull(id, "id").toString(), body);
+            return reset(id == null ? null : id.toString(), body);
         }
 
         /**
@@ -746,7 +766,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsPreviewResetRequest previewReset(java.util.UUID id, ResetConnectionAccountInput body) {
-            return previewReset(java.util.Objects.requireNonNull(id, "id").toString(), body);
+            return previewReset(id == null ? null : id.toString(), body);
         }
 
         /**
@@ -764,7 +784,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionAccountsVerifyRequest verify(java.util.UUID id) {
-            return verify(java.util.Objects.requireNonNull(id, "id").toString());
+            return verify(id == null ? null : id.toString());
         }
     }
 
@@ -921,7 +941,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionsDeleteRequest delete(java.util.UUID id) {
-            return delete(java.util.Objects.requireNonNull(id, "id").toString());
+            return delete(id == null ? null : id.toString());
         }
 
         /**
@@ -940,7 +960,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionsPreviewDeleteRequest previewDelete(java.util.UUID id) {
-            return previewDelete(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewDelete(id == null ? null : id.toString());
         }
 
         /**
@@ -975,7 +995,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionsDisableRequest disable(java.util.UUID id) {
-            return disable(java.util.Objects.requireNonNull(id, "id").toString());
+            return disable(id == null ? null : id.toString());
         }
 
         /**
@@ -994,7 +1014,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionsPreviewDisableRequest previewDisable(java.util.UUID id) {
-            return previewDisable(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewDisable(id == null ? null : id.toString());
         }
 
         /**
@@ -1029,7 +1049,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionsEnableRequest enable(java.util.UUID id) {
-            return enable(java.util.Objects.requireNonNull(id, "id").toString());
+            return enable(id == null ? null : id.toString());
         }
 
         /**
@@ -1048,7 +1068,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionsPreviewEnableRequest previewEnable(java.util.UUID id) {
-            return previewEnable(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewEnable(id == null ? null : id.toString());
         }
 
         /**
@@ -1084,7 +1104,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Connection get(java.util.UUID id) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString());
+            return get(id == null ? null : id.toString());
         }
 
         /**
@@ -1105,7 +1125,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Connection get(java.util.UUID id, RequestOptions options) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString(), options);
+            return get(id == null ? null : id.toString(), options);
         }
 
         /**
@@ -1130,7 +1150,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionsLockRequest lock(java.util.UUID id) {
-            return lock(java.util.Objects.requireNonNull(id, "id").toString());
+            return lock(id == null ? null : id.toString());
         }
 
         /**
@@ -1149,7 +1169,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default ConnectionsPreviewLockRequest previewLock(java.util.UUID id) {
-            return previewLock(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewLock(id == null ? null : id.toString());
         }
 
         /**
@@ -1303,7 +1323,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OptionsListExpirationsRequest listExpirations(java.util.UUID id, String symbol) {
-            return listExpirations(java.util.Objects.requireNonNull(id, "id").toString(), symbol);
+            return listExpirations(id == null ? null : id.toString(), symbol);
         }
 
         /**
@@ -1325,7 +1345,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OptionsListStrikesRequest listStrikes(java.util.UUID id, String symbol, String expirationDate) {
-            return listStrikes(java.util.Objects.requireNonNull(id, "id").toString(), symbol, expirationDate);
+            return listStrikes(id == null ? null : id.toString(), symbol, expirationDate);
         }
     }
 
@@ -1367,7 +1387,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OrdersCancelRequest cancel(java.util.UUID id, String orderId) {
-            return cancel(java.util.Objects.requireNonNull(id, "id").toString(), orderId);
+            return cancel(id == null ? null : id.toString(), orderId);
         }
 
         /**
@@ -1388,7 +1408,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OrdersPreviewCancelRequest previewCancel(java.util.UUID id, String orderId) {
-            return previewCancel(java.util.Objects.requireNonNull(id, "id").toString(), orderId);
+            return previewCancel(id == null ? null : id.toString(), orderId);
         }
 
         /**
@@ -1406,7 +1426,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OrdersCancelAllRequest cancelAll(java.util.UUID id) {
-            return cancelAll(java.util.Objects.requireNonNull(id, "id").toString());
+            return cancelAll(id == null ? null : id.toString());
         }
 
         /**
@@ -1425,7 +1445,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OrdersPreviewCancelAllRequest previewCancelAll(java.util.UUID id) {
-            return previewCancelAll(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewCancelAll(id == null ? null : id.toString());
         }
 
         /**
@@ -1445,7 +1465,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OrdersCreateRequest create(java.util.UUID id, CreateOrderInput body) {
-            return create(java.util.Objects.requireNonNull(id, "id").toString(), body);
+            return create(id == null ? null : id.toString(), body);
         }
 
         /**
@@ -1466,7 +1486,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OrdersPreviewCreateRequest previewCreate(java.util.UUID id, CreateOrderInput body) {
-            return previewCreate(java.util.Objects.requireNonNull(id, "id").toString(), body);
+            return previewCreate(id == null ? null : id.toString(), body);
         }
 
         /**
@@ -1486,7 +1506,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OrdersGetRequest get(java.util.UUID id, String orderId) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString(), orderId);
+            return get(id == null ? null : id.toString(), orderId);
         }
 
         /**
@@ -1504,7 +1524,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OrdersListRequest list(java.util.UUID id) {
-            return list(java.util.Objects.requireNonNull(id, "id").toString());
+            return list(id == null ? null : id.toString());
         }
 
         /**
@@ -1524,7 +1544,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OrdersModifyRequest modify(java.util.UUID id, String orderId) {
-            return modify(java.util.Objects.requireNonNull(id, "id").toString(), orderId);
+            return modify(id == null ? null : id.toString(), orderId);
         }
 
         /**
@@ -1545,7 +1565,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default OrdersPreviewModifyRequest previewModify(java.util.UUID id, String orderId) {
-            return previewModify(java.util.Objects.requireNonNull(id, "id").toString(), orderId);
+            return previewModify(id == null ? null : id.toString(), orderId);
         }
     }
 
@@ -1627,7 +1647,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default PositionsCloseRequest close(java.util.UUID id, String symbol) {
-            return close(java.util.Objects.requireNonNull(id, "id").toString(), symbol);
+            return close(id == null ? null : id.toString(), symbol);
         }
 
         /**
@@ -1648,7 +1668,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default PositionsPreviewCloseRequest previewClose(java.util.UUID id, String symbol) {
-            return previewClose(java.util.Objects.requireNonNull(id, "id").toString(), symbol);
+            return previewClose(id == null ? null : id.toString(), symbol);
         }
 
         /**
@@ -1666,7 +1686,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default PositionsCloseAllRequest closeAll(java.util.UUID id) {
-            return closeAll(java.util.Objects.requireNonNull(id, "id").toString());
+            return closeAll(id == null ? null : id.toString());
         }
 
         /**
@@ -1685,7 +1705,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default PositionsPreviewCloseAllRequest previewCloseAll(java.util.UUID id) {
-            return previewCloseAll(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewCloseAll(id == null ? null : id.toString());
         }
 
         /**
@@ -1705,7 +1725,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default PositionsGetRequest get(java.util.UUID id, String symbol) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString(), symbol);
+            return get(id == null ? null : id.toString(), symbol);
         }
 
         /**
@@ -1723,7 +1743,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default PositionsListRequest list(java.util.UUID id) {
-            return list(java.util.Objects.requireNonNull(id, "id").toString());
+            return list(id == null ? null : id.toString());
         }
     }
 
@@ -1785,7 +1805,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default QuotesGetRequest get(java.util.UUID id, String symbol) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString(), symbol);
+            return get(id == null ? null : id.toString(), symbol);
         }
 
         /**
@@ -1805,7 +1825,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default QuotesListRequest list(java.util.UUID id, String symbols) {
-            return list(java.util.Objects.requireNonNull(id, "id").toString(), symbols);
+            return list(id == null ? null : id.toString(), symbols);
         }
     }
 
@@ -1865,7 +1885,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Signal get(java.util.UUID id) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString());
+            return get(id == null ? null : id.toString());
         }
 
         /**
@@ -1886,7 +1906,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Signal get(java.util.UUID id, RequestOptions options) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString(), options);
+            return get(id == null ? null : id.toString(), options);
         }
 
         /**
@@ -1992,7 +2012,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesDeleteRequest delete(java.util.UUID id) {
-            return delete(java.util.Objects.requireNonNull(id, "id").toString());
+            return delete(id == null ? null : id.toString());
         }
 
         /**
@@ -2011,7 +2031,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesPreviewDeleteRequest previewDelete(java.util.UUID id) {
-            return previewDelete(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewDelete(id == null ? null : id.toString());
         }
 
         /**
@@ -2031,7 +2051,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesDeleteAccessManyRequest deleteAccessMany(java.util.UUID id, IdsInput body) {
-            return deleteAccessMany(java.util.Objects.requireNonNull(id, "id").toString(), body);
+            return deleteAccessMany(id == null ? null : id.toString(), body);
         }
 
         /**
@@ -2052,7 +2072,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesPreviewDeleteAccessManyRequest previewDeleteAccessMany(java.util.UUID id, IdsInput body) {
-            return previewDeleteAccessMany(java.util.Objects.requireNonNull(id, "id").toString(), body);
+            return previewDeleteAccessMany(id == null ? null : id.toString(), body);
         }
 
         /**
@@ -2087,7 +2107,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesDisableRequest disable(java.util.UUID id) {
-            return disable(java.util.Objects.requireNonNull(id, "id").toString());
+            return disable(id == null ? null : id.toString());
         }
 
         /**
@@ -2106,7 +2126,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesPreviewDisableRequest previewDisable(java.util.UUID id) {
-            return previewDisable(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewDisable(id == null ? null : id.toString());
         }
 
         /**
@@ -2141,7 +2161,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesEnableRequest enable(java.util.UUID id) {
-            return enable(java.util.Objects.requireNonNull(id, "id").toString());
+            return enable(id == null ? null : id.toString());
         }
 
         /**
@@ -2160,7 +2180,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesPreviewEnableRequest previewEnable(java.util.UUID id) {
-            return previewEnable(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewEnable(id == null ? null : id.toString());
         }
 
         /**
@@ -2196,7 +2216,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Strategy get(java.util.UUID id) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString());
+            return get(id == null ? null : id.toString());
         }
 
         /**
@@ -2217,7 +2237,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Strategy get(java.util.UUID id, RequestOptions options) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString(), options);
+            return get(id == null ? null : id.toString(), options);
         }
 
         /**
@@ -2236,7 +2256,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default WebhookUrl getWebhook(java.util.UUID id) {
-            return getWebhook(java.util.Objects.requireNonNull(id, "id").toString());
+            return getWebhook(id == null ? null : id.toString());
         }
 
         /**
@@ -2257,7 +2277,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default WebhookUrl getWebhook(java.util.UUID id, RequestOptions options) {
-            return getWebhook(java.util.Objects.requireNonNull(id, "id").toString(), options);
+            return getWebhook(id == null ? null : id.toString(), options);
         }
 
         /**
@@ -2277,7 +2297,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesGrantAccessRequest grantAccess(java.util.UUID id, GrantStrategyAccessInput body) {
-            return grantAccess(java.util.Objects.requireNonNull(id, "id").toString(), body);
+            return grantAccess(id == null ? null : id.toString(), body);
         }
 
         /**
@@ -2298,7 +2318,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesPreviewGrantAccessRequest previewGrantAccess(java.util.UUID id, GrantStrategyAccessInput body) {
-            return previewGrantAccess(java.util.Objects.requireNonNull(id, "id").toString(), body);
+            return previewGrantAccess(id == null ? null : id.toString(), body);
         }
 
         /**
@@ -2323,7 +2343,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesListAccessRequest listAccess(java.util.UUID id) {
-            return listAccess(java.util.Objects.requireNonNull(id, "id").toString());
+            return listAccess(id == null ? null : id.toString());
         }
 
         /**
@@ -2341,7 +2361,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesRotateWebhookRequest rotateWebhook(java.util.UUID id) {
-            return rotateWebhook(java.util.Objects.requireNonNull(id, "id").toString());
+            return rotateWebhook(id == null ? null : id.toString());
         }
 
         /**
@@ -2360,7 +2380,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesPreviewRotateWebhookRequest previewRotateWebhook(java.util.UUID id) {
-            return previewRotateWebhook(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewRotateWebhook(id == null ? null : id.toString());
         }
 
         /**
@@ -2378,7 +2398,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesUpdateRequest update(java.util.UUID id) {
-            return update(java.util.Objects.requireNonNull(id, "id").toString());
+            return update(id == null ? null : id.toString());
         }
 
         /**
@@ -2397,7 +2417,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default StrategiesPreviewUpdateRequest previewUpdate(java.util.UUID id) {
-            return previewUpdate(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewUpdate(id == null ? null : id.toString());
         }
     }
 
@@ -2591,7 +2611,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default SubscriptionsCheckLiveReadinessRequest checkLiveReadiness(java.util.UUID id) {
-            return checkLiveReadiness(java.util.Objects.requireNonNull(id, "id").toString());
+            return checkLiveReadiness(id == null ? null : id.toString());
         }
 
         /**
@@ -2633,7 +2653,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default SubscriptionsDeleteRequest delete(java.util.UUID id) {
-            return delete(java.util.Objects.requireNonNull(id, "id").toString());
+            return delete(id == null ? null : id.toString());
         }
 
         /**
@@ -2652,7 +2672,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default SubscriptionsPreviewDeleteRequest previewDelete(java.util.UUID id) {
-            return previewDelete(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewDelete(id == null ? null : id.toString());
         }
 
         /**
@@ -2687,7 +2707,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default SubscriptionsDisableRequest disable(java.util.UUID id) {
-            return disable(java.util.Objects.requireNonNull(id, "id").toString());
+            return disable(id == null ? null : id.toString());
         }
 
         /**
@@ -2706,7 +2726,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default SubscriptionsPreviewDisableRequest previewDisable(java.util.UUID id) {
-            return previewDisable(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewDisable(id == null ? null : id.toString());
         }
 
         /**
@@ -2741,7 +2761,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default SubscriptionsEnableRequest enable(java.util.UUID id) {
-            return enable(java.util.Objects.requireNonNull(id, "id").toString());
+            return enable(id == null ? null : id.toString());
         }
 
         /**
@@ -2760,7 +2780,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default SubscriptionsPreviewEnableRequest previewEnable(java.util.UUID id) {
-            return previewEnable(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewEnable(id == null ? null : id.toString());
         }
 
         /**
@@ -2796,7 +2816,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Subscription get(java.util.UUID id) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString());
+            return get(id == null ? null : id.toString());
         }
 
         /**
@@ -2817,7 +2837,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Subscription get(java.util.UUID id, RequestOptions options) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString(), options);
+            return get(id == null ? null : id.toString(), options);
         }
 
         /**
@@ -2842,7 +2862,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default SubscriptionsUpdateRequest update(java.util.UUID id) {
-            return update(java.util.Objects.requireNonNull(id, "id").toString());
+            return update(id == null ? null : id.toString());
         }
 
         /**
@@ -2861,7 +2881,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default SubscriptionsPreviewUpdateRequest previewUpdate(java.util.UUID id) {
-            return previewUpdate(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewUpdate(id == null ? null : id.toString());
         }
     }
 
@@ -2997,7 +3017,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Ticker get(java.util.UUID id) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString());
+            return get(id == null ? null : id.toString());
         }
 
         /**
@@ -3018,7 +3038,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Ticker get(java.util.UUID id, RequestOptions options) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString(), options);
+            return get(id == null ? null : id.toString(), options);
         }
 
         /**
@@ -3070,7 +3090,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesApproveRequest approve(java.util.UUID id) {
-            return approve(java.util.Objects.requireNonNull(id, "id").toString());
+            return approve(id == null ? null : id.toString());
         }
 
         /**
@@ -3089,7 +3109,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesPreviewApproveRequest previewApprove(java.util.UUID id) {
-            return previewApprove(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewApprove(id == null ? null : id.toString());
         }
 
         /**
@@ -3108,7 +3128,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Trade get(java.util.UUID id) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString());
+            return get(id == null ? null : id.toString());
         }
 
         /**
@@ -3129,7 +3149,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default Trade get(java.util.UUID id, RequestOptions options) {
-            return get(java.util.Objects.requireNonNull(id, "id").toString(), options);
+            return get(id == null ? null : id.toString(), options);
         }
 
         /**
@@ -3154,7 +3174,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesMarkReadRequest markRead(java.util.UUID id) {
-            return markRead(java.util.Objects.requireNonNull(id, "id").toString());
+            return markRead(id == null ? null : id.toString());
         }
 
         /**
@@ -3173,7 +3193,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesPreviewMarkReadRequest previewMarkRead(java.util.UUID id) {
-            return previewMarkRead(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewMarkRead(id == null ? null : id.toString());
         }
 
         /**
@@ -3191,7 +3211,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesRejectRequest reject(java.util.UUID id) {
-            return reject(java.util.Objects.requireNonNull(id, "id").toString());
+            return reject(id == null ? null : id.toString());
         }
 
         /**
@@ -3210,7 +3230,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesPreviewRejectRequest previewReject(java.util.UUID id) {
-            return previewReject(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewReject(id == null ? null : id.toString());
         }
 
         /**
@@ -3228,7 +3248,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesRetryRequest retry(java.util.UUID id) {
-            return retry(java.util.Objects.requireNonNull(id, "id").toString());
+            return retry(id == null ? null : id.toString());
         }
 
         /**
@@ -3247,7 +3267,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesPreviewRetryRequest previewRetry(java.util.UUID id) {
-            return previewRetry(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewRetry(id == null ? null : id.toString());
         }
 
         /**
@@ -3265,7 +3285,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesUnqueueRequest unqueue(java.util.UUID id) {
-            return unqueue(java.util.Objects.requireNonNull(id, "id").toString());
+            return unqueue(id == null ? null : id.toString());
         }
 
         /**
@@ -3284,7 +3304,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesPreviewUnqueueRequest previewUnqueue(java.util.UUID id) {
-            return previewUnqueue(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewUnqueue(id == null ? null : id.toString());
         }
 
         /**
@@ -3302,7 +3322,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesUpdateRequest update(java.util.UUID id) {
-            return update(java.util.Objects.requireNonNull(id, "id").toString());
+            return update(id == null ? null : id.toString());
         }
 
         /**
@@ -3321,7 +3341,7 @@ public class TradersPostClient implements AutoCloseable {
          * @return the same as the method with text ids
          */
         default TradesPreviewUpdateRequest previewUpdate(java.util.UUID id) {
-            return previewUpdate(java.util.Objects.requireNonNull(id, "id").toString());
+            return previewUpdate(id == null ? null : id.toString());
         }
     }
 

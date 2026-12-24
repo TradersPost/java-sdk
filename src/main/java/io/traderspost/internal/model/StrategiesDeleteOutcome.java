@@ -116,7 +116,7 @@ public class StrategiesDeleteOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'StrategiesDeleteWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'StrategiesDeleteWritten'");
             }
 
             // deserialize StrategiesDeletePreviewed
@@ -142,7 +142,7 @@ public class StrategiesDeleteOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'StrategiesDeletePreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'StrategiesDeletePreviewed'");
             }
 
             if (match == 1) {

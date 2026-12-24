@@ -72,7 +72,7 @@ public class PositionsCloseAllRequest {
      * @return this request
      */
     public PositionsCloseAllRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

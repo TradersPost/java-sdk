@@ -90,11 +90,12 @@ public class TradingWindowInput {
     return days;
   }
   
-  @JsonProperty(JSON_PROPERTY_DAYS)
+  @JsonIgnore
   public void setDays_JsonNullable(JsonNullable<List<Integer>> days) {
     this.days = days;
   }
 
+  @JsonProperty(JSON_PROPERTY_DAYS)
   public void setDays(@javax.annotation.Nullable List<Integer> days) {
     this.days = JsonNullable.<List<Integer>>of(days);
   }
@@ -122,11 +123,12 @@ public class TradingWindowInput {
     return from;
   }
   
-  @JsonProperty(JSON_PROPERTY_FROM)
+  @JsonIgnore
   public void setFrom_JsonNullable(JsonNullable<String> from) {
     this.from = from;
   }
 
+  @JsonProperty(JSON_PROPERTY_FROM)
   public void setFrom(@javax.annotation.Nullable String from) {
     this.from = JsonNullable.<String>of(from);
   }
@@ -154,11 +156,12 @@ public class TradingWindowInput {
     return to;
   }
   
-  @JsonProperty(JSON_PROPERTY_TO)
+  @JsonIgnore
   public void setTo_JsonNullable(JsonNullable<String> to) {
     this.to = to;
   }
 
+  @JsonProperty(JSON_PROPERTY_TO)
   public void setTo(@javax.annotation.Nullable String to) {
     this.to = JsonNullable.<String>of(to);
   }
