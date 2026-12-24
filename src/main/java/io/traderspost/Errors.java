@@ -1,5 +1,6 @@
 package io.traderspost;
 
+import io.traderspost.internal.RetryAfter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,15 +11,15 @@ import io.traderspost.model.FieldError;
 import io.traderspost.model.Problem;
 import io.traderspost.model.ProblemError;
 import io.traderspost.model.SignalError;
+import io.traderspost.model.WebhookUrl;
 import java.io.IOException;
 import java.net.http.HttpHeaders;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /** Turns what the generated code throws and what the API answers into {@link TradersPostException}s. */
 final class Errors {
@@ -66,16 +67,68 @@ final class Errors {
      */
     static <W, T> T unwrap(Object answer, Class<W> expected, Function<W, T> member) {
         if (!expected.isInstance(answer)) {
-            throw unreadable(new TradersPostApiException(200, "unexpected_response", "The API answered "
-                + (answer == null ? "nothing" : answer.getClass().getSimpleName()) + " where " + expected.getSimpleName() + " was expected.", null, null, null, null, null));
+            throw unreadable(undecodable("unexpected_response", "The API answered "
+                + (answer == null ? "nothing" : answer.getClass().getSimpleName()) + " where " + expected.getSimpleName() + " was expected." + whereTheBodyIs()));
         }
         return member.apply(expected.cast(answer));
+    }
+
+    /**
+     * A rotated webhook address, or the error when the answer has none, as that of a repeated key has: the API does not keep an answer that holds
+     * a secret.
+     */
+    static Response<WebhookUrl> secretAnswer(Supplier<Response<WebhookUrl>> call) {
+        Response<WebhookUrl> response;
+        try {
+            response = call.get();
+        } catch (TradersPostApiException unreadable) {
+            // An answer with no address may not be readable as the model either: it is the same error. (One with a cause was never read at all.)
+            CallContext.Answer answer = CallContext.answer();
+            if (unreadable.getCause() == null && unreadable.getStatus() / 100 == 2 && answer != null && answer.rotation != null && answer.rotation.withoutUrl) {
+                throw withoutUrl(answer.rotation.applied || answer.headers.firstValue("Idempotent-Replayed").map("true"::equalsIgnoreCase).orElse(false));
+            }
+            throw unreadable;
+        }
+        WebhookUrl result = response.getBody();
+        if (result != null && result.getUrl() != null && !result.getUrl().isEmpty()) {
+            return response;
+        }
+        CallContext.Answer answer = CallContext.answer();
+        throw withoutUrl(response.isIdempotentReplayed() || answer != null && answer.rotation != null && answer.rotation.applied);
+    }
+
+    // The API answered a success, so the outcome is not unknown and repeating does not bring the address back.
+    private static TradersPostException withoutUrl(boolean applied) {
+        return undecodable("secret_not_replayed", (applied
+            ? "The webhook address was already rotated: the answer to a repeated idempotency key leaves out the new URL. "
+            : "The answer to the rotation had no webhook URL. ")
+            + "Read it with strategies().getWebhook(...). Do not rotate again with a new key: that replaces the URL again.")
+            .sent(CallContext.appliedKey(), null);
+    }
+
+    // No message repeats the body: a parser's quotes it, so neither its text nor the parser error itself goes on.
+    private static String whereTheBodyIs() {
+        CallContext.Answer answer = CallContext.answer();
+        if (answer == null) {
+            return "";
+        }
+        return answer.isSecret() ? " The body was left out, as it can hold a secret." : " getBody() has the answer.";
+    }
+
+    /** A 2xx that is not of the expected shape, with the status, the headers, the request id and (unless secret) the body of the answer it was. */
+    private static TradersPostApiException undecodable(String code, String message) {
+        CallContext.Answer answer = CallContext.answer();
+        HttpHeaders headers = answer == null ? null : answer.headers;
+        TradersPostApiException failure = new TradersPostApiException(answer == null ? 200 : answer.status, code, message, null,
+            headers == null ? null : headers.firstValue("X-Request-Id").orElse(null), null, headers, null);
+        failure.sent(null, answer == null ? null : answer.body());
+        return failure;
     }
 
     /** An answer that could not be read: when it was to a write that the API answered with a 2xx, the write may have been applied. */
     private static TradersPostException unreadable(TradersPostException failure) {
         String key = CallContext.appliedKey();
-        return key == null ? failure : failure.outcomeUnknown(true).sent(key, null);
+        return key == null ? failure : failure.outcomeUnknown(true).sent(key, failure.getBody());
     }
 
     static TradersPostException from(ApiException error) {
@@ -95,7 +148,7 @@ final class Errors {
         for (Throwable note : cause.getSuppressed()) {
             if (note instanceof GuardedHttpClient.SendNote) {
                 GuardedHttpClient.SendNote sent = (GuardedHttpClient.SendNote) note;
-                failure.retryable(sent.repeatable).outcomeUnknown(sent.outcomeUnknown).sent(sent.idempotencyKey, null);
+                failure.retryable(sent.repeatable).outcomeUnknown(sent.outcomeUnknown).sent(sent.idempotencyKey, failure.getBody());
             }
         }
         return failure;
@@ -114,12 +167,14 @@ final class Errors {
         }
         if (cause instanceof GuardedHttpClient.UnreadableAnswer) {
             GuardedHttpClient.UnreadableAnswer answer = (GuardedHttpClient.UnreadableAnswer) cause;
-            return new TradersPostApiException(answer.status, "invalid_response", answer.getMessage(), null,
+            TradersPostApiException failure = new TradersPostApiException(answer.status, "invalid_response",
+                answer.getMessage() + (answer.body == null ? " The body was left out if it can hold a secret." : " getBody() has the answer."), null,
                 answer.headers.firstValue("X-Request-Id").orElse(null), null, answer.headers, cause);
+            failure.sent(null, answer.body);
+            return failure;
         }
         if (cause instanceof JsonProcessingException) {
-            return unreadable(new TradersPostApiException(200, "invalid_response", "The API answered something that is not what the SDK expects: "
-                + ((JsonProcessingException) cause).getOriginalMessage(), null, null, null, null, cause));
+            return unreadable(undecodable("invalid_response", "The API answered something that is not what the SDK expects." + whereTheBodyIs()));
         }
         if (cause instanceof HttpTimeoutException) {
             return new TradersPostTimeoutException("The API did not answer in time" + hostOf(cause) + ".", cause);
@@ -182,7 +237,7 @@ final class Errors {
             message = "The API answered HTTP " + status + ".";
         }
 
-        Duration retryAfter = retryAfter(headers);
+        Duration retryAfter = RetryAfter.of(headers);
         if (status == 401) {
             return new TradersPostAuthenticationException(status, code, message, problem, requestId, retryAfter, headers, null);
         }
@@ -254,31 +309,6 @@ final class Errors {
         }
 
         return problem;
-    }
-
-    /** The longest wait taken from a {@code Retry-After} header, in seconds (ten years): a larger one is cut to it. */
-    private static final long MAX_RETRY_AFTER_SECONDS = 315360000L;
-
-    /** The {@code Retry-After} header, in seconds or as a date, at most ten years; null when absent, negative or unreadable. */
-    static Duration retryAfter(HttpHeaders headers) {
-        String value = headers == null ? null : headers.firstValue("Retry-After").orElse(null);
-        if (value == null) {
-            return null;
-        }
-        String trimmed = value.trim();
-        if (trimmed.matches("[0-9]+")) {
-            // Digits only: a number of any length is a number of seconds, never a parse error or an overflow.
-            return trimmed.length() > 10 ? Duration.ofSeconds(MAX_RETRY_AFTER_SECONDS) : Duration.ofSeconds(Math.min(Long.parseLong(trimmed), MAX_RETRY_AFTER_SECONDS));
-        }
-        try {
-            Duration wait = Duration.between(ZonedDateTime.now(), ZonedDateTime.parse(trimmed, DateTimeFormatter.RFC_1123_DATE_TIME));
-            if (wait.isNegative()) {
-                return Duration.ZERO;
-            }
-            return wait.getSeconds() > MAX_RETRY_AFTER_SECONDS ? Duration.ofSeconds(MAX_RETRY_AFTER_SECONDS) : wait;
-        } catch (RuntimeException notADate) {
-            return null;
-        }
     }
 
     private static String text(JsonNode node, String field) {

@@ -515,11 +515,12 @@ public class CreateStrategyInput {
     return sides;
   }
   
-  @JsonProperty(JSON_PROPERTY_SIDES)
+  @JsonIgnore
   public void setSides_JsonNullable(JsonNullable<AllowedSides> sides) {
     this.sides = sides;
   }
 
+  @JsonProperty(JSON_PROPERTY_SIDES)
   public void setSides(@javax.annotation.Nullable AllowedSides sides) {
     this.sides = JsonNullable.<AllowedSides>of(sides);
   }
@@ -619,11 +620,12 @@ public class CreateStrategyInput {
     return assetClass;
   }
   
-  @JsonProperty(JSON_PROPERTY_ASSET_CLASS)
+  @JsonIgnore
   public void setAssetClass_JsonNullable(JsonNullable<AssetClass> assetClass) {
     this.assetClass = assetClass;
   }
 
+  @JsonProperty(JSON_PROPERTY_ASSET_CLASS)
   public void setAssetClass(@javax.annotation.Nullable AssetClass assetClass) {
     this.assetClass = JsonNullable.<AssetClass>of(assetClass);
   }
@@ -651,11 +653,12 @@ public class CreateStrategyInput {
     return optionType;
   }
   
-  @JsonProperty(JSON_PROPERTY_OPTION_TYPE)
+  @JsonIgnore
   public void setOptionType_JsonNullable(JsonNullable<OptionTypeFilter> optionType) {
     this.optionType = optionType;
   }
 
+  @JsonProperty(JSON_PROPERTY_OPTION_TYPE)
   public void setOptionType(@javax.annotation.Nullable OptionTypeFilter optionType) {
     this.optionType = JsonNullable.<OptionTypeFilter>of(optionType);
   }
@@ -707,11 +710,12 @@ public class CreateStrategyInput {
     return intrinsicValue;
   }
   
-  @JsonProperty(JSON_PROPERTY_INTRINSIC_VALUE)
+  @JsonIgnore
   public void setIntrinsicValue_JsonNullable(JsonNullable<IntrinsicValue> intrinsicValue) {
     this.intrinsicValue = intrinsicValue;
   }
 
+  @JsonProperty(JSON_PROPERTY_INTRINSIC_VALUE)
   public void setIntrinsicValue(@javax.annotation.Nullable IntrinsicValue intrinsicValue) {
     this.intrinsicValue = JsonNullable.<IntrinsicValue>of(intrinsicValue);
   }
@@ -739,11 +743,12 @@ public class CreateStrategyInput {
     return expirationType;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXPIRATION_TYPE)
+  @JsonIgnore
   public void setExpirationType_JsonNullable(JsonNullable<ExpirationType> expirationType) {
     this.expirationType = expirationType;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXPIRATION_TYPE)
   public void setExpirationType(@javax.annotation.Nullable ExpirationType expirationType) {
     this.expirationType = JsonNullable.<ExpirationType>of(expirationType);
   }
@@ -771,11 +776,12 @@ public class CreateStrategyInput {
     return expiration;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXPIRATION)
+  @JsonIgnore
   public void setExpiration_JsonNullable(JsonNullable<String> expiration) {
     this.expiration = expiration;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXPIRATION)
   public void setExpiration(@javax.annotation.Nullable String expiration) {
     this.expiration = JsonNullable.<String>of(expiration);
   }
@@ -805,11 +811,12 @@ public class CreateStrategyInput {
     return strikeCount;
   }
   
-  @JsonProperty(JSON_PROPERTY_STRIKE_COUNT)
+  @JsonIgnore
   public void setStrikeCount_JsonNullable(JsonNullable<Integer> strikeCount) {
     this.strikeCount = strikeCount;
   }
 
+  @JsonProperty(JSON_PROPERTY_STRIKE_COUNT)
   public void setStrikeCount(@javax.annotation.Nullable Integer strikeCount) {
     this.strikeCount = JsonNullable.<Integer>of(strikeCount);
   }
@@ -838,11 +845,12 @@ public class CreateStrategyInput {
     return strikesAway;
   }
   
-  @JsonProperty(JSON_PROPERTY_STRIKES_AWAY)
+  @JsonIgnore
   public void setStrikesAway_JsonNullable(JsonNullable<Integer> strikesAway) {
     this.strikesAway = strikesAway;
   }
 
+  @JsonProperty(JSON_PROPERTY_STRIKES_AWAY)
   public void setStrikesAway(@javax.annotation.Nullable Integer strikesAway) {
     this.strikesAway = JsonNullable.<Integer>of(strikesAway);
   }
@@ -870,11 +878,12 @@ public class CreateStrategyInput {
     return quantityCalculationMethod;
   }
   
-  @JsonProperty(JSON_PROPERTY_QUANTITY_CALCULATION_METHOD)
+  @JsonIgnore
   public void setQuantityCalculationMethod_JsonNullable(JsonNullable<QuantityCalculationMethod> quantityCalculationMethod) {
     this.quantityCalculationMethod = quantityCalculationMethod;
   }
 
+  @JsonProperty(JSON_PROPERTY_QUANTITY_CALCULATION_METHOD)
   public void setQuantityCalculationMethod(@javax.annotation.Nullable QuantityCalculationMethod quantityCalculationMethod) {
     this.quantityCalculationMethod = JsonNullable.<QuantityCalculationMethod>of(quantityCalculationMethod);
   }
@@ -903,11 +912,12 @@ public class CreateStrategyInput {
     return amountPerPosition;
   }
   
-  @JsonProperty(JSON_PROPERTY_AMOUNT_PER_POSITION)
+  @JsonIgnore
   public void setAmountPerPosition_JsonNullable(JsonNullable<String> amountPerPosition) {
     this.amountPerPosition = amountPerPosition;
   }
 
+  @JsonProperty(JSON_PROPERTY_AMOUNT_PER_POSITION)
   public void setAmountPerPosition(@javax.annotation.Nullable String amountPerPosition) {
     this.amountPerPosition = JsonNullable.<String>of(amountPerPosition);
   }
@@ -936,11 +946,12 @@ public class CreateStrategyInput {
     return riskPerPosition;
   }
   
-  @JsonProperty(JSON_PROPERTY_RISK_PER_POSITION)
+  @JsonIgnore
   public void setRiskPerPosition_JsonNullable(JsonNullable<String> riskPerPosition) {
     this.riskPerPosition = riskPerPosition;
   }
 
+  @JsonProperty(JSON_PROPERTY_RISK_PER_POSITION)
   public void setRiskPerPosition(@javax.annotation.Nullable String riskPerPosition) {
     this.riskPerPosition = JsonNullable.<String>of(riskPerPosition);
   }
@@ -969,11 +980,12 @@ public class CreateStrategyInput {
     return riskPercentPerPosition;
   }
   
-  @JsonProperty(JSON_PROPERTY_RISK_PERCENT_PER_POSITION)
+  @JsonIgnore
   public void setRiskPercentPerPosition_JsonNullable(JsonNullable<String> riskPercentPerPosition) {
     this.riskPercentPerPosition = riskPercentPerPosition;
   }
 
+  @JsonProperty(JSON_PROPERTY_RISK_PERCENT_PER_POSITION)
   public void setRiskPercentPerPosition(@javax.annotation.Nullable String riskPercentPerPosition) {
     this.riskPercentPerPosition = JsonNullable.<String>of(riskPercentPerPosition);
   }
@@ -1002,11 +1014,12 @@ public class CreateStrategyInput {
     return percentOfBuyingPower;
   }
   
-  @JsonProperty(JSON_PROPERTY_PERCENT_OF_BUYING_POWER)
+  @JsonIgnore
   public void setPercentOfBuyingPower_JsonNullable(JsonNullable<String> percentOfBuyingPower) {
     this.percentOfBuyingPower = percentOfBuyingPower;
   }
 
+  @JsonProperty(JSON_PROPERTY_PERCENT_OF_BUYING_POWER)
   public void setPercentOfBuyingPower(@javax.annotation.Nullable String percentOfBuyingPower) {
     this.percentOfBuyingPower = JsonNullable.<String>of(percentOfBuyingPower);
   }
@@ -1035,11 +1048,12 @@ public class CreateStrategyInput {
     return quantity;
   }
   
-  @JsonProperty(JSON_PROPERTY_QUANTITY)
+  @JsonIgnore
   public void setQuantity_JsonNullable(JsonNullable<String> quantity) {
     this.quantity = quantity;
   }
 
+  @JsonProperty(JSON_PROPERTY_QUANTITY)
   public void setQuantity(@javax.annotation.Nullable String quantity) {
     this.quantity = JsonNullable.<String>of(quantity);
   }
@@ -1068,11 +1082,12 @@ public class CreateStrategyInput {
     return signalQuantityMultiplier;
   }
   
-  @JsonProperty(JSON_PROPERTY_SIGNAL_QUANTITY_MULTIPLIER)
+  @JsonIgnore
   public void setSignalQuantityMultiplier_JsonNullable(JsonNullable<String> signalQuantityMultiplier) {
     this.signalQuantityMultiplier = signalQuantityMultiplier;
   }
 
+  @JsonProperty(JSON_PROPERTY_SIGNAL_QUANTITY_MULTIPLIER)
   public void setSignalQuantityMultiplier(@javax.annotation.Nullable String signalQuantityMultiplier) {
     this.signalQuantityMultiplier = JsonNullable.<String>of(signalQuantityMultiplier);
   }
@@ -1100,11 +1115,12 @@ public class CreateStrategyInput {
     return takeProfitValueType;
   }
   
-  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_VALUE_TYPE)
+  @JsonIgnore
   public void setTakeProfitValueType_JsonNullable(JsonNullable<ProfitLossValueType> takeProfitValueType) {
     this.takeProfitValueType = takeProfitValueType;
   }
 
+  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_VALUE_TYPE)
   public void setTakeProfitValueType(@javax.annotation.Nullable ProfitLossValueType takeProfitValueType) {
     this.takeProfitValueType = JsonNullable.<ProfitLossValueType>of(takeProfitValueType);
   }
@@ -1133,11 +1149,12 @@ public class CreateStrategyInput {
     return takeProfitPercent;
   }
   
-  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_PERCENT)
+  @JsonIgnore
   public void setTakeProfitPercent_JsonNullable(JsonNullable<String> takeProfitPercent) {
     this.takeProfitPercent = takeProfitPercent;
   }
 
+  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_PERCENT)
   public void setTakeProfitPercent(@javax.annotation.Nullable String takeProfitPercent) {
     this.takeProfitPercent = JsonNullable.<String>of(takeProfitPercent);
   }
@@ -1166,11 +1183,12 @@ public class CreateStrategyInput {
     return takeProfitAmount;
   }
   
-  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_AMOUNT)
+  @JsonIgnore
   public void setTakeProfitAmount_JsonNullable(JsonNullable<String> takeProfitAmount) {
     this.takeProfitAmount = takeProfitAmount;
   }
 
+  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_AMOUNT)
   public void setTakeProfitAmount(@javax.annotation.Nullable String takeProfitAmount) {
     this.takeProfitAmount = JsonNullable.<String>of(takeProfitAmount);
   }
@@ -1199,11 +1217,12 @@ public class CreateStrategyInput {
     return takeProfitPnlAmount;
   }
   
-  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_PNL_AMOUNT)
+  @JsonIgnore
   public void setTakeProfitPnlAmount_JsonNullable(JsonNullable<String> takeProfitPnlAmount) {
     this.takeProfitPnlAmount = takeProfitPnlAmount;
   }
 
+  @JsonProperty(JSON_PROPERTY_TAKE_PROFIT_PNL_AMOUNT)
   public void setTakeProfitPnlAmount(@javax.annotation.Nullable String takeProfitPnlAmount) {
     this.takeProfitPnlAmount = JsonNullable.<String>of(takeProfitPnlAmount);
   }
@@ -1231,11 +1250,12 @@ public class CreateStrategyInput {
     return stopLossValueType;
   }
   
-  @JsonProperty(JSON_PROPERTY_STOP_LOSS_VALUE_TYPE)
+  @JsonIgnore
   public void setStopLossValueType_JsonNullable(JsonNullable<ProfitLossValueType> stopLossValueType) {
     this.stopLossValueType = stopLossValueType;
   }
 
+  @JsonProperty(JSON_PROPERTY_STOP_LOSS_VALUE_TYPE)
   public void setStopLossValueType(@javax.annotation.Nullable ProfitLossValueType stopLossValueType) {
     this.stopLossValueType = JsonNullable.<ProfitLossValueType>of(stopLossValueType);
   }
@@ -1264,11 +1284,12 @@ public class CreateStrategyInput {
     return stopLossPercent;
   }
   
-  @JsonProperty(JSON_PROPERTY_STOP_LOSS_PERCENT)
+  @JsonIgnore
   public void setStopLossPercent_JsonNullable(JsonNullable<String> stopLossPercent) {
     this.stopLossPercent = stopLossPercent;
   }
 
+  @JsonProperty(JSON_PROPERTY_STOP_LOSS_PERCENT)
   public void setStopLossPercent(@javax.annotation.Nullable String stopLossPercent) {
     this.stopLossPercent = JsonNullable.<String>of(stopLossPercent);
   }
@@ -1297,11 +1318,12 @@ public class CreateStrategyInput {
     return stopLossAmount;
   }
   
-  @JsonProperty(JSON_PROPERTY_STOP_LOSS_AMOUNT)
+  @JsonIgnore
   public void setStopLossAmount_JsonNullable(JsonNullable<String> stopLossAmount) {
     this.stopLossAmount = stopLossAmount;
   }
 
+  @JsonProperty(JSON_PROPERTY_STOP_LOSS_AMOUNT)
   public void setStopLossAmount(@javax.annotation.Nullable String stopLossAmount) {
     this.stopLossAmount = JsonNullable.<String>of(stopLossAmount);
   }
@@ -1330,11 +1352,12 @@ public class CreateStrategyInput {
     return stopLossPnlAmount;
   }
   
-  @JsonProperty(JSON_PROPERTY_STOP_LOSS_PNL_AMOUNT)
+  @JsonIgnore
   public void setStopLossPnlAmount_JsonNullable(JsonNullable<String> stopLossPnlAmount) {
     this.stopLossPnlAmount = stopLossPnlAmount;
   }
 
+  @JsonProperty(JSON_PROPERTY_STOP_LOSS_PNL_AMOUNT)
   public void setStopLossPnlAmount(@javax.annotation.Nullable String stopLossPnlAmount) {
     this.stopLossPnlAmount = JsonNullable.<String>of(stopLossPnlAmount);
   }
@@ -1434,11 +1457,12 @@ public class CreateStrategyInput {
     return entryTrailType;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_TRAIL_TYPE)
+  @JsonIgnore
   public void setEntryTrailType_JsonNullable(JsonNullable<AmountOrPercent> entryTrailType) {
     this.entryTrailType = entryTrailType;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_TRAIL_TYPE)
   public void setEntryTrailType(@javax.annotation.Nullable AmountOrPercent entryTrailType) {
     this.entryTrailType = JsonNullable.<AmountOrPercent>of(entryTrailType);
   }
@@ -1467,11 +1491,12 @@ public class CreateStrategyInput {
     return entryTrailAmount;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_TRAIL_AMOUNT)
+  @JsonIgnore
   public void setEntryTrailAmount_JsonNullable(JsonNullable<String> entryTrailAmount) {
     this.entryTrailAmount = entryTrailAmount;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_TRAIL_AMOUNT)
   public void setEntryTrailAmount(@javax.annotation.Nullable String entryTrailAmount) {
     this.entryTrailAmount = JsonNullable.<String>of(entryTrailAmount);
   }
@@ -1500,11 +1525,12 @@ public class CreateStrategyInput {
     return entryTrailPercent;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_TRAIL_PERCENT)
+  @JsonIgnore
   public void setEntryTrailPercent_JsonNullable(JsonNullable<String> entryTrailPercent) {
     this.entryTrailPercent = entryTrailPercent;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_TRAIL_PERCENT)
   public void setEntryTrailPercent(@javax.annotation.Nullable String entryTrailPercent) {
     this.entryTrailPercent = JsonNullable.<String>of(entryTrailPercent);
   }
@@ -1532,11 +1558,12 @@ public class CreateStrategyInput {
     return entryBidAskSpreadValueType;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_VALUE_TYPE)
+  @JsonIgnore
   public void setEntryBidAskSpreadValueType_JsonNullable(JsonNullable<AmountOrPercent> entryBidAskSpreadValueType) {
     this.entryBidAskSpreadValueType = entryBidAskSpreadValueType;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_VALUE_TYPE)
   public void setEntryBidAskSpreadValueType(@javax.annotation.Nullable AmountOrPercent entryBidAskSpreadValueType) {
     this.entryBidAskSpreadValueType = JsonNullable.<AmountOrPercent>of(entryBidAskSpreadValueType);
   }
@@ -1565,11 +1592,12 @@ public class CreateStrategyInput {
     return entryBidAskSpreadFilter;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER)
+  @JsonIgnore
   public void setEntryBidAskSpreadFilter_JsonNullable(JsonNullable<String> entryBidAskSpreadFilter) {
     this.entryBidAskSpreadFilter = entryBidAskSpreadFilter;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER)
   public void setEntryBidAskSpreadFilter(@javax.annotation.Nullable String entryBidAskSpreadFilter) {
     this.entryBidAskSpreadFilter = JsonNullable.<String>of(entryBidAskSpreadFilter);
   }
@@ -1598,11 +1626,12 @@ public class CreateStrategyInput {
     return entryBidAskSpreadFilterPercent;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER_PERCENT)
+  @JsonIgnore
   public void setEntryBidAskSpreadFilterPercent_JsonNullable(JsonNullable<String> entryBidAskSpreadFilterPercent) {
     this.entryBidAskSpreadFilterPercent = entryBidAskSpreadFilterPercent;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_BID_ASK_SPREAD_FILTER_PERCENT)
   public void setEntryBidAskSpreadFilterPercent(@javax.annotation.Nullable String entryBidAskSpreadFilterPercent) {
     this.entryBidAskSpreadFilterPercent = JsonNullable.<String>of(entryBidAskSpreadFilterPercent);
   }
@@ -1656,11 +1685,12 @@ public class CreateStrategyInput {
     return entryCancelAfter;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_CANCEL_AFTER)
+  @JsonIgnore
   public void setEntryCancelAfter_JsonNullable(JsonNullable<Integer> entryCancelAfter) {
     this.entryCancelAfter = entryCancelAfter;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_CANCEL_AFTER)
   public void setEntryCancelAfter(@javax.annotation.Nullable Integer entryCancelAfter) {
     this.entryCancelAfter = JsonNullable.<Integer>of(entryCancelAfter);
   }
@@ -1714,11 +1744,12 @@ public class CreateStrategyInput {
     return entryRejectAfter;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_REJECT_AFTER)
+  @JsonIgnore
   public void setEntryRejectAfter_JsonNullable(JsonNullable<Integer> entryRejectAfter) {
     this.entryRejectAfter = entryRejectAfter;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_REJECT_AFTER)
   public void setEntryRejectAfter(@javax.annotation.Nullable Integer entryRejectAfter) {
     this.entryRejectAfter = JsonNullable.<Integer>of(entryRejectAfter);
   }
@@ -1770,11 +1801,12 @@ public class CreateStrategyInput {
     return exitTrailType;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_TRAIL_TYPE)
+  @JsonIgnore
   public void setExitTrailType_JsonNullable(JsonNullable<AmountOrPercent> exitTrailType) {
     this.exitTrailType = exitTrailType;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_TRAIL_TYPE)
   public void setExitTrailType(@javax.annotation.Nullable AmountOrPercent exitTrailType) {
     this.exitTrailType = JsonNullable.<AmountOrPercent>of(exitTrailType);
   }
@@ -1803,11 +1835,12 @@ public class CreateStrategyInput {
     return exitTrailAmount;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_TRAIL_AMOUNT)
+  @JsonIgnore
   public void setExitTrailAmount_JsonNullable(JsonNullable<String> exitTrailAmount) {
     this.exitTrailAmount = exitTrailAmount;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_TRAIL_AMOUNT)
   public void setExitTrailAmount(@javax.annotation.Nullable String exitTrailAmount) {
     this.exitTrailAmount = JsonNullable.<String>of(exitTrailAmount);
   }
@@ -1836,11 +1869,12 @@ public class CreateStrategyInput {
     return exitTrailPercent;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_TRAIL_PERCENT)
+  @JsonIgnore
   public void setExitTrailPercent_JsonNullable(JsonNullable<String> exitTrailPercent) {
     this.exitTrailPercent = exitTrailPercent;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_TRAIL_PERCENT)
   public void setExitTrailPercent(@javax.annotation.Nullable String exitTrailPercent) {
     this.exitTrailPercent = JsonNullable.<String>of(exitTrailPercent);
   }
@@ -1870,11 +1904,12 @@ public class CreateStrategyInput {
     return exitCancelAfter;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_CANCEL_AFTER)
+  @JsonIgnore
   public void setExitCancelAfter_JsonNullable(JsonNullable<Integer> exitCancelAfter) {
     this.exitCancelAfter = exitCancelAfter;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_CANCEL_AFTER)
   public void setExitCancelAfter(@javax.annotation.Nullable Integer exitCancelAfter) {
     this.exitCancelAfter = JsonNullable.<Integer>of(exitCancelAfter);
   }
@@ -1926,11 +1961,12 @@ public class CreateStrategyInput {
     return exitBidAskSpreadValueType;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_BID_ASK_SPREAD_VALUE_TYPE)
+  @JsonIgnore
   public void setExitBidAskSpreadValueType_JsonNullable(JsonNullable<AmountOrPercent> exitBidAskSpreadValueType) {
     this.exitBidAskSpreadValueType = exitBidAskSpreadValueType;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_BID_ASK_SPREAD_VALUE_TYPE)
   public void setExitBidAskSpreadValueType(@javax.annotation.Nullable AmountOrPercent exitBidAskSpreadValueType) {
     this.exitBidAskSpreadValueType = JsonNullable.<AmountOrPercent>of(exitBidAskSpreadValueType);
   }
@@ -1959,11 +1995,12 @@ public class CreateStrategyInput {
     return exitBidAskSpreadFilter;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER)
+  @JsonIgnore
   public void setExitBidAskSpreadFilter_JsonNullable(JsonNullable<String> exitBidAskSpreadFilter) {
     this.exitBidAskSpreadFilter = exitBidAskSpreadFilter;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER)
   public void setExitBidAskSpreadFilter(@javax.annotation.Nullable String exitBidAskSpreadFilter) {
     this.exitBidAskSpreadFilter = JsonNullable.<String>of(exitBidAskSpreadFilter);
   }
@@ -1992,11 +2029,12 @@ public class CreateStrategyInput {
     return exitBidAskSpreadFilterPercent;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER_PERCENT)
+  @JsonIgnore
   public void setExitBidAskSpreadFilterPercent_JsonNullable(JsonNullable<String> exitBidAskSpreadFilterPercent) {
     this.exitBidAskSpreadFilterPercent = exitBidAskSpreadFilterPercent;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_BID_ASK_SPREAD_FILTER_PERCENT)
   public void setExitBidAskSpreadFilterPercent(@javax.annotation.Nullable String exitBidAskSpreadFilterPercent) {
     this.exitBidAskSpreadFilterPercent = JsonNullable.<String>of(exitBidAskSpreadFilterPercent);
   }
@@ -2050,11 +2088,12 @@ public class CreateStrategyInput {
     return exitRejectAfter;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_REJECT_AFTER)
+  @JsonIgnore
   public void setExitRejectAfter_JsonNullable(JsonNullable<Integer> exitRejectAfter) {
     this.exitRejectAfter = exitRejectAfter;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_REJECT_AFTER)
   public void setExitRejectAfter(@javax.annotation.Nullable Integer exitRejectAfter) {
     this.exitRejectAfter = JsonNullable.<Integer>of(exitRejectAfter);
   }
@@ -2132,11 +2171,12 @@ public class CreateStrategyInput {
     return cancelWaitTimeout;
   }
   
-  @JsonProperty(JSON_PROPERTY_CANCEL_WAIT_TIMEOUT)
+  @JsonIgnore
   public void setCancelWaitTimeout_JsonNullable(JsonNullable<Integer> cancelWaitTimeout) {
     this.cancelWaitTimeout = cancelWaitTimeout;
   }
 
+  @JsonProperty(JSON_PROPERTY_CANCEL_WAIT_TIMEOUT)
   public void setCancelWaitTimeout(@javax.annotation.Nullable Integer cancelWaitTimeout) {
     this.cancelWaitTimeout = JsonNullable.<Integer>of(cancelWaitTimeout);
   }
@@ -2166,11 +2206,12 @@ public class CreateStrategyInput {
     return exitWaitTimeout;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_WAIT_TIMEOUT)
+  @JsonIgnore
   public void setExitWaitTimeout_JsonNullable(JsonNullable<Integer> exitWaitTimeout) {
     this.exitWaitTimeout = exitWaitTimeout;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_WAIT_TIMEOUT)
   public void setExitWaitTimeout(@javax.annotation.Nullable Integer exitWaitTimeout) {
     this.exitWaitTimeout = JsonNullable.<Integer>of(exitWaitTimeout);
   }
@@ -2224,11 +2265,12 @@ public class CreateStrategyInput {
     return retryMaxRetries;
   }
   
-  @JsonProperty(JSON_PROPERTY_RETRY_MAX_RETRIES)
+  @JsonIgnore
   public void setRetryMaxRetries_JsonNullable(JsonNullable<Integer> retryMaxRetries) {
     this.retryMaxRetries = retryMaxRetries;
   }
 
+  @JsonProperty(JSON_PROPERTY_RETRY_MAX_RETRIES)
   public void setRetryMaxRetries(@javax.annotation.Nullable Integer retryMaxRetries) {
     this.retryMaxRetries = JsonNullable.<Integer>of(retryMaxRetries);
   }
@@ -2258,11 +2300,12 @@ public class CreateStrategyInput {
     return retryDelayMilliseconds;
   }
   
-  @JsonProperty(JSON_PROPERTY_RETRY_DELAY_MILLISECONDS)
+  @JsonIgnore
   public void setRetryDelayMilliseconds_JsonNullable(JsonNullable<Integer> retryDelayMilliseconds) {
     this.retryDelayMilliseconds = retryDelayMilliseconds;
   }
 
+  @JsonProperty(JSON_PROPERTY_RETRY_DELAY_MILLISECONDS)
   public void setRetryDelayMilliseconds(@javax.annotation.Nullable Integer retryDelayMilliseconds) {
     this.retryDelayMilliseconds = JsonNullable.<Integer>of(retryDelayMilliseconds);
   }
@@ -2291,11 +2334,12 @@ public class CreateStrategyInput {
     return retryMultiplier;
   }
   
-  @JsonProperty(JSON_PROPERTY_RETRY_MULTIPLIER)
+  @JsonIgnore
   public void setRetryMultiplier_JsonNullable(JsonNullable<String> retryMultiplier) {
     this.retryMultiplier = retryMultiplier;
   }
 
+  @JsonProperty(JSON_PROPERTY_RETRY_MULTIPLIER)
   public void setRetryMultiplier(@javax.annotation.Nullable String retryMultiplier) {
     this.retryMultiplier = JsonNullable.<String>of(retryMultiplier);
   }
@@ -2325,11 +2369,12 @@ public class CreateStrategyInput {
     return retryMaxDelayMilliseconds;
   }
   
-  @JsonProperty(JSON_PROPERTY_RETRY_MAX_DELAY_MILLISECONDS)
+  @JsonIgnore
   public void setRetryMaxDelayMilliseconds_JsonNullable(JsonNullable<Integer> retryMaxDelayMilliseconds) {
     this.retryMaxDelayMilliseconds = retryMaxDelayMilliseconds;
   }
 
+  @JsonProperty(JSON_PROPERTY_RETRY_MAX_DELAY_MILLISECONDS)
   public void setRetryMaxDelayMilliseconds(@javax.annotation.Nullable Integer retryMaxDelayMilliseconds) {
     this.retryMaxDelayMilliseconds = JsonNullable.<Integer>of(retryMaxDelayMilliseconds);
   }
@@ -2429,11 +2474,12 @@ public class CreateStrategyInput {
     return timezone;
   }
   
-  @JsonProperty(JSON_PROPERTY_TIMEZONE)
+  @JsonIgnore
   public void setTimezone_JsonNullable(JsonNullable<String> timezone) {
     this.timezone = timezone;
   }
 
+  @JsonProperty(JSON_PROPERTY_TIMEZONE)
   public void setTimezone(@javax.annotation.Nullable String timezone) {
     this.timezone = JsonNullable.<String>of(timezone);
   }
@@ -2485,11 +2531,12 @@ public class CreateStrategyInput {
     return entryMarketPriceType;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_MARKET_PRICE_TYPE)
+  @JsonIgnore
   public void setEntryMarketPriceType_JsonNullable(JsonNullable<MarketPriceType> entryMarketPriceType) {
     this.entryMarketPriceType = entryMarketPriceType;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_MARKET_PRICE_TYPE)
   public void setEntryMarketPriceType(@javax.annotation.Nullable MarketPriceType entryMarketPriceType) {
     this.entryMarketPriceType = JsonNullable.<MarketPriceType>of(entryMarketPriceType);
   }
@@ -2517,11 +2564,12 @@ public class CreateStrategyInput {
     return exitMarketPriceType;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_MARKET_PRICE_TYPE)
+  @JsonIgnore
   public void setExitMarketPriceType_JsonNullable(JsonNullable<MarketPriceType> exitMarketPriceType) {
     this.exitMarketPriceType = exitMarketPriceType;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_MARKET_PRICE_TYPE)
   public void setExitMarketPriceType(@javax.annotation.Nullable MarketPriceType exitMarketPriceType) {
     this.exitMarketPriceType = JsonNullable.<MarketPriceType>of(exitMarketPriceType);
   }
@@ -2550,11 +2598,12 @@ public class CreateStrategyInput {
     return exitBreakevenOffset;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_BREAKEVEN_OFFSET)
+  @JsonIgnore
   public void setExitBreakevenOffset_JsonNullable(JsonNullable<String> exitBreakevenOffset) {
     this.exitBreakevenOffset = exitBreakevenOffset;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_BREAKEVEN_OFFSET)
   public void setExitBreakevenOffset(@javax.annotation.Nullable String exitBreakevenOffset) {
     this.exitBreakevenOffset = JsonNullable.<String>of(exitBreakevenOffset);
   }
@@ -2594,11 +2643,12 @@ public class CreateStrategyInput {
     return tradingWindows;
   }
   
-  @JsonProperty(JSON_PROPERTY_TRADING_WINDOWS)
+  @JsonIgnore
   public void setTradingWindows_JsonNullable(JsonNullable<List<TradingWindowInput>> tradingWindows) {
     this.tradingWindows = tradingWindows;
   }
 
+  @JsonProperty(JSON_PROPERTY_TRADING_WINDOWS)
   public void setTradingWindows(@javax.annotation.Nullable List<TradingWindowInput> tradingWindows) {
     this.tradingWindows = JsonNullable.<List<TradingWindowInput>>of(tradingWindows);
   }
@@ -2626,11 +2676,12 @@ public class CreateStrategyInput {
     return entryOrderType;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_ORDER_TYPE)
+  @JsonIgnore
   public void setEntryOrderType_JsonNullable(JsonNullable<OrderType> entryOrderType) {
     this.entryOrderType = entryOrderType;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_ORDER_TYPE)
   public void setEntryOrderType(@javax.annotation.Nullable OrderType entryOrderType) {
     this.entryOrderType = JsonNullable.<OrderType>of(entryOrderType);
   }
@@ -2658,11 +2709,12 @@ public class CreateStrategyInput {
     return exitOrderType;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_ORDER_TYPE)
+  @JsonIgnore
   public void setExitOrderType_JsonNullable(JsonNullable<OrderType> exitOrderType) {
     this.exitOrderType = exitOrderType;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_ORDER_TYPE)
   public void setExitOrderType(@javax.annotation.Nullable OrderType exitOrderType) {
     this.exitOrderType = JsonNullable.<OrderType>of(exitOrderType);
   }
@@ -2690,11 +2742,12 @@ public class CreateStrategyInput {
     return entryTimeInForce;
   }
   
-  @JsonProperty(JSON_PROPERTY_ENTRY_TIME_IN_FORCE)
+  @JsonIgnore
   public void setEntryTimeInForce_JsonNullable(JsonNullable<TimeInForce> entryTimeInForce) {
     this.entryTimeInForce = entryTimeInForce;
   }
 
+  @JsonProperty(JSON_PROPERTY_ENTRY_TIME_IN_FORCE)
   public void setEntryTimeInForce(@javax.annotation.Nullable TimeInForce entryTimeInForce) {
     this.entryTimeInForce = JsonNullable.<TimeInForce>of(entryTimeInForce);
   }
@@ -2722,11 +2775,12 @@ public class CreateStrategyInput {
     return exitTimeInForce;
   }
   
-  @JsonProperty(JSON_PROPERTY_EXIT_TIME_IN_FORCE)
+  @JsonIgnore
   public void setExitTimeInForce_JsonNullable(JsonNullable<TimeInForce> exitTimeInForce) {
     this.exitTimeInForce = exitTimeInForce;
   }
 
+  @JsonProperty(JSON_PROPERTY_EXIT_TIME_IN_FORCE)
   public void setExitTimeInForce(@javax.annotation.Nullable TimeInForce exitTimeInForce) {
     this.exitTimeInForce = JsonNullable.<TimeInForce>of(exitTimeInForce);
   }
@@ -2754,11 +2808,12 @@ public class CreateStrategyInput {
     return stopLossType;
   }
   
-  @JsonProperty(JSON_PROPERTY_STOP_LOSS_TYPE)
+  @JsonIgnore
   public void setStopLossType_JsonNullable(JsonNullable<StopLossOrderType> stopLossType) {
     this.stopLossType = stopLossType;
   }
 
+  @JsonProperty(JSON_PROPERTY_STOP_LOSS_TYPE)
   public void setStopLossType(@javax.annotation.Nullable StopLossOrderType stopLossType) {
     this.stopLossType = JsonNullable.<StopLossOrderType>of(stopLossType);
   }
@@ -3050,11 +3105,12 @@ public class CreateStrategyInput {
     return description;
   }
   
-  @JsonProperty(JSON_PROPERTY_DESCRIPTION)
+  @JsonIgnore
   public void setDescription_JsonNullable(JsonNullable<String> description) {
     this.description = description;
   }
 
+  @JsonProperty(JSON_PROPERTY_DESCRIPTION)
   public void setDescription(@javax.annotation.Nullable String description) {
     this.description = JsonNullable.<String>of(description);
   }
@@ -3082,11 +3138,12 @@ public class CreateStrategyInput {
     return style;
   }
   
-  @JsonProperty(JSON_PROPERTY_STYLE)
+  @JsonIgnore
   public void setStyle_JsonNullable(JsonNullable<StrategyStyle> style) {
     this.style = style;
   }
 
+  @JsonProperty(JSON_PROPERTY_STYLE)
   public void setStyle(@javax.annotation.Nullable StrategyStyle style) {
     this.style = JsonNullable.<StrategyStyle>of(style);
   }
@@ -3222,11 +3279,12 @@ public class CreateStrategyInput {
     return tickers;
   }
   
-  @JsonProperty(JSON_PROPERTY_TICKERS)
+  @JsonIgnore
   public void setTickers_JsonNullable(JsonNullable<List<String>> tickers) {
     this.tickers = tickers;
   }
 
+  @JsonProperty(JSON_PROPERTY_TICKERS)
   public void setTickers(@javax.annotation.Nullable List<String> tickers) {
     this.tickers = JsonNullable.<List<String>>of(tickers);
   }
@@ -3254,11 +3312,12 @@ public class CreateStrategyInput {
     return allowedSender;
   }
   
-  @JsonProperty(JSON_PROPERTY_ALLOWED_SENDER)
+  @JsonIgnore
   public void setAllowedSender_JsonNullable(JsonNullable<AllowedSender> allowedSender) {
     this.allowedSender = allowedSender;
   }
 
+  @JsonProperty(JSON_PROPERTY_ALLOWED_SENDER)
   public void setAllowedSender(@javax.annotation.Nullable AllowedSender allowedSender) {
     this.allowedSender = JsonNullable.<AllowedSender>of(allowedSender);
   }
@@ -3298,11 +3357,12 @@ public class CreateStrategyInput {
     return limitToIpAddresses;
   }
   
-  @JsonProperty(JSON_PROPERTY_LIMIT_TO_IP_ADDRESSES)
+  @JsonIgnore
   public void setLimitToIpAddresses_JsonNullable(JsonNullable<List<String>> limitToIpAddresses) {
     this.limitToIpAddresses = limitToIpAddresses;
   }
 
+  @JsonProperty(JSON_PROPERTY_LIMIT_TO_IP_ADDRESSES)
   public void setLimitToIpAddresses(@javax.annotation.Nullable List<String> limitToIpAddresses) {
     this.limitToIpAddresses = JsonNullable.<List<String>>of(limitToIpAddresses);
   }
@@ -3330,11 +3390,12 @@ public class CreateStrategyInput {
     return notificationsChoice;
   }
   
-  @JsonProperty(JSON_PROPERTY_NOTIFICATIONS_CHOICE)
+  @JsonIgnore
   public void setNotificationsChoice_JsonNullable(JsonNullable<NotificationChoice> notificationsChoice) {
     this.notificationsChoice = notificationsChoice;
   }
 
+  @JsonProperty(JSON_PROPERTY_NOTIFICATIONS_CHOICE)
   public void setNotificationsChoice(@javax.annotation.Nullable NotificationChoice notificationsChoice) {
     this.notificationsChoice = JsonNullable.<NotificationChoice>of(notificationsChoice);
   }
@@ -3374,11 +3435,12 @@ public class CreateStrategyInput {
     return emailsToNotify;
   }
   
-  @JsonProperty(JSON_PROPERTY_EMAILS_TO_NOTIFY)
+  @JsonIgnore
   public void setEmailsToNotify_JsonNullable(JsonNullable<List<String>> emailsToNotify) {
     this.emailsToNotify = emailsToNotify;
   }
 
+  @JsonProperty(JSON_PROPERTY_EMAILS_TO_NOTIFY)
   public void setEmailsToNotify(@javax.annotation.Nullable List<String> emailsToNotify) {
     this.emailsToNotify = JsonNullable.<List<String>>of(emailsToNotify);
   }

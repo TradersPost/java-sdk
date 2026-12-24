@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 /**
  * Options for one call, passed as the last argument of {@code execute(...)} (or of a method that has no request): they apply to
@@ -29,6 +30,10 @@ import java.util.function.Consumer;
  */
 public final class RequestOptions {
     private static final Set<String> RESERVED = Set.of("authorization", "content-type", "accept", "user-agent", "idempotency-key");
+    /** What the JDK sets itself and refuses from a caller. */
+    private static final Set<String> RESTRICTED = Set.of("connection", "content-length", "expect", "host", "upgrade");
+    /** A token of HTTP (RFC 9110): what a header can be named. */
+    private static final Pattern NAME = Pattern.compile("[!#$%&'*+.^_`|~0-9A-Za-z-]+");
 
     private final Duration timeout;
     private final String idempotencyKey;
@@ -119,7 +124,7 @@ public final class RequestOptions {
             if (timeout.isZero() || timeout.isNegative()) {
                 throw new TradersPostInvalidArgumentException("The timeout of a call must be positive.");
             }
-            this.timeout = timeout;
+            this.timeout = GuardedHttpClient.capped(timeout);
             return this;
         }
 
@@ -131,7 +136,7 @@ public final class RequestOptions {
          * @return this builder
          */
         public Builder idempotencyKey(String idempotencyKey) {
-            this.idempotencyKey = Objects.requireNonNull(idempotencyKey, "idempotencyKey");
+            this.idempotencyKey = sendable(Objects.requireNonNull(idempotencyKey, "idempotencyKey"), "The idempotencyKey");
             return this;
         }
 
@@ -142,7 +147,8 @@ public final class RequestOptions {
          * @param name the header name
          * @param value the value
          * @return this builder
-         * @throws TradersPostInvalidArgumentException for one of the five headers above
+         * @throws TradersPostInvalidArgumentException for one of the five headers above, a name that is not an HTTP token, a header the JDK sets itself
+         *     ({@code Host}, {@code Content-Length}, {@code Connection}, {@code Expect}, {@code Upgrade}), a name that starts {@code X-TradersPost-}, or a value that cannot be sent
          */
         public Builder header(String name, String value) {
             Objects.requireNonNull(name, "name");
@@ -151,12 +157,21 @@ public final class RequestOptions {
                 throw new TradersPostInvalidArgumentException("The header " + name + " is the SDK's and cannot be set per call"
                     + (name.equalsIgnoreCase("Idempotency-Key") ? ": use idempotencyKey(...)." : "."));
             }
-            this.headers.put(name, value);
+            String lower = name.toLowerCase(Locale.ROOT);
+            if (!NAME.matcher(name).matches()) {
+                throw new TradersPostInvalidArgumentException("A header name must be an HTTP token (letters, digits and -_.): nothing was sent.");
+            }
+            if (RESTRICTED.contains(lower) || lower.startsWith("x-traderspost-")) {
+                throw new TradersPostInvalidArgumentException("The header " + name + " cannot be set per call.");
+            }
+            this.headers.put(name, sendable(value, "The header " + name));
             return this;
         }
 
         /**
          * A callback that receives the status, headers and request id of the final answer, before the call returns or throws.
+         * What it throws goes on as it is. When the API had refused the call, its {@code TradersPostApiException} comes with it as suppressed; after a
+         * write it accepted, a {@code TradersPostConnectionException} with the idempotency key and the request id does.
          *
          * @param onResponse the callback
          * @return this builder
@@ -174,5 +189,16 @@ public final class RequestOptions {
         public RequestOptions build() {
             return new RequestOptions(this);
         }
+    }
+
+    /**
+     * A value of a header that can be sent, refused without showing it: a line break would add a header, and the JDK fails on other characters while it sends,
+     * which reads as an unknown outcome.
+     */
+    static String sendable(String value, String what) {
+        if (value != null && !value.chars().allMatch(c -> c >= 0x20 && c < 0x7f)) {
+            throw new TradersPostInvalidArgumentException(what + " cannot be sent in a header (printable ASCII only): nothing was sent.");
+        }
+        return value;
     }
 }

@@ -20,13 +20,13 @@ public class StrategiesRotateWebhookRequest {
     }
 
     /**
-     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours.
+     * Your own Idempotency-Key for this call. Without one the client makes a random one, which a failure then carries ({@code getIdempotencyKey()}). Send the same key again to repeat the call safely from another process: the same key and request gets the first answer back and does nothing twice. Kept for 24 hours. The answer to a repeated key leaves out the new URL, and the call throws a {@link TradersPostApiException} with the code {@code secret_not_replayed}: read the URL with {@code getWebhook}, and do not rotate again with a new key, which replaces it again.
      *
      * @param idempotencyKey the value
      * @return this request
      */
     public StrategiesRotateWebhookRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 
@@ -48,7 +48,7 @@ public class StrategiesRotateWebhookRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public WebhookUrl execute(RequestOptions options) {
-        return Errors.unwrap(Errors.call(options, () -> api.rotateStrategyWebhook(id, idempotencyKey, null)).getActualInstance(), StrategiesWebhookRotateWritten.class, StrategiesWebhookRotateWritten::getResult);
+        return Errors.secretAnswer(() -> Errors.response(options, () -> api.rotateStrategyWebhookWithHttpInfo(id, idempotencyKey, null), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesWebhookRotateWritten.class, StrategiesWebhookRotateWritten::getResult))).getBody();
     }
 
     /**
@@ -69,6 +69,6 @@ public class StrategiesRotateWebhookRequest {
      * @throws TradersPostException if the API refuses the call or cannot be reached; see its subclasses
      */
     public Response<WebhookUrl> executeWithResponse(RequestOptions options) {
-        return Errors.response(options, () -> api.rotateStrategyWebhookWithHttpInfo(id, idempotencyKey, null), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesWebhookRotateWritten.class, StrategiesWebhookRotateWritten::getResult));
+        return Errors.secretAnswer(() -> Errors.response(options, () -> api.rotateStrategyWebhookWithHttpInfo(id, idempotencyKey, null), outcome -> Errors.unwrap(outcome.getActualInstance(), StrategiesWebhookRotateWritten.class, StrategiesWebhookRotateWritten::getResult)));
     }
 }

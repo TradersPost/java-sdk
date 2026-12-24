@@ -116,7 +116,7 @@ public class TradesUnqueueOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'TradesUnqueueWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'TradesUnqueueWritten'");
             }
 
             // deserialize TradesUnqueuePreviewed
@@ -142,7 +142,7 @@ public class TradesUnqueueOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'TradesUnqueuePreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'TradesUnqueuePreviewed'");
             }
 
             if (match == 1) {

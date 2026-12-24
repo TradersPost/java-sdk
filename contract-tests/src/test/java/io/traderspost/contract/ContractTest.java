@@ -42,11 +42,13 @@ import java.util.UUID;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 /**
  * Runs the client against the mock TradersPost API (contract/server.js). Set CONTRACT_BASE_URL to its address; without
  * it the tests are skipped, so a plain local test run stays green. CI sets it and fails if it is missing.
  */
+@ResourceLock("mock-api")
 class ContractTest {
     private static final String TOKEN = "contract-test-token";
     private static final ObjectMapper MAPPER = new ObjectMapper();

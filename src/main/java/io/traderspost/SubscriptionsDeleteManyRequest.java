@@ -26,7 +26,7 @@ public class SubscriptionsDeleteManyRequest {
      * @return this request
      */
     public SubscriptionsDeleteManyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

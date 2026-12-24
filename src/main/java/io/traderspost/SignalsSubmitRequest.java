@@ -26,7 +26,7 @@ public class SignalsSubmitRequest {
      * @return this request
      */
     public SignalsSubmitRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

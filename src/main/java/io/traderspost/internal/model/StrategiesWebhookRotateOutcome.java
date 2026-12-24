@@ -116,7 +116,7 @@ public class StrategiesWebhookRotateOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'StrategiesWebhookRotateWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'StrategiesWebhookRotateWritten'");
             }
 
             // deserialize StrategiesWebhookRotatePreviewed
@@ -142,7 +142,7 @@ public class StrategiesWebhookRotateOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'StrategiesWebhookRotatePreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'StrategiesWebhookRotatePreviewed'");
             }
 
             if (match == 1) {

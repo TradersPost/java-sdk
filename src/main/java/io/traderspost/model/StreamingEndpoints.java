@@ -73,11 +73,12 @@ public class StreamingEndpoints {
     return market;
   }
   
-  @JsonProperty(JSON_PROPERTY_MARKET)
+  @JsonIgnore
   public void setMarket_JsonNullable(JsonNullable<StreamingEndpoint> market) {
     this.market = market;
   }
 
+  @JsonProperty(JSON_PROPERTY_MARKET)
   public void setMarket(@javax.annotation.Nullable StreamingEndpoint market) {
     this.market = JsonNullable.<StreamingEndpoint>of(market);
   }
@@ -105,11 +106,12 @@ public class StreamingEndpoints {
     return trading;
   }
   
-  @JsonProperty(JSON_PROPERTY_TRADING)
+  @JsonIgnore
   public void setTrading_JsonNullable(JsonNullable<StreamingEndpoint> trading) {
     this.trading = trading;
   }
 
+  @JsonProperty(JSON_PROPERTY_TRADING)
   public void setTrading(@javax.annotation.Nullable StreamingEndpoint trading) {
     this.trading = JsonNullable.<StreamingEndpoint>of(trading);
   }

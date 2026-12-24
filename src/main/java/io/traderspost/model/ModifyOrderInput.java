@@ -96,11 +96,12 @@ public class ModifyOrderInput {
     return quantity;
   }
   
-  @JsonProperty(JSON_PROPERTY_QUANTITY)
+  @JsonIgnore
   public void setQuantity_JsonNullable(JsonNullable<String> quantity) {
     this.quantity = quantity;
   }
 
+  @JsonProperty(JSON_PROPERTY_QUANTITY)
   public void setQuantity(@javax.annotation.Nullable String quantity) {
     this.quantity = JsonNullable.<String>of(quantity);
   }
@@ -129,11 +130,12 @@ public class ModifyOrderInput {
     return limitPrice;
   }
   
-  @JsonProperty(JSON_PROPERTY_LIMIT_PRICE)
+  @JsonIgnore
   public void setLimitPrice_JsonNullable(JsonNullable<String> limitPrice) {
     this.limitPrice = limitPrice;
   }
 
+  @JsonProperty(JSON_PROPERTY_LIMIT_PRICE)
   public void setLimitPrice(@javax.annotation.Nullable String limitPrice) {
     this.limitPrice = JsonNullable.<String>of(limitPrice);
   }
@@ -162,11 +164,12 @@ public class ModifyOrderInput {
     return stopPrice;
   }
   
-  @JsonProperty(JSON_PROPERTY_STOP_PRICE)
+  @JsonIgnore
   public void setStopPrice_JsonNullable(JsonNullable<String> stopPrice) {
     this.stopPrice = stopPrice;
   }
 
+  @JsonProperty(JSON_PROPERTY_STOP_PRICE)
   public void setStopPrice(@javax.annotation.Nullable String stopPrice) {
     this.stopPrice = JsonNullable.<String>of(stopPrice);
   }
@@ -195,11 +198,12 @@ public class ModifyOrderInput {
     return trailAmount;
   }
   
-  @JsonProperty(JSON_PROPERTY_TRAIL_AMOUNT)
+  @JsonIgnore
   public void setTrailAmount_JsonNullable(JsonNullable<String> trailAmount) {
     this.trailAmount = trailAmount;
   }
 
+  @JsonProperty(JSON_PROPERTY_TRAIL_AMOUNT)
   public void setTrailAmount(@javax.annotation.Nullable String trailAmount) {
     this.trailAmount = JsonNullable.<String>of(trailAmount);
   }
@@ -228,11 +232,12 @@ public class ModifyOrderInput {
     return trailPercent;
   }
   
-  @JsonProperty(JSON_PROPERTY_TRAIL_PERCENT)
+  @JsonIgnore
   public void setTrailPercent_JsonNullable(JsonNullable<String> trailPercent) {
     this.trailPercent = trailPercent;
   }
 
+  @JsonProperty(JSON_PROPERTY_TRAIL_PERCENT)
   public void setTrailPercent(@javax.annotation.Nullable String trailPercent) {
     this.trailPercent = JsonNullable.<String>of(trailPercent);
   }
@@ -284,11 +289,12 @@ public class ModifyOrderInput {
     return mode;
   }
   
-  @JsonProperty(JSON_PROPERTY_MODE)
+  @JsonIgnore
   public void setMode_JsonNullable(JsonNullable<TradingMode> mode) {
     this.mode = mode;
   }
 
+  @JsonProperty(JSON_PROPERTY_MODE)
   public void setMode(@javax.annotation.Nullable TradingMode mode) {
     this.mode = JsonNullable.<TradingMode>of(mode);
   }

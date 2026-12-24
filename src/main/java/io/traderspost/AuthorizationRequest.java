@@ -1,5 +1,7 @@
 package io.traderspost;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 /**
  * The sign-in page to send the person to, and what to keep until they come back. Keep {@link #getCodeVerifier()} and
  * {@link #getState()} where the redirect can find them (a session on the server, never the browser's address).
@@ -25,7 +27,8 @@ public final class AuthorizationRequest {
         return state;
     }
 
-    /** @return the secret half of the PKCE pair; {@link OAuth#exchange} sends it */
+    /** @return the secret half of the PKCE pair; {@link OAuth#exchange} sends it. It is left out of JSON of this object: keep it on its own */
+    @JsonIgnore
     public String getCodeVerifier() {
         return codeVerifier;
     }

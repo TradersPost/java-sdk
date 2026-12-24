@@ -26,7 +26,7 @@ public class TradesRejectRequest {
      * @return this request
      */
     public TradesRejectRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

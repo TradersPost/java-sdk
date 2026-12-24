@@ -10,8 +10,8 @@ public enum Overflow {
      */
     BLOCK,
     /**
-     * Keep reading and drop the oldest event that is waiting. Nothing backs up, and {@link StreamSession#getDroppedEvents()} counts
-     * what was dropped. A dropped order or position event is a gap: the next snapshot (or a {@code resync}) repairs it.
+     * Keep reading and drop the oldest quote that is waiting; {@link StreamSession#getDroppedEvents()} counts what was dropped.
+     * Nothing else is ever dropped: with no quote waiting the socket is not read until there is room, as with {@link #BLOCK}.
      */
     DROP_OLDEST
 }

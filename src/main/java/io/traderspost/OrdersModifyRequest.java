@@ -29,7 +29,7 @@ public class OrdersModifyRequest {
      * @return this request
      */
     public OrdersModifyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

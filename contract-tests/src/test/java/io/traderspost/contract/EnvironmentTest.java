@@ -12,11 +12,14 @@ import io.traderspost.model.StreamingSession;
 import io.traderspost.stream.StreamSession;
 import io.traderspost.stream.StreamSubscription;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 /**
  * The other environments (development, staging): only on request. The test run sets {@code TRADERSPOST_BASE_URL} and
  * {@code TRADERSPOST_GATEWAY_URL} on purpose: the plain builder ignores them and {@code fromEnvironment()} honours them.
  */
+@ResourceLock(value = "stream-threads", mode = ResourceAccessMode.READ)
 class EnvironmentTest {
     private static String session() throws Exception {
         return new ObjectMapper().findAndRegisterModules().writeValueAsString(new StreamingSession().subprotocol("traderspost.v1").endpoints(new StreamingEndpoints()

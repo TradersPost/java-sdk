@@ -90,11 +90,12 @@ public class StopLossLegInput {
     return type;
   }
   
-  @JsonProperty(JSON_PROPERTY_TYPE)
+  @JsonIgnore
   public void setType_JsonNullable(JsonNullable<StopLossOrderType> type) {
     this.type = type;
   }
 
+  @JsonProperty(JSON_PROPERTY_TYPE)
   public void setType(@javax.annotation.Nullable StopLossOrderType type) {
     this.type = JsonNullable.<StopLossOrderType>of(type);
   }
@@ -123,11 +124,12 @@ public class StopLossLegInput {
     return stopPrice;
   }
   
-  @JsonProperty(JSON_PROPERTY_STOP_PRICE)
+  @JsonIgnore
   public void setStopPrice_JsonNullable(JsonNullable<String> stopPrice) {
     this.stopPrice = stopPrice;
   }
 
+  @JsonProperty(JSON_PROPERTY_STOP_PRICE)
   public void setStopPrice(@javax.annotation.Nullable String stopPrice) {
     this.stopPrice = JsonNullable.<String>of(stopPrice);
   }
@@ -156,11 +158,12 @@ public class StopLossLegInput {
     return limitPrice;
   }
   
-  @JsonProperty(JSON_PROPERTY_LIMIT_PRICE)
+  @JsonIgnore
   public void setLimitPrice_JsonNullable(JsonNullable<String> limitPrice) {
     this.limitPrice = limitPrice;
   }
 
+  @JsonProperty(JSON_PROPERTY_LIMIT_PRICE)
   public void setLimitPrice(@javax.annotation.Nullable String limitPrice) {
     this.limitPrice = JsonNullable.<String>of(limitPrice);
   }
@@ -188,11 +191,12 @@ public class StopLossLegInput {
     return trailType;
   }
   
-  @JsonProperty(JSON_PROPERTY_TRAIL_TYPE)
+  @JsonIgnore
   public void setTrailType_JsonNullable(JsonNullable<AmountOrPercent> trailType) {
     this.trailType = trailType;
   }
 
+  @JsonProperty(JSON_PROPERTY_TRAIL_TYPE)
   public void setTrailType(@javax.annotation.Nullable AmountOrPercent trailType) {
     this.trailType = JsonNullable.<AmountOrPercent>of(trailType);
   }
@@ -221,11 +225,12 @@ public class StopLossLegInput {
     return trailAmount;
   }
   
-  @JsonProperty(JSON_PROPERTY_TRAIL_AMOUNT)
+  @JsonIgnore
   public void setTrailAmount_JsonNullable(JsonNullable<String> trailAmount) {
     this.trailAmount = trailAmount;
   }
 
+  @JsonProperty(JSON_PROPERTY_TRAIL_AMOUNT)
   public void setTrailAmount(@javax.annotation.Nullable String trailAmount) {
     this.trailAmount = JsonNullable.<String>of(trailAmount);
   }
@@ -254,11 +259,12 @@ public class StopLossLegInput {
     return trailPercent;
   }
   
-  @JsonProperty(JSON_PROPERTY_TRAIL_PERCENT)
+  @JsonIgnore
   public void setTrailPercent_JsonNullable(JsonNullable<String> trailPercent) {
     this.trailPercent = trailPercent;
   }
 
+  @JsonProperty(JSON_PROPERTY_TRAIL_PERCENT)
   public void setTrailPercent(@javax.annotation.Nullable String trailPercent) {
     this.trailPercent = JsonNullable.<String>of(trailPercent);
   }

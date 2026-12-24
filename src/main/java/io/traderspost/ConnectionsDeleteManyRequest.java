@@ -26,7 +26,7 @@ public class ConnectionsDeleteManyRequest {
      * @return this request
      */
     public ConnectionsDeleteManyRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

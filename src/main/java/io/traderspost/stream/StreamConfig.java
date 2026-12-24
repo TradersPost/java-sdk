@@ -1,5 +1,6 @@
 package io.traderspost.stream;
 
+import io.traderspost.model.StreamingEndpoint;
 import io.traderspost.model.StreamingSession;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -26,12 +27,42 @@ final class StreamConfig {
     Duration jitter = Duration.ofSeconds(1);
     Duration stableAfter = Duration.ofSeconds(30);
     Duration connectTimeout = Duration.ofSeconds(10);
-    Duration closeTimeout = Duration.ofSeconds(5);
+    // The most a close waits for the gateway before it drops the socket.
+    Duration closeTimeout = Duration.ofSeconds(1);
     /** Scheme, host, port and path (the prefix of every stream path, no trailing slash) of the gateway to connect to instead of the session's own, or null. Validated by the builder. */
     URI gateway;
     boolean reconnectWhenReplaced;
     int queueCapacity = 1000;
     Overflow overflow = Overflow.BLOCK;
+
+    /** The settings as they are now, for one stream: what the builder is told later is not the stream's. */
+    StreamConfig copy() {
+        StreamConfig copy = new StreamConfig();
+        copy.sessions = sessions;
+        copy.connector = connector;
+        copy.clock = clock;
+        copy.random = random;
+        copy.pingEvery = pingEvery;
+        copy.silenceLimit = silenceLimit;
+        copy.renewLead = renewLead;
+        copy.backoffBase = backoffBase;
+        copy.backoffMax = backoffMax;
+        copy.jitter = jitter;
+        copy.stableAfter = stableAfter;
+        copy.connectTimeout = connectTimeout;
+        copy.closeTimeout = closeTimeout;
+        copy.gateway = gateway;
+        copy.reconnectWhenReplaced = reconnectWhenReplaced;
+        copy.queueCapacity = queueCapacity;
+        copy.overflow = overflow;
+        return copy;
+    }
+
+    /** The longest time taken from a caller: a longer one (an "infinite" one) is cut to this, so no sum of times overflows. */
+    static Duration capped(Duration time) {
+        Duration longest = Duration.ofDays(365);
+        return time.compareTo(longest) > 0 ? longest : time;
+    }
 
     /** No reconnect, whatever the server or the settings say, comes sooner than this after the last: there is no tight loop. */
     static final Duration MINIMUM_WAIT = Duration.ofSeconds(1);
@@ -70,8 +101,16 @@ final class StreamConfig {
         }
     }
 
+    /** The session's address and ticket for an endpoint, or null when it has none. */
+    static StreamingEndpoint endpoint(StreamingSession session, StreamEndpoint who) {
+        if (session.getEndpoints() == null) {
+            return null;
+        }
+        return who == StreamEndpoint.MARKET ? session.getEndpoints().getMarket() : session.getEndpoints().getTrading();
+    }
+
     private boolean usable(StreamingSession session, StreamEndpoint who) {
-        io.traderspost.model.StreamingEndpoint ticket = who == StreamEndpoint.MARKET ? session.getEndpoints().getMarket() : session.getEndpoints().getTrading();
+        StreamingEndpoint ticket = endpoint(session, who);
         OffsetDateTime expires = ticket == null ? null : ticket.getExpiresAt();
         return expires != null && expires.toInstant().isAfter(clock.now().plus(TICKET_MARGIN));
     }
@@ -97,22 +136,23 @@ final class StreamConfig {
         try {
             parsed = new URI(trimmed);
         } catch (URISyntaxException invalid) {
-            throw invalidGateway(trimmed);
+            throw invalidGateway();
         }
         String scheme = parsed.getScheme() == null ? "" : parsed.getScheme().toLowerCase(java.util.Locale.ROOT);
         if (!(scheme.equals("ws") || scheme.equals("wss") || scheme.equals("http") || scheme.equals("https")) || parsed.getHost() == null
             || parsed.getRawQuery() != null || parsed.getRawFragment() != null || parsed.getRawUserInfo() != null) {
-            throw invalidGateway(trimmed);
+            throw invalidGateway();
         }
         try {
             String path = parsed.getPath() == null ? "" : parsed.getPath().replaceAll("/+$", "");
             return new URI(scheme, null, parsed.getHost(), parsed.getPort(), path.isEmpty() ? null : path, null, null);
         } catch (URISyntaxException invalid) {
-            throw invalidGateway(trimmed);
+            throw invalidGateway();
         }
     }
 
-    private static io.traderspost.TradersPostConfigurationException invalidGateway(String text) {
-        return new io.traderspost.TradersPostConfigurationException("The gateway URL \"" + text + "\" is not a ws, wss, http or https address with a host (and no query, fragment or credentials).");
+    /** The address is not shown: it may carry credentials. */
+    private static io.traderspost.TradersPostConfigurationException invalidGateway() {
+        return new io.traderspost.TradersPostConfigurationException("The gateway URL is not a ws, wss, http or https address with a host (and no query, fragment or credentials).");
     }
 }

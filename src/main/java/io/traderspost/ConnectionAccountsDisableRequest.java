@@ -27,7 +27,7 @@ public class ConnectionAccountsDisableRequest {
      * @return this request
      */
     public ConnectionAccountsDisableRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

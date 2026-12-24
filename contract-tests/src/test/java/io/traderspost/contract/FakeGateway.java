@@ -60,6 +60,24 @@ public final class FakeGateway implements Closeable {
             out.write(0x80); out.write(all.length - cut); out.write(all, cut, all.length - cut);
             out.flush();
         }
+        /** The first frame of a text message that is never finished. */
+        public synchronized void sendFirstFragment(String t) throws IOException {
+            byte[] part = t.getBytes(StandardCharsets.UTF_8);
+            out.write(0x01); out.write(part.length); out.write(part);
+            out.flush();
+        }
+        /** One text message in frames of at most 65535 bytes, which is how a message larger than one frame of this server arrives. */
+        public synchronized void sendInFrames(String t) throws IOException {
+            byte[] all = t.getBytes(StandardCharsets.UTF_8);
+            for (int at = 0; at < all.length; at += 0xffff) {
+                int length = Math.min(0xffff, all.length - at);
+                out.write((at == 0 ? 0x1 : 0x0) | (at + length == all.length ? 0x80 : 0));
+                if (length < 126) out.write(length);
+                else { out.write(126); out.write(length >> 8); out.write(length); }
+                out.write(all, at, length);
+            }
+            out.flush();
+        }
         /** The connection vanishes at once: the FIN goes out now, even while this server's own thread is blocked reading the socket (close() alone leaves the socket open until that read returns). */
         public void drop() throws IOException { try { s.shutdownOutput(); } finally { s.close(); } }
         public synchronized void close(int code, String reason) throws IOException {

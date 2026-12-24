@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.traderspost.TradersPostClient;
 import io.traderspost.TradersPostAuthenticationException;
 import io.traderspost.TradersPostConfigurationException;
 import io.traderspost.TradersPostException;
@@ -20,6 +21,7 @@ import io.traderspost.model.StreamingSession;
 import io.traderspost.stream.Overflow;
 import io.traderspost.stream.PositionChange;
 import io.traderspost.stream.StreamBuilder;
+import io.traderspost.stream.StreamClock;
 import io.traderspost.stream.StreamConnectException;
 import io.traderspost.stream.StreamEndpoint;
 import io.traderspost.stream.StreamEvent;
@@ -28,6 +30,9 @@ import io.traderspost.stream.StreamSession;
 import io.traderspost.stream.StreamState;
 import io.traderspost.stream.StreamSubscription;
 import java.time.Duration;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -36,11 +41,14 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Flow;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 /** The stream against a gateway that lives in memory and a clock that moves when the test says: no network, no real waiting. */
+@ResourceLock("stream-threads")
 class StreamingTest {
     private static final String PONG = "{\"type\":\"pong\",\"id\":\"p\"}";
     private static final String QUOTE = "{\"type\":\"quote\",\"subscriptions\":[\"sub_1\"],\"source\":{\"connection_account_id\":\"acc\",\"mode\":\"paper\",\"broker_slug\":\"alpaca\",\"platform_broker_slug\":\"alpaca\"},"
@@ -130,6 +138,69 @@ class StreamingTest {
     }
 
     @Test
+    void aSessionWithoutItsEndpointIsRaisedAndNeverEndsTheStreamQuietly() throws Exception {
+        StreamSession stream = start(new StreamBuilder(() -> new StreamingSession().endpoints(new StreamingEndpoints()), null).connector(connector).clock(clock).quotes("AAPL"));
+
+        assertNull(await(stream, StreamEvent.Ended.class).getCause().getCause());
+        TradersPostStreamException raised = assertThrows(TradersPostStreamException.class, () -> stream.next());
+        assertTrue(raised.getMessage().startsWith("The session has no market endpoint"), raised.getMessage());
+    }
+
+    @Test
+    void aSessionThatNamesNoSubprotocolOffersTheOneOfTheProtocol() throws Exception {
+        StreamingEndpoints endpoints = new StreamingEndpoints().market(new StreamingEndpoint().url("wss://stream.test/stream/market").ticket("market-ticket"));
+        start(new StreamBuilder(() -> new StreamingSession().endpoints(endpoints), null).connector(connector).clock(clock).quotes("AAPL"));
+
+        assertEquals("traderspost.v1", connector.awaitConnection(0).subprotocol);
+    }
+
+    @Test
+    void aFailureNothingExpectedOnAStreamThreadIsRaisedAndNeverEndsTheStreamQuietly() throws Exception {
+        IllegalStateException broken = new IllegalStateException("a connector that breaks");
+        StreamSession stream = start(builder().clock(new io.traderspost.stream.StreamClock() {
+            @Override
+            public java.time.Instant now() {
+                return clock.now();
+            }
+
+            @Override
+            public <T> T poll(java.util.concurrent.BlockingQueue<T> queue, Duration max) {
+                throw broken;
+            }
+        }).quotes("AAPL"));
+
+        TradersPostStreamException raised = assertThrows(TradersPostStreamException.class, () -> {
+            while (stream.next() != null) {
+                // the events before the failure
+            }
+        });
+        assertSame(broken, raised.getCause());
+    }
+
+    @Test
+    void anErrorOnAStreamThreadIsRaisedAndNeverEndsTheStreamQuietly() throws Exception {
+        NoClassDefFoundError broken = new NoClassDefFoundError("a class that is not there");
+        connector.onConnect = conn -> {
+            throw broken;
+        };
+        StreamSession stream = start(builder().quotes("AAPL"));
+
+        TradersPostStreamException raised = assertThrows(TradersPostStreamException.class, () -> {
+            while (stream.next() != null) {
+                // the events before the failure
+            }
+        });
+        assertSame(broken, raised.getCause());
+    }
+
+    @Test
+    void theLargestQueueCapacityOpensTheStream() throws Exception {
+        StreamSession stream = start(builder().queueCapacity(Integer.MAX_VALUE).quotes("AAPL"));
+
+        await(stream, StreamEvent.Hello.class);
+    }
+
+    @Test
     void connectsWithTheSubprotocolAndTheTicketOfItsEndpointAndSubscribesAfterHello() throws Exception {
         StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL", "MSFT").minIntervalMs(250)));
 
@@ -146,6 +217,66 @@ class StreamingTest {
         String subscribe = socket.sent.get(0);
         assertTrue(subscribe.contains("\"channels\":[\"quotes\"]") && subscribe.contains("\"symbols\":[\"AAPL\",\"MSFT\"]") && subscribe.contains("\"min_interval_ms\":250"), subscribe);
         assertEquals(1, connector.connections.size(), "only the market endpoint was asked for");
+    }
+
+    @Test
+    void narrowingToAnEmptyListIsRefusedAndNeverReadAsEverything() {
+        String[] none = new String[0];
+        assertThrows(io.traderspost.TradersPostInvalidArgumentException.class, () -> StreamSubscription.orders().accounts(none));
+        assertThrows(io.traderspost.TradersPostInvalidArgumentException.class, () -> StreamSubscription.orders().assetClasses(none));
+        assertThrows(io.traderspost.TradersPostInvalidArgumentException.class, () -> StreamSubscription.orders().events(none));
+        assertThrows(io.traderspost.TradersPostInvalidArgumentException.class, () -> StreamSubscription.quotes("AAPL").sources(none));
+    }
+
+    @Test
+    void anExpiryThatIsNotInTheFutureSchedulesNoRenewal() throws Exception {
+        for (Duration lasts : new Duration[] {Duration.ZERO, Duration.ofMinutes(-5)}) {
+            connector.hello = hello(lasts);
+            asked.set(0);
+            int connection = connector.connections.size();
+            StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+            FakeStreamConnector.Conn socket = connector.awaitConnection(connection);
+            await(stream, StreamEvent.Hello.class);
+
+            elapse(socket, Duration.ofMinutes(2));
+
+            assertEquals(0, socket.count("\"reauthorize\""), "hello " + lasts);
+            assertEquals(1, asked.get(), "no session request but the first, hello " + lasts);
+            stream.close();
+        }
+    }
+
+    @Test
+    void quotesWithNoSymbolsAreRefused() {
+        assertThrows(io.traderspost.TradersPostInvalidArgumentException.class, () -> StreamSubscription.quotes());
+        assertThrows(io.traderspost.TradersPostInvalidArgumentException.class, () -> StreamSubscription.quotes(java.util.Collections.<String>emptyList()));
+    }
+
+    @Test
+    void dropOldestMakesRoomByDroppingQuotesAndNeverAnOrder() throws Exception {
+        String order = "{\"type\":\"order\",\"ts\":\"2026-01-02T15:04:07Z\",\"subscriptions\":[\"sub_1\"],\"connection_account_id\":\"acc\",\"mode\":\"live\",\"broker_slug\":\"tradier\",\"platform_broker_slug\":\"tradier\","
+            + "\"stream\":\"orders\",\"seq\":7,\"event\":\"filled\",\"data\":{\"id\":\"o1\",\"symbol\":\"AAPL\",\"quantity\":\"10\",\"status\":\"filled\"}}";
+        StreamSession stream = start(builder().queueCapacity(2).overflow(Overflow.DROP_OLDEST).subscribe(StreamSubscription.quotes("AAPL")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        socket.server(order);
+        for (int i = 0; i < 5; i++) {
+            socket.server(QUOTE.replace("191.68", "19" + i));
+        }
+        until(() -> stream.getDroppedEvents() >= 4);
+
+        assertEquals("o1", await(stream, StreamEvent.OrderUpdate.class).getOrder().getId());
+        assertEquals("194", await(stream, StreamEvent.QuoteUpdate.class).getQuote().getBid());
+
+        // Nothing but orders is waiting: there is no quote to drop, so the next event waits for room.
+        long dropped = stream.getDroppedEvents();
+        socket.server(order);
+        socket.server(order);
+        socket.server(order.replace("o1", "o3"));
+        assertEquals("o1", await(stream, StreamEvent.OrderUpdate.class).getOrder().getId());
+        assertEquals("o1", await(stream, StreamEvent.OrderUpdate.class).getOrder().getId());
+        assertEquals("o3", await(stream, StreamEvent.OrderUpdate.class).getOrder().getId());
+        assertEquals(dropped, stream.getDroppedEvents());
     }
 
     @Test
@@ -259,6 +390,120 @@ class StreamingTest {
     }
 
     @Test
+    @Timeout(value = 60, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void subscribingLaterToAnEndpointTheSessionLacksEndsThatEndpointOnly() throws Exception {
+        tradingEndpoint = false;
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        FakeStreamConnector.Conn market = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+
+        stream.subscribe(StreamSubscription.ordersAndPositions());
+
+        StreamEvent.Ended ended = await(stream, StreamEvent.Ended.class);
+        assertEquals(StreamEndpoint.TRADING, ended.getEndpoint());
+        assertTrue(ended.getCause() instanceof TradersPostStreamException, ended.getReason());
+        assertEquals(1, stream.getSubscriptions().size());
+        market.server(QUOTE);
+        await(stream, StreamEvent.QuoteUpdate.class);
+        assertFalse(stream.isOver());
+    }
+
+    @Test
+    void aSubscriptionThatWasUnsubscribedIsNeverListedWhileTheStreamThreadTakesItOut() throws Exception {
+        List<StreamSubscription> many = new ArrayList<>();
+        StreamBuilder builder = builder();
+        for (int i = 0; i < 2000; i++) {
+            many.add(StreamSubscription.quotes("S" + i));
+            builder.subscribe(many.get(i));
+        }
+        StreamSession stream = start(builder);
+        await(stream, StreamEvent.Hello.class);
+
+        int listed = 0;
+        for (StreamSubscription leaver : many) {
+            assertTrue(stream.unsubscribe(leaver));
+            // The thread of the stream is taking it out of its lists meanwhile: it is gone for every reader all along.
+            for (int look = 0; look < 3; look++) {
+                if (stream.getSubscriptions().contains(leaver)) {
+                    listed++;
+                }
+            }
+        }
+
+        assertEquals(0, listed);
+    }
+
+    @Test
+    @Timeout(value = 60, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void anAddedEndpointTheSessionLacksEndsTheStreamWhenNothingElseIsSubscribed() throws Exception {
+        tradingEndpoint = false;
+        StreamSubscription quotes = StreamSubscription.quotes("AAPL");
+        StreamSession stream = start(builder().subscribe(quotes));
+        await(stream, StreamEvent.Hello.class);
+        stream.unsubscribe(quotes);
+
+        stream.subscribe(StreamSubscription.ordersAndPositions());
+
+        StreamEvent.Ended ended = await(stream, StreamEvent.Ended.class);
+        assertSame(ended.getCause(), raised(stream));
+    }
+
+    @Test
+    @Timeout(value = 60, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void aSubscribeWhileARefusalClosesTheSocketIsRefusedNotAcceptedAndLost() throws Exception {
+        StreamSession stream = start(builder().subscribe(StreamSubscription.ordersAndPositions()));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        socket.answerClose = false;
+        until(() -> socket.count("\"subscribe\"") == 1);
+        String id = socket.sent.get(0).replaceAll(".*\"id\":\"([^\"]+)\".*", "$1");
+        socket.server("{\"type\":\"error\",\"id\":\"" + id + "\",\"code\":\"insufficient_scope\",\"message\":\"no\"}");
+        until(() -> socket.closeCode == 1000);
+
+        assertThrows(IllegalStateException.class, () -> stream.subscribe(StreamSubscription.ordersAndPositions()));
+
+        socket.serverClose(1000, "");
+    }
+
+    @Test
+    @Timeout(value = 60, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void aSubscribeAfterAFatalCloseIsRefusedWhileItsEndIsStillBeingDelivered() throws Exception {
+        for (int code : new int[] {4400, 4403, 4409}) {
+            FakeStreamConnector fresh = new FakeStreamConnector();
+            fresh.hello = hello(Duration.ofMinutes(15));
+            // Nothing is read, so the Hello fills the queue and the Ended of the close waits behind it.
+            StreamSession stream = start(builder().connector(fresh).queueCapacity(1).subscribe(StreamSubscription.quotes("AAPL")));
+            FakeStreamConnector.Conn socket = fresh.awaitConnection(0);
+            until(() -> socket.count("\"subscribe\"") == 1);
+
+            socket.serverClose(code, "");
+
+            until(() -> {
+                try {
+                    stream.subscribe(StreamSubscription.quotes("MSFT"));
+                    return false;
+                } catch (IllegalStateException refused) {
+                    return true;
+                }
+            });
+        }
+    }
+
+    @Test
+    @Timeout(value = 60, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void aTokenProviderThatFailsForAnEndpointThatJoinsAConnectedStreamIsRetried() throws Exception {
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        await(stream, StreamEvent.Hello.class);
+        sessionFailure = io.traderspost.TestExceptions.configuration();
+
+        stream.subscribe(StreamSubscription.ordersAndPositions());
+
+        assertEquals(StreamEndpoint.TRADING, await(stream, StreamEvent.Reconnecting.class).getEndpoint());
+        sessionFailure = null;
+        clock.advance(Duration.ofMinutes(1));
+        assertTrue(connector.awaitConnection(1).ticket.startsWith("trading"));
+    }
+
+    @Test
     void aQuoteIsTypedAndANullMarkStaysNull() throws Exception {
         StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
         connector.awaitConnection(0).server(QUOTE);
@@ -321,6 +566,32 @@ class StreamingTest {
         assertEquals("market-ticket-2", again.ticket, "a ticket works once: every connection opens a new session");
         await(stream, StreamEvent.Hello.class);
         until(() -> again.count("\"op\":\"subscribe\"") == 1);
+    }
+
+    @Test
+    void aSubscriptionTheGatewayEndsIsNotKeptNorSubscribedAgain() throws Exception {
+        StreamSubscription apple = StreamSubscription.quotes("AAPL");
+        StreamSession stream = start(builder().subscribe(apple).subscribe(StreamSubscription.quotes("MSFT")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        until(() -> socket.count("\"op\":\"subscribe\"") == 2);
+        for (int i = 1; i <= 2; i++) {
+            socket.server("{\"type\":\"subscribed\",\"id\":\"s" + i + "\",\"subscription_id\":\"sub_" + i + "\",\"channels\":[\"quotes\"],\"accounts\":[],\"sources\":[],\"ts\":\"2026-01-02T15:04:07Z\"}");
+        }
+        socket.server("{\"type\":\"unsubscribed\",\"subscription_id\":\"sub_1\",\"ts\":\"2026-01-02T15:05:00Z\"}");
+        await(stream, StreamEvent.Acknowledgement.class);
+        await(stream, StreamEvent.Acknowledgement.class);
+        await(stream, StreamEvent.Acknowledgement.class);
+
+        assertEquals(1, stream.getSubscriptions().size(), "the ended one is not held");
+        assertFalse(stream.unsubscribe(apple));
+        socket.serverClose(1006, "gone");
+        await(stream, StreamEvent.Reconnecting.class);
+        clock.advance(Duration.ofSeconds(2));
+        FakeStreamConnector.Conn again = connector.awaitConnection(1);
+        await(stream, StreamEvent.Hello.class);
+        until(() -> again.count("\"op\":\"subscribe\"") == 1);
+        assertEquals(1, again.count("MSFT"));
     }
 
     @Test
@@ -407,9 +678,23 @@ class StreamingTest {
     }
 
     @Test
-    void anIdleCloseEndsTheEndpointWithoutReconnectingOrThrowing() throws Exception {
+    void anIdleCloseReconnectsWhileASubscriptionIsHeld() throws Exception {
         StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
         connector.awaitConnection(0).serverClose(4410, "x");
+
+        assertEquals(4410, await(stream, StreamEvent.Reconnecting.class).getCode());
+        clock.advance(Duration.ofSeconds(5));
+        connector.awaitConnection(1);
+    }
+
+    @Test
+    void anIdleCloseWithNothingSubscribedEndsTheEndpointWithoutReconnectingOrThrowing() throws Exception {
+        StreamSubscription quotes = StreamSubscription.quotes("AAPL");
+        StreamSession stream = start(builder().subscribe(quotes));
+        FakeStreamConnector.Conn conn = connector.awaitConnection(0);
+        assertTrue(stream.unsubscribe(quotes));
+        clock.settle();
+        conn.serverClose(4410, "x");
 
         StreamEvent.Ended ended = await(stream, StreamEvent.Ended.class);
 
@@ -418,6 +703,40 @@ class StreamingTest {
         assertNull(stream.next(), "the iteration ends when every endpoint ended");
         clock.settle();
         assertEquals(1, connector.connections.size(), "no reconnect");
+        assertThrows(IllegalStateException.class, () -> stream.subscribe(StreamSubscription.quotes("MSFT")));
+    }
+
+    @Test
+    void aSubscriptionAfterItsEndpointEndedAsIdleOpensItAgain() throws Exception {
+        StreamSubscription quotes = StreamSubscription.quotes("AAPL");
+        StreamSession stream = start(builder().subscribe(quotes).subscribe(StreamSubscription.ordersAndPositions()));
+        connector.awaitConnection(1);
+        clock.settle();
+        FakeStreamConnector.Conn market = connector.connections.stream().filter(c -> c.ticket.startsWith("market")).findFirst().orElseThrow();
+        assertTrue(stream.unsubscribe(quotes));
+        clock.settle();
+        market.serverClose(4410, "x");
+        assertEquals(StreamEndpoint.MARKET, await(stream, StreamEvent.Ended.class).getEndpoint());
+
+        stream.subscribe(StreamSubscription.quotes("MSFT"));
+
+        FakeStreamConnector.Conn again = connector.awaitConnection(2);
+        clock.settle();
+        assertTrue(again.ticket.startsWith("market"));
+        assertEquals(1, again.count("MSFT"));
+    }
+
+    @Test
+    void timesTooLongToAddDoNotOverflow() throws Exception {
+        Duration forever = java.time.temporal.ChronoUnit.FOREVER.getDuration();
+        StreamSession stream = start(builder().heartbeat(forever, forever).renewLead(forever).backoff(forever, forever, forever).subscribe(StreamSubscription.quotes("AAPL")));
+        connector.awaitConnection(0);
+        clock.settle();
+        stream.close();
+
+        while (stream.poll(forever) != null) {
+            // What was queued before the close; the wait itself must not overflow.
+        }
     }
 
     @Test
@@ -708,6 +1027,45 @@ class StreamingTest {
         });
         socket.server(QUOTE);
         until(() -> received.stream().anyMatch(e -> e instanceof StreamEvent.QuoteUpdate));
+    }
+
+    @Test
+    void aPublisherSubscribedLaterStillGetsWhatWasQueued() throws Exception {
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        socket.server(QUOTE);
+        // The Hello and the quote are read; only then is the thread sure to be on its clock, for settle to wait for.
+        until(() -> socket.requests.get() == 2);
+        clock.settle();
+        stream.close();
+        Flow.Publisher<StreamEvent> publisher = stream.publisher();
+        until(() -> Thread.getAllStackTraces().keySet().stream().noneMatch(t -> t.getName().equals("traderspost-stream-publisher") && t.isAlive()));
+        List<StreamEvent> received = new CopyOnWriteArrayList<>();
+        AtomicInteger completed = new AtomicInteger();
+        publisher.subscribe(new Flow.Subscriber<StreamEvent>() {
+            @Override
+            public void onSubscribe(Flow.Subscription subscription) {
+                subscription.request(Long.MAX_VALUE);
+            }
+
+            @Override
+            public void onNext(StreamEvent item) {
+                received.add(item);
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+            }
+
+            @Override
+            public void onComplete() {
+                completed.incrementAndGet();
+            }
+        });
+
+        until(() -> completed.get() == 1);
+        assertTrue(received.stream().anyMatch(e -> e instanceof StreamEvent.Hello), received.toString());
+        assertTrue(received.stream().anyMatch(e -> e instanceof StreamEvent.QuoteUpdate), received.toString());
     }
 
     @Test
@@ -1050,7 +1408,7 @@ class StreamingTest {
         socket.server("{\"type\":\"goodbye\",\"reason\":\"going_away\",\"reconnect_after_ms\":0}");
         socket.serverClose(4503, "going away");
 
-        assertEquals(Duration.ofSeconds(1), await(stream, StreamEvent.Reconnecting.class).getDelay());
+        assertEquals(Duration.ofSeconds(2), await(stream, StreamEvent.Reconnecting.class).getDelay(), "a goodbye of 0 leaves the back-off of the second attempt");
     }
 
     @Test
@@ -1062,6 +1420,41 @@ class StreamingTest {
             assertEquals(Duration.ofSeconds(1L << round), reconnecting.getDelay(), "attempt " + (round + 1) + ": a clean or quick close still backs off, growing");
             clock.advance(reconnecting.getDelay());
         }
+    }
+
+    @Test
+    void aShortGoodbyeDoesNotShortenTheBackOff() throws Exception {
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        for (int round = 0; round < 3; round++) {
+            FakeStreamConnector.Conn socket = connector.awaitConnection(round);
+            socket.server("{\"type\":\"goodbye\",\"reason\":\"going_away\",\"reconnect_after_ms\":1}");
+            socket.serverClose(4503, "going away");
+            StreamEvent.Reconnecting reconnecting = await(stream, StreamEvent.Reconnecting.class);
+            assertEquals(Duration.ofSeconds(1L << round), reconnecting.getDelay(), "attempt " + (round + 1));
+            clock.advance(reconnecting.getDelay());
+        }
+    }
+
+    @Test
+    void ordersAreNarrowedByAssetClassAndEvent() throws Exception {
+        start(builder().subscribe(StreamSubscription.orders().assetClasses("option", "us_equity").events("filled")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        until(() -> socket.count("\"op\":\"subscribe\"") == 1);
+
+        String sent = socket.sent.get(0);
+        assertTrue(sent.contains("\"asset_classes\":[\"option\",\"us_equity\"]"), sent);
+        assertTrue(sent.contains("\"events\":[\"filled\"]"), sent);
+    }
+
+    @Test
+    void closingTheClientEndsTheStreamsItOpened() throws Exception {
+        TradersPostClient client = TradersPostClient.builder().token("t").baseUrl("http://localhost").httpClient(new FakeHttpClient().answer(500, "{}")).build();
+        StreamSession stream = client.stream().connector(connector).subscribe(StreamSubscription.quotes("AAPL")).open();
+        open.add(stream);
+
+        client.close();
+
+        assertTrue(stream.isClosed());
     }
 
     @Test
@@ -1081,6 +1474,20 @@ class StreamingTest {
         StreamEvent.Reconnecting reconnecting = await(stream, StreamEvent.Reconnecting.class);
         assertEquals(1, reconnecting.getAttempt());
         assertEquals(Duration.ofSeconds(1), reconnecting.getDelay());
+    }
+
+    @Test
+    void aSocketThatStaysOpenWithoutAHelloDoesNotResetTheBackOff() throws Exception {
+        connector.onConnect = conn -> { };
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        for (int round = 0; round < 3; round++) {
+            FakeStreamConnector.Conn socket = connector.awaitConnection(round);
+            elapse(socket, Duration.ofSeconds(40));
+            socket.serverClose(1000, "bye");
+            StreamEvent.Reconnecting reconnecting = await(stream, StreamEvent.Reconnecting.class);
+            assertEquals(Duration.ofSeconds(1L << round), reconnecting.getDelay(), "attempt " + (round + 1));
+            clock.advance(reconnecting.getDelay());
+        }
     }
 
     @Test
@@ -1263,12 +1670,12 @@ class StreamingTest {
         elapse(socket, Duration.ofSeconds(20));
         until(() -> socket.count("\"op\":\"reauthorize\"") == 1);
 
-        // The answer is again shorter than the lead, and one that is already over is renewed ten seconds later, not at once.
+        // An answer that is already over schedules nothing: the gateway closes the connection, and the reconnect takes over.
         socket.server("{\"type\":\"reauthorized\",\"id\":\"r1\",\"expires_at\":\"" + clock.now().atOffset(ZoneOffset.UTC) + "\"}");
-        clock.settle();
+        await(stream, StreamEvent.Acknowledgement.class);
+        elapse(socket, Duration.ofMinutes(2));
         assertEquals(1, socket.count("\"op\":\"reauthorize\""));
-        elapse(socket, Duration.ofSeconds(10));
-        until(() -> socket.count("\"op\":\"reauthorize\"") == 2);
+        assertEquals(2, asked.get());
     }
 
     @Test
@@ -1304,4 +1711,703 @@ class StreamingTest {
 
         assertEquals("wss://stream.test/stream/market", connector.awaitConnection(0).url.toString());
     }
+
+    @Test
+    void aRefusalThatArrivesAsTheSubscriptionIsWithdrawnDoesNotEndTheStream() throws Exception {
+        StreamSubscription quotes = StreamSubscription.quotes("AAPL");
+        java.util.concurrent.atomic.AtomicReference<StreamSession> stream = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.CountDownLatch opened = new java.util.concurrent.CountDownLatch(1);
+        connector.onSend = (conn, text) -> {
+            if (text.contains("\"op\":\"subscribe\"")) {
+                try {
+                    opened.await();
+                } catch (InterruptedException interrupted) {
+                    throw new IllegalStateException(interrupted);
+                }
+                String id = text.replaceAll(".*\"id\":\"([^\"]+)\".*", "$1");
+                conn.server("{\"type\":\"error\",\"id\":\"" + id + "\",\"code\":\"forbidden\",\"message\":\"no\"}");
+                assertTrue(stream.get().unsubscribe(quotes));
+            }
+        };
+        stream.set(start(builder().subscribe(quotes)));
+        opened.countDown();
+
+        await(stream.get(), StreamEvent.ErrorMessage.class);
+        connector.connections.get(0).server(QUOTE);
+
+        await(stream.get(), StreamEvent.QuoteUpdate.class);
+    }
+
+    @Test
+    void aGoodbyeWaitIsCappedAsARetryAfterIs() throws Exception {
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        socket.server("{\"type\":\"goodbye\",\"reason\":\"going_away\",\"reconnect_after_ms\":86400000000}");
+        socket.serverClose(4503, "going away");
+
+        assertEquals(Duration.ofHours(1), await(stream, StreamEvent.Reconnecting.class).getDelay());
+    }
+
+    @Test
+    void aHeartbeatThatIsNotPositiveIsRefused() {
+        Duration second = Duration.ofSeconds(1);
+        for (Duration bad : new Duration[] {Duration.ZERO, Duration.ofSeconds(-1), null}) {
+            assertThrows(io.traderspost.TradersPostInvalidArgumentException.class, () -> builder().heartbeat(bad, second));
+            assertThrows(io.traderspost.TradersPostInvalidArgumentException.class, () -> builder().heartbeat(second, bad));
+        }
+    }
+
+    @Test
+    void closeReleasesThePublishersThreadWhenASubscriberStoppedAsking() throws Exception {
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        java.util.concurrent.atomic.AtomicReference<Flow.Subscription> demand = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.CountDownLatch completed = new java.util.concurrent.CountDownLatch(1);
+        stream.publisher().subscribe(new Flow.Subscriber<StreamEvent>() {
+            @Override
+            public void onSubscribe(Flow.Subscription subscription) {
+                demand.set(subscription);
+            }
+
+            @Override
+            public void onNext(StreamEvent item) {
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+            }
+
+            @Override
+            public void onComplete() {
+                completed.countDown();
+            }
+        });
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        for (int i = 0; i < 400; i++) {
+            socket.server(QUOTE);
+        }
+        until(() -> socket.requests.get() >= 400); // every quote was handed over, and the subscriber's buffer is full
+        Thread pump = Thread.getAllStackTraces().keySet().stream().filter(t -> t.getName().equals("traderspost-stream-publisher") && t.isAlive()).findFirst().orElseThrow();
+
+        stream.close();
+        pump.join(TimeUnit.SECONDS.toMillis(20));
+
+        assertTrue(!pump.isAlive(), "the publisher's thread is still blocked");
+        demand.get().request(Long.MAX_VALUE);
+        assertTrue(completed.await(10, TimeUnit.SECONDS), "the subscriber was not completed");
+    }
+    private static String granted(String... keys) {
+        StringBuilder accounts = new StringBuilder();
+        for (String key : keys) {
+            String[] parts = key.split(":");
+            accounts.append(accounts.length() == 0 ? "" : ",").append("{\"connection_account_id\":\"").append(parts[0]).append("\",\"mode\":\"").append(parts[1])
+                .append("\",\"broker_slug\":\"alpaca\",\"platform_broker_slug\":\"alpaca\",\"channels\":[\"orders\"]}");
+        }
+        return accounts.toString();
+    }
+
+    private String helloListing(String... keys) {
+        String hello = hello(Duration.ofMinutes(15));
+        return hello.substring(0, hello.length() - 1) + ",\"accounts\":[" + granted(keys) + "]}";
+    }
+
+    private static void revoke(FakeStreamConnector.Conn socket, String... keys) {
+        socket.server("{\"type\":\"access.changed\",\"added\":[],\"removed\":[" + granted(keys) + "],\"grant_version\":2,\"ts\":\"2026-01-02T15:05:00Z\"}");
+    }
+
+    private FakeStreamConnector.Conn reconnect(StreamSession stream, FakeStreamConnector.Conn socket, int index) throws InterruptedException {
+        socket.serverClose(1006, "gone");
+        await(stream, StreamEvent.Reconnecting.class);
+        clock.advance(Duration.ofSeconds(2));
+        FakeStreamConnector.Conn again = connector.awaitConnection(index);
+        await(stream, StreamEvent.Hello.class);
+        return again;
+    }
+
+    private static String sent(FakeStreamConnector.Conn socket, int subscribes) throws InterruptedException {
+        until(() -> socket.count("\"op\":\"subscribe\"") >= subscribes);
+        return String.join("\n", socket.sent);
+    }
+
+    /** The gateway's command limit on the test's clock: 20 at once, then 10 a second; a ping is free. */
+    private final class Limit {
+        private final Map<FakeStreamConnector.Conn, Instant> full = new ConcurrentHashMap<>();
+        final AtomicInteger refused = new AtomicInteger();
+
+        Limit() {
+            connector.onSend = (socket, text) -> {
+                if (text.contains("\"op\":\"ping\"")) {
+                    return;
+                }
+                Instant now = clock.now();
+                Instant at = full.getOrDefault(socket, now);
+                at = (at.isAfter(now) ? at : now).plusMillis(100);
+                if (at.isAfter(now.plusMillis(2000))) {
+                    refused.incrementAndGet();
+                } else {
+                    full.put(socket, at);
+                }
+            };
+        }
+    }
+
+    private StreamBuilder quotesSubscriptions(int count) {
+        StreamBuilder builder = builder();
+        for (int i = 0; i < count; i++) {
+            builder.subscribe(StreamSubscription.quotes("S" + i));
+        }
+        return builder;
+    }
+
+    private void writes(FakeStreamConnector.Conn socket, String op, int count) throws InterruptedException {
+        for (int i = 0; i < 1000 && socket.count("\"op\":\"" + op + "\"") < count; i++) {
+            clock.advance(Duration.ofMillis(125));
+            clock.settle();
+        }
+        assertEquals(count, socket.count("\"op\":\"" + op + "\""));
+    }
+
+    @Test
+    void subscribesAreWrittenNoFasterThanTheGatewayTakesThemAtConnectAndAtReconnect() throws Exception {
+        Limit limit = new Limit();
+        StreamSession stream = start(quotesSubscriptions(25));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        clock.settle();
+
+        assertEquals(15, socket.count("\"op\":\"subscribe\""));
+        writes(socket, "subscribe", 25);
+        writes(reconnect(stream, socket, 1), "subscribe", 25);
+        assertEquals(0, limit.refused.get());
+    }
+
+    @Test
+    void aHundredSubscribesAllArrive() throws Exception {
+        Limit limit = new Limit();
+        StreamSession stream = start(quotesSubscriptions(100));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+
+        writes(socket, "subscribe", 100);
+
+        assertEquals(0, limit.refused.get());
+    }
+
+    @Test
+    void manyWithdrawnAtOnceAreWrittenAtTheSamePaceAndOneNeverWrittenNeedsNoCommand() throws Exception {
+        Limit limit = new Limit();
+        List<StreamSubscription> subscriptions = new ArrayList<>();
+        for (int i = 0; i < 25; i++) {
+            subscriptions.add(StreamSubscription.quotes("S" + i));
+        }
+        StreamBuilder builder = builder();
+        subscriptions.forEach(builder::subscribe);
+        StreamSession stream = start(builder);
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        clock.settle();
+        for (int i = 0; i < 15; i++) {
+            socket.server("{\"type\":\"subscribed\",\"id\":\"s" + (i + 1) + "\",\"subscription_id\":\"sub_" + i + "\"}");
+            await(stream, StreamEvent.Acknowledgement.class);
+        }
+        // The last ten are withdrawn before they are written, and 15 written ones with them.
+        for (int i = 24; i >= 0; i--) {
+            stream.unsubscribe(subscriptions.get(i));
+        }
+
+        writes(socket, "unsubscribe", 15);
+        clock.advance(Duration.ofSeconds(5));
+        clock.settle();
+
+        assertEquals(15, socket.count("\"op\":\"subscribe\""));
+        assertEquals(0, limit.refused.get());
+    }
+
+    @Test
+    void aSubscriptionWithdrawnJustBeforeItsTurnIsNeverWritten() throws Exception {
+        List<StreamSubscription> subscriptions = new ArrayList<>();
+        for (int i = 0; i < 17; i++) {
+            subscriptions.add(StreamSubscription.quotes("S" + i));
+        }
+        StreamBuilder builder = builder();
+        subscriptions.forEach(builder::subscribe);
+        StreamSession stream = start(builder);
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        clock.settle();
+        // The ping is written by the stream's own thread just before the commands that wait: the last moment to withdraw one.
+        connector.onSend = (conn, text) -> {
+            if (text.contains("\"op\":\"ping\"")) {
+                stream.unsubscribe(subscriptions.get(15));
+            }
+        };
+
+        clock.advance(Duration.ofSeconds(26));
+        until(() -> socket.sent.stream().anyMatch(sent -> sent.contains("\"S16\"")));
+
+        assertFalse(socket.sent.stream().anyMatch(sent -> sent.contains("\"S15\"")), socket.sent.toString());
+    }
+
+    @Test
+    void subscribesMadeDuringASlowRenewalAreStillPaced() throws Exception {
+        Limit limit = new Limit();
+        connector.hello = hello(Duration.ofSeconds(20));
+        AtomicReference<StreamSession> stream = new AtomicReference<>();
+        AtomicInteger calls = new AtomicInteger();
+        StreamBuilder builder = new StreamBuilder(() -> {
+            if (calls.incrementAndGet() == 2) {
+                for (int i = 0; i < 30; i++) {
+                    stream.get().subscribe(StreamSubscription.quotes("N" + i));
+                }
+                clock.advance(Duration.ofSeconds(3));
+            }
+            return new StreamingSession().subprotocol("traderspost.v1").endpoints(new StreamingEndpoints()
+                .market(new StreamingEndpoint().url("wss://stream.test/stream/market").ticket("t")));
+        }, null).connector(connector).clock(clock).random(() -> 0.0);
+        stream.set(start(builder.subscribe(StreamSubscription.quotes("AAPL"))));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream.get(), StreamEvent.Hello.class);
+        clock.settle();
+
+        clock.advance(Duration.ofSeconds(11));
+        writes(socket, "subscribe", 31);
+
+        assertEquals(0, limit.refused.get(), "commands over the gateway's limit");
+    }
+
+    @Test
+    void aSlowRenewalWithChangesInItIsPacedAndLosesNothing() throws Exception {
+        for (int count : new int[] {30, 100}) {
+            for (long slow : new long[] {800, 3_000, 12_000}) {
+                changesDuringASlowRenewal(count, Duration.ofMillis(slow));
+            }
+        }
+    }
+
+    /** Ten subscriptions are up; while the session is renewed five leave, {@code count} are added and five of those leave again. */
+    private void changesDuringASlowRenewal(int count, Duration slow) throws Exception {
+        String told = count + " subscriptions, a renewal of " + slow.toMillis() + " ms";
+        Limit limit = new Limit();
+        connector.hello = hello(Duration.ofSeconds(20));
+        AtomicReference<StreamSession> stream = new AtomicReference<>();
+        List<StreamSubscription> first = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            first.add(StreamSubscription.quotes("A" + i));
+        }
+        AtomicInteger calls = new AtomicInteger();
+        StreamBuilder builder = renewingWith(() -> {
+            if (calls.incrementAndGet() == 2) {
+                first.subList(0, 5).forEach(stream.get()::unsubscribe);
+                List<StreamSubscription> added = new ArrayList<>();
+                for (int i = 0; i < count; i++) {
+                    added.add(StreamSubscription.quotes("N" + i));
+                    stream.get().subscribe(added.get(i));
+                }
+                added.subList(0, 5).forEach(stream.get()::unsubscribe);
+                clock.advance(slow);
+            }
+        });
+        first.forEach(builder::subscribe);
+        int before = connector.connections.size();
+        stream.set(start(builder));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(before);
+        await(stream.get(), StreamEvent.Hello.class);
+        clock.settle();
+        for (int i = 0; i < 10; i++) {
+            socket.server("{\"type\":\"subscribed\",\"id\":\"s" + (i + 1) + "\",\"subscription_id\":\"sub_" + i + "\"}");
+            await(stream.get(), StreamEvent.Acknowledgement.class);
+        }
+
+        clock.advance(Duration.ofSeconds(11));
+        writes(socket, "subscribe", 10 + count - 5);
+        clock.advance(Duration.ofSeconds(1));
+        clock.settle();
+
+        assertEquals(10 + count - 5, socket.count("\"op\":\"subscribe\""), told);
+        assertEquals(5, socket.count("\"op\":\"unsubscribe\""), told);
+        assertEquals(0, limit.refused.get(), told);
+        assertFalse(socket.aborted, told);
+        Thread closer = new Thread(stream.get()::close);
+        closer.start();
+        closer.join(1_000);
+        assertFalse(closer.isAlive(), told + ": close() took more than a second");
+    }
+
+    @Test
+    void aRenewalThatTakesLongerThanTheSilenceLimitKeepsTheSocket() throws Exception {
+        connector.hello = hello(Duration.ofSeconds(20));
+        AtomicInteger calls = new AtomicInteger();
+        StreamSession stream = start(renewingWith(() -> {
+            if (calls.incrementAndGet() == 2) {
+                clock.advance(Duration.ofSeconds(61));
+            }
+        }).subscribe(StreamSubscription.quotes("AAPL")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        clock.settle();
+
+        clock.advance(Duration.ofSeconds(11));
+        until(() -> socket.count("\"op\":\"reauthorize\"") >= 1);
+        clock.settle();
+
+        assertFalse(socket.aborted);
+        assertEquals(1, calls.get() - 1, "the session is not asked for again before the new ticket was answered");
+    }
+
+    @Test
+    void theNextTryOfARenewalWaitsFromWhenTheSlowOneFailed() throws Exception {
+        connector.hello = hello(Duration.ofSeconds(20));
+        AtomicInteger calls = new AtomicInteger();
+        StreamSession stream = start(renewingWith(() -> {
+            if (calls.incrementAndGet() == 2) {
+                clock.advance(Duration.ofSeconds(35));
+                throw failure(503, null);
+            }
+        }).subscribe(StreamSubscription.quotes("AAPL")));
+        connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        clock.settle();
+
+        clock.advance(Duration.ofSeconds(11));
+        until(() -> calls.get() >= 2);
+        clock.settle();
+
+        assertEquals(2, calls.get(), "asked again at once");
+    }
+
+    @Test
+    void theWaitAfterASlowRenewalIsForTheNextCommand() throws Exception {
+        connector.hello = hello(Duration.ofSeconds(20));
+        List<Duration> waits = new CopyOnWriteArrayList<>();
+        AtomicInteger calls = new AtomicInteger();
+        StreamClock watched = new StreamClock() {
+            @Override
+            public Instant now() {
+                return clock.now();
+            }
+
+            @Override
+            public <T> T poll(java.util.concurrent.BlockingQueue<T> queue, Duration max) throws InterruptedException {
+                if (calls.get() >= 2) {
+                    waits.add(max);
+                }
+                return clock.poll(queue, max);
+            }
+        };
+        StreamBuilder builder = renewingWith(() -> {
+            if (calls.incrementAndGet() == 2) {
+                clock.advance(Duration.ofSeconds(12));
+            }
+        }).clock(watched);
+        for (int i = 0; i < 40; i++) {
+            builder.subscribe(StreamSubscription.quotes("S" + i));
+        }
+        StreamSession stream = start(builder);
+        connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        clock.settle();
+
+        clock.advance(Duration.ofSeconds(11));
+        until(() -> !waits.isEmpty());
+
+        assertTrue(waits.get(0).compareTo(Duration.ofMillis(125)) <= 0, waits.get(0).toString());
+    }
+
+    /** A stream of quotes whose every request for a session runs {@code asking} first. */
+    private StreamBuilder renewingWith(Runnable asking) {
+        return new StreamBuilder(() -> {
+            asking.run();
+            return new StreamingSession().subprotocol("traderspost.v1").endpoints(new StreamingEndpoints()
+                .market(new StreamingEndpoint().url("wss://stream.test/stream/market").ticket("t")));
+        }, null).connector(connector).clock(clock).random(() -> 0.0);
+    }
+
+    @Test
+    void reauthorizeGoesAheadOfTheSubscribesThatWait() throws Exception {
+        connector.hello = hello(Duration.ofSeconds(20));
+        StreamSession stream = start(quotesSubscriptions(40));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        clock.settle();
+        assertEquals(15, socket.count("\"op\":\"subscribe\""));
+
+        clock.advance(Duration.ofSeconds(11));
+        until(() -> socket.count("\"op\":\"reauthorize\"") == 1);
+
+        String sixteenth = socket.sent.stream().filter(sent -> !sent.contains("\"op\":\"ping\"")).skip(15).findFirst().orElse("");
+        assertTrue(sixteenth.contains("reauthorize"), sixteenth);
+    }
+
+    @Test
+    void aStreamClosesAtOnceWhileItsSessionRenewalIsBlocked() throws Exception {
+        connector.hello = hello(Duration.ofSeconds(20));
+        java.util.concurrent.CountDownLatch renewing = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch released = new java.util.concurrent.CountDownLatch(1);
+        AtomicInteger calls = new AtomicInteger();
+        StreamBuilder builder = new StreamBuilder(() -> {
+            if (calls.incrementAndGet() > 1) {
+                renewing.countDown();
+                try {
+                    released.await();
+                } catch (InterruptedException interrupted) {
+                    throw new IllegalStateException("interrupted");
+                }
+            }
+            return new StreamingSession().subprotocol("traderspost.v1").endpoints(new StreamingEndpoints()
+                .market(new StreamingEndpoint().url("wss://stream.test/stream/market").ticket("t")));
+        }, null).connector(connector).clock(clock).random(() -> 0.0);
+        StreamSession stream = start(builder.subscribe(StreamSubscription.quotes("AAPL")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        clock.settle();
+        clock.advance(Duration.ofSeconds(11));
+        try {
+            assertTrue(renewing.await(30, TimeUnit.SECONDS));
+            Thread closer = new Thread(stream::close);
+            closer.setDaemon(true);
+            closer.start();
+            closer.join(2_000);
+
+            assertFalse(closer.isAlive(), "close() waits for the session call");
+            assertEquals(1000, socket.closeCode);
+        } finally {
+            released.countDown();
+        }
+    }
+
+    @Test
+    void aStreamClosedAsItsRenewalStartsStillClosesTheSocket() throws Exception {
+        connector.hello = hello(Duration.ofSeconds(34));
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        clock.settle();
+        Thread closer = new Thread(stream::close);
+        // The ping is written just before the renewal that is due with it: close() is called there, and has begun once it waits for the threads.
+        connector.onSend = (conn, text) -> {
+            if (text.contains("\"op\":\"ping\"") && closer.getState() == Thread.State.NEW) {
+                closer.start();
+                while (closer.getState() != Thread.State.TIMED_WAITING) {
+                    Thread.onSpinWait();
+                }
+            }
+        };
+
+        clock.advance(Duration.ofSeconds(26));
+        until(() -> closer.getState() == Thread.State.TERMINATED);
+
+        assertEquals("1000 false", socket.closeCode + " " + socket.aborted, socket.sent.toString());
+    }
+
+    @Test
+    void aSessionAnswerWithNothingInItIsAskedForAgain() throws Exception {
+        StreamBuilder builder = new StreamBuilder(StreamingSession::new, null).connector(connector).clock(clock).random(() -> 0.0);
+        StreamSession stream = start(builder.subscribe(StreamSubscription.quotes("AAPL")));
+
+        await(stream, StreamEvent.Reconnecting.class);
+    }
+
+    @Test
+    void closingWaitsOneSecondForAGatewayThatDoesNotAnswer() throws Exception {
+        StreamSession stream = start(builder().subscribe(StreamSubscription.quotes("AAPL")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        socket.answerClose = false;
+        await(stream, StreamEvent.Hello.class);
+        Thread closer = new Thread(stream::close);
+        closer.setDaemon(true);
+        closer.start();
+        until(() -> socket.closeCode == 1000);
+        clock.settle();
+
+        clock.advance(Duration.ofMillis(1001));
+        closer.join(1_500);
+
+        assertFalse(closer.isAlive(), "close() still waits for the gateway");
+        assertTrue(socket.aborted);
+    }
+
+    @Test
+    void aStreamClosesWhileCommandsWait() throws Exception {
+        StreamSession stream = start(quotesSubscriptions(100));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        clock.settle();
+
+        stream.close();
+
+        assertEquals(1000, socket.closeCode);
+        assertEquals(15, socket.count("\"op\":\"subscribe\""));
+    }
+
+    @Test
+    void accountIdsAreSentInLowerCase() throws Exception {
+        start(builder().subscribe(StreamSubscription.orders().accounts("3F8E2A10-AAAA-4BBB-8CCC-0123456789AB")));
+
+        String subscribe = sent(connector.awaitConnection(0), 1);
+
+        assertTrue(subscribe.contains("\"connection_account_id\":\"3f8e2a10-aaaa-4bbb-8ccc-0123456789ab\""), subscribe);
+    }
+
+    @Test
+    void aRevokedAccountIsNotSubscribedAgainAndTheOthersGoOn() throws Exception {
+        connector.hello = helloListing("acct-a:live", "acct-b:live", "acct-c:live", "acct-c:paper");
+        StreamSubscription both = StreamSubscription.orders().accounts("acct-a", "acct-b", "acct-c");
+        StreamSession stream = start(builder().subscribe(both).subscribe(StreamSubscription.positions()));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        sent(socket, 2);
+
+        // acct-c keeps its paper account, so the id is still asked for.
+        revoke(socket, "acct-a:live", "acct-c:live");
+        await(stream, StreamEvent.AccessChanged.class);
+        String again = sent(reconnect(stream, socket, 1), 2);
+
+        assertTrue(again.contains("\"accounts\":[{\"connection_account_id\":\"acct-b\"},{\"connection_account_id\":\"acct-c\"}]"), again);
+        assertFalse(again.contains("acct-a"), again);
+        stream.subscribe(both);
+        until(() -> connector.connections.get(1).count("acct-a") == 1);
+    }
+
+    @Test
+    void aSubscriptionWithNoAccountLeftEndsAndNeverAsksForAll() throws Exception {
+        connector.hello = helloListing("acct-a:live");
+        StreamSession stream = start(builder().subscribe(StreamSubscription.orders().accounts("acct-a"))
+            .subscribe(StreamSubscription.orders().sources("massive").accounts("acct-a")).subscribe(StreamSubscription.positions()));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        sent(socket, 3);
+
+        revoke(socket, "acct-a:live");
+        await(stream, StreamEvent.AccessChanged.class);
+
+        assertEquals(2, stream.getSubscriptions().size());
+        String again = sent(reconnect(stream, socket, 1), 2);
+        assertEquals(2, connector.connections.get(1).count("\"op\":\"subscribe\""), again);
+        assertTrue(again.contains("\"sources\":[\"massive\"]"), again);
+        assertFalse(again.contains("\"accounts\""), again);
+    }
+
+    @Test
+    void anAccountRevokedWhileDisconnectedIsNotAskedForAgain() throws Exception {
+        connector.hello = helloListing("acct-a:live", "acct-b:live");
+        StreamSession stream = start(builder().subscribe(StreamSubscription.orders().accounts("acct-a", "acct-b")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        sent(socket, 1);
+
+        connector.hello = helloListing("acct-b:live");
+        String again = sent(reconnect(stream, socket, 1), 1);
+
+        assertFalse(again.contains("acct-a"), again);
+        assertTrue(again.contains("acct-b"), again);
+    }
+
+    @Test
+    void oneSubscriptionObjectSubscribedTwiceIsTwoSubscriptionsAndBothCanBeEnded() throws Exception {
+        StreamSubscription apple = StreamSubscription.quotes("AAPL");
+        StreamSession stream = start(builder().subscribe(apple).subscribe(apple));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        sent(socket, 2);
+        for (int i = 1; i <= 2; i++) {
+            socket.server("{\"type\":\"subscribed\",\"id\":\"s" + i + "\",\"subscription_id\":\"sub_" + i + "\",\"channels\":[\"quotes\"],\"accounts\":[],\"sources\":[],\"ts\":\"2026-01-02T15:04:07Z\"}");
+            await(stream, StreamEvent.Acknowledgement.class);
+        }
+
+        assertTrue(stream.unsubscribe(apple));
+        assertTrue(stream.unsubscribe(apple));
+        assertFalse(stream.unsubscribe(apple));
+
+        until(() -> socket.count("\"op\":\"unsubscribe\"") == 2);
+        assertEquals(1, socket.count("sub_1"));
+        assertEquals(1, socket.count("sub_2"));
+        assertTrue(stream.getSubscriptions().isEmpty());
+    }
+
+    @Test
+    void aBuilderChangedAfterOpenDoesNotTouchTheStreamItOpened() throws Exception {
+        String[] accounts = {"acct-a"};
+        StreamSubscription orders = StreamSubscription.orders().accounts(accounts);
+        accounts[0] = "acct-z";
+        StreamBuilder builder = builder().queueCapacity(1).subscribe(orders);
+        StreamSession stream = start(builder);
+        builder.queueCapacity(1000);
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        assertTrue(sent(socket, 1).contains("acct-a"));
+
+        for (int i = 0; i < 15; i++) {
+            socket.server("{\"type\":\"source.status\",\"state\":\"live\",\"ts\":\"2026-01-02T15:05:00Z\"}");
+        }
+
+        int received = 0;
+        for (StreamEvent event = stream.poll(Duration.ofSeconds(2)); event != null; event = stream.poll(Duration.ofSeconds(2))) {
+            received += event.getType().getValue().equals("source.status") ? 1 : 0;
+            if (received == 15) {
+                break;
+            }
+        }
+        assertEquals(15, received);
+    }
+
+    private static final String NOT_FOUND = "{\"type\":\"error\",\"id\":\"s%d\",\"code\":\"not_found\",\"message\":\"Unknown account.\",\"ts\":\"2026-01-02T15:05:01Z\"}";
+
+    @Test
+    void aSubscribeTheGatewayReadAfterTheChangeIsAskedAgainWithWhatIsLeft() throws Exception {
+        connector.hello = helloListing("acct-a:live", "acct-b:live");
+        StreamSession stream = start(builder().subscribe(StreamSubscription.orders().accounts("acct-a", "acct-b")).subscribe(StreamSubscription.orders().accounts("acct-a")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        sent(socket, 2);
+
+        revoke(socket, "acct-a:live");
+        socket.server(String.format(NOT_FOUND, 1));
+        socket.server(String.format(NOT_FOUND, 2));
+
+        String sent = sent(socket, 3);
+        assertTrue(sent.contains("\"id\":\"s3\",\"channels\":[\"orders\"],\"accounts\":[{\"connection_account_id\":\"acct-b\"}]"), sent);
+        assertEquals(1, stream.getSubscriptions().size());
+        socket.server("{\"type\":\"source.status\",\"state\":\"live\",\"ts\":\"2026-01-02T15:05:00Z\"}");
+        for (StreamEvent event = stream.poll(Duration.ofSeconds(5)); !event.getType().getValue().equals("source.status"); event = stream.poll(Duration.ofSeconds(5))) {
+            assertFalse(event instanceof StreamEvent.ErrorMessage, "no refusal is reported: " + event);
+        }
+        assertEquals(3, socket.count("\"op\":\"subscribe\""));
+    }
+
+    @Test
+    void anAccountThatComesBackIsNotRestoredAndOtherSubscriptionsAreUntouched() throws Exception {
+        connector.hello = helloListing("acct-a:live", "acct-b:live");
+        StreamSubscription both = StreamSubscription.orders().accounts("acct-a", "acct-b");
+        StreamSession stream = start(builder().subscribe(both).subscribe(StreamSubscription.positions().accounts("acct-b")));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        sent(socket, 2);
+        revoke(socket, "acct-a:live");
+        socket.server("{\"type\":\"access.changed\",\"added\":[" + granted("acct-a:live") + "],\"removed\":[],\"grant_version\":3,\"ts\":\"2026-01-02T15:06:00Z\"}");
+        await(stream, StreamEvent.AccessChanged.class);
+        await(stream, StreamEvent.AccessChanged.class);
+
+        String again = sent(reconnect(stream, socket, 1), 2);
+
+        assertFalse(again.contains("acct-a"), again);
+        assertTrue(again.contains("\"channels\":[\"positions\"],\"accounts\":[{\"connection_account_id\":\"acct-b\"}]"), again);
+        assertTrue(stream.unsubscribe(both), "the caller's own object still names it");
+    }
+
+    @Test
+    void theLastAccountRevokedWhileDisconnectedIsRefusedOnceAndThenLetGo() throws Exception {
+        connector.hello = helloListing("acct-a:live");
+        StreamSession stream = start(builder().subscribe(StreamSubscription.orders().accounts("acct-a")).subscribe(StreamSubscription.positions()));
+        FakeStreamConnector.Conn socket = connector.awaitConnection(0);
+        await(stream, StreamEvent.Hello.class);
+        sent(socket, 2);
+        connector.hello = helloListing("acct-b:live");
+        FakeStreamConnector.Conn again = reconnect(stream, socket, 1);
+        assertTrue(sent(again, 2).contains("acct-a"), "sent as it was, never without a filter");
+
+        again.server(String.format(NOT_FOUND, 3));
+
+        assertEquals("not_found", await(stream, StreamEvent.ErrorMessage.class).getCode());
+        until(() -> stream.getSubscriptions().size() == 1);
+    }
+
 }

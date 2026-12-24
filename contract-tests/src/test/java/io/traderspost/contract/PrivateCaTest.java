@@ -33,38 +33,40 @@ import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 /**
  * A dev stack with a private certificate authority: the REST client and the stream socket both trust that CA, and only that CA, when
  * the {@code HttpClient} is given an {@code SSLContext} that does (the README's way). The CA and the server certificate are made
- * here, with the JDK's {@code keytool}, and thrown away.
+ * here once for the class, with the JDK's {@code keytool}, and thrown away.
  */
 class PrivateCaTest {
     private static final char[] PASSWORD = "changeit".toCharArray();
 
     private final List<AutoCloseable> toClose = new ArrayList<>();
-    private Path directory;
-    private SSLContext server;
-    private HttpClient trusting;
+    private static Path directory;
+    private static SSLContext server;
+    private static HttpClient trusting;
 
-    @BeforeEach
-    void makeTheAuthority(@TempDir Path temp) throws Exception {
+    @BeforeAll
+    static void makeTheAuthority(@TempDir Path temp) throws Exception {
         directory = temp;
-        keytool("-genkeypair", "-alias", "ca", "-keyalg", "RSA", "-keysize", "2048", "-dname", "CN=Throwaway CA", "-ext", "bc:c", "-validity", "2", "-keystore", "ca.p12", "-storetype", "PKCS12", "-storepass", "changeit");
-        keytool("-genkeypair", "-alias", "server", "-keyalg", "RSA", "-keysize", "2048", "-dname", "CN=localhost", "-validity", "2", "-keystore", "server.p12", "-storetype", "PKCS12", "-storepass", "changeit");
+        // EC keys: an RSA pair takes a young JVM a second to make.
+        keytool("-genkeypair", "-alias", "ca", "-keyalg", "EC", "-keysize", "256", "-dname", "CN=Throwaway CA", "-ext", "bc:c", "-validity", "2", "-keystore", "ca.p12", "-storetype", "PKCS12", "-storepass", "changeit");
+        keytool("-genkeypair", "-alias", "server", "-keyalg", "EC", "-keysize", "256", "-dname", "CN=localhost", "-validity", "2", "-keystore", "server.p12", "-storetype", "PKCS12", "-storepass", "changeit");
         keytool("-certreq", "-alias", "server", "-keystore", "server.p12", "-storepass", "changeit", "-file", "server.csr");
         keytool("-gencert", "-alias", "ca", "-keystore", "ca.p12", "-storepass", "changeit", "-infile", "server.csr", "-outfile", "server.pem", "-rfc", "-ext", "san=dns:localhost,ip:127.0.0.1", "-validity", "2");
         keytool("-exportcert", "-alias", "ca", "-keystore", "ca.p12", "-storepass", "changeit", "-rfc", "-file", "dev-ca.pem");
-        keytool("-importcert", "-noprompt", "-alias", "ca", "-file", "dev-ca.pem", "-keystore", "server.p12", "-storepass", "changeit");
-        keytool("-importcert", "-noprompt", "-alias", "server", "-file", "server.pem", "-keystore", "server.p12", "-storepass", "changeit");
 
+        // The server's key with its chain, put together here: two more keytool runs would do the same.
+        KeyStore generated = load("server.p12");
         KeyStore identity = KeyStore.getInstance("PKCS12");
-        try (InputStream in = Files.newInputStream(directory.resolve("server.p12"))) {
-            identity.load(in, PASSWORD);
-        }
+        identity.load(null, null);
+        identity.setKeyEntry("server", generated.getKey("server", PASSWORD), PASSWORD, new Certificate[] {certificate("server.pem"), certificate("dev-ca.pem")});
         KeyManagerFactory keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
         keys.init(identity, PASSWORD);
         server = SSLContext.getInstance("TLS");
@@ -94,9 +96,25 @@ class PrivateCaTest {
         }
     }
 
-    private void keytool(String... arguments) throws Exception {
+    private static KeyStore load(String file) throws Exception {
+        KeyStore store = KeyStore.getInstance("PKCS12");
+        try (InputStream in = Files.newInputStream(directory.resolve(file))) {
+            store.load(in, PASSWORD);
+        }
+        return store;
+    }
+
+    private static Certificate certificate(String file) throws Exception {
+        try (InputStream pem = Files.newInputStream(directory.resolve(file))) {
+            return CertificateFactory.getInstance("X.509").generateCertificate(pem);
+        }
+    }
+
+    private static void keytool(String... arguments) throws Exception {
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "keytool").toString());
+        // A JVM that lives for a second starts sooner when it does not optimise.
+        command.add("-J-XX:TieredStopAtLevel=1");
         command.addAll(List.of(arguments));
         Process process = new ProcessBuilder(command).directory(directory.toFile()).redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
@@ -162,6 +180,7 @@ class PrivateCaTest {
     }
 
     @Test
+    @ResourceLock(value = "stream-threads", mode = ResourceAccessMode.READ)
     void theStreamSocketTrustsThePrivateCaToo() throws Exception {
         FakeGateway gateway = new FakeGateway(server.getServerSocketFactory(), "wss");
         toClose.add(gateway);
@@ -174,6 +193,7 @@ class PrivateCaTest {
     }
 
     @Test
+    @ResourceLock(value = "stream-threads", mode = ResourceAccessMode.READ)
     void theStreamSocketRefusesACertificateOfAnAuthorityItDoesNotTrust() throws Exception {
         FakeGateway gateway = new FakeGateway(server.getServerSocketFactory(), "wss");
         toClose.add(gateway);

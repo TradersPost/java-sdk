@@ -26,7 +26,7 @@ public class TradesMarkReadRequest {
      * @return this request
      */
     public TradesMarkReadRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

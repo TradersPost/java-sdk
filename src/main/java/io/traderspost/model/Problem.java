@@ -399,11 +399,12 @@ public class Problem {
     return brokerStatus;
   }
   
-  @JsonProperty(JSON_PROPERTY_BROKER_STATUS)
+  @JsonIgnore
   public void setBrokerStatus_JsonNullable(JsonNullable<Integer> brokerStatus) {
     this.brokerStatus = brokerStatus;
   }
 
+  @JsonProperty(JSON_PROPERTY_BROKER_STATUS)
   public void setBrokerStatus(@javax.annotation.Nullable Integer brokerStatus) {
     this.brokerStatus = JsonNullable.<Integer>of(brokerStatus);
   }
@@ -431,11 +432,12 @@ public class Problem {
     return brokerStatusText;
   }
   
-  @JsonProperty(JSON_PROPERTY_BROKER_STATUS_TEXT)
+  @JsonIgnore
   public void setBrokerStatusText_JsonNullable(JsonNullable<String> brokerStatusText) {
     this.brokerStatusText = brokerStatusText;
   }
 
+  @JsonProperty(JSON_PROPERTY_BROKER_STATUS_TEXT)
   public void setBrokerStatusText(@javax.annotation.Nullable String brokerStatusText) {
     this.brokerStatusText = JsonNullable.<String>of(brokerStatusText);
   }
@@ -487,11 +489,12 @@ public class Problem {
     return supportEmail;
   }
   
-  @JsonProperty(JSON_PROPERTY_SUPPORT_EMAIL)
+  @JsonIgnore
   public void setSupportEmail_JsonNullable(JsonNullable<String> supportEmail) {
     this.supportEmail = supportEmail;
   }
 
+  @JsonProperty(JSON_PROPERTY_SUPPORT_EMAIL)
   public void setSupportEmail(@javax.annotation.Nullable String supportEmail) {
     this.supportEmail = JsonNullable.<String>of(supportEmail);
   }
@@ -519,11 +522,12 @@ public class Problem {
     return connectionId;
   }
   
-  @JsonProperty(JSON_PROPERTY_CONNECTION_ID)
+  @JsonIgnore
   public void setConnectionId_JsonNullable(JsonNullable<String> connectionId) {
     this.connectionId = connectionId;
   }
 
+  @JsonProperty(JSON_PROPERTY_CONNECTION_ID)
   public void setConnectionId(@javax.annotation.Nullable String connectionId) {
     this.connectionId = JsonNullable.<String>of(connectionId);
   }
@@ -551,11 +555,12 @@ public class Problem {
     return logId;
   }
   
-  @JsonProperty(JSON_PROPERTY_LOG_ID)
+  @JsonIgnore
   public void setLogId_JsonNullable(JsonNullable<String> logId) {
     this.logId = logId;
   }
 
+  @JsonProperty(JSON_PROPERTY_LOG_ID)
   public void setLogId(@javax.annotation.Nullable String logId) {
     this.logId = JsonNullable.<String>of(logId);
   }

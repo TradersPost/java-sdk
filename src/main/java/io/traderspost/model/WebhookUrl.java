@@ -126,7 +126,7 @@ public class WebhookUrl {
       separator = ", ";
     }
     if (url != null) {
-      sb.append(separator).append("url=").append(url);
+      sb.append(separator).append("url=***");
       separator = ", ";
     }
     return sb.append(")").toString();

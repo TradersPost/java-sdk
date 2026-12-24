@@ -116,7 +116,7 @@ public class TradesApproveOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'TradesApproveWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'TradesApproveWritten'");
             }
 
             // deserialize TradesApprovePreviewed
@@ -142,7 +142,7 @@ public class TradesApproveOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'TradesApprovePreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'TradesApprovePreviewed'");
             }
 
             if (match == 1) {

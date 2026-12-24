@@ -99,11 +99,12 @@ public class LockConnectionInput {
     return until;
   }
   
-  @JsonProperty(JSON_PROPERTY_UNTIL)
+  @JsonIgnore
   public void setUntil_JsonNullable(JsonNullable<OffsetDateTime> until) {
     this.until = until;
   }
 
+  @JsonProperty(JSON_PROPERTY_UNTIL)
   public void setUntil(@javax.annotation.Nullable OffsetDateTime until) {
     this.until = JsonNullable.<OffsetDateTime>of(until);
   }

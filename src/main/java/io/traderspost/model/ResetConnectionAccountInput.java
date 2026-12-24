@@ -157,11 +157,12 @@ public class ResetConnectionAccountInput {
     return mode;
   }
   
-  @JsonProperty(JSON_PROPERTY_MODE)
+  @JsonIgnore
   public void setMode_JsonNullable(JsonNullable<TradingMode> mode) {
     this.mode = mode;
   }
 
+  @JsonProperty(JSON_PROPERTY_MODE)
   public void setMode(@javax.annotation.Nullable TradingMode mode) {
     this.mode = JsonNullable.<TradingMode>of(mode);
   }

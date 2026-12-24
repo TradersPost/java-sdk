@@ -5,7 +5,7 @@
     <artifactId>traderspost-sdk</artifactId>
     <packaging>jar</packaging>
     <name>traderspost-sdk</name>
-    <version>0.4.0</version>
+    <version>0.5.0</version>
     <url>https://github.com/TradersPost/traderspost-java-sdk</url>
     <description>The TradersPost API client for Java.</description>
     <scm>
@@ -229,6 +229,8 @@
             <groupId>com.google.code.findbugs</groupId>
             <artifactId>jsr305</artifactId>
             <version>3.0.2</version>
+            <!-- Not the consumer's: its module clashes with javax.annotation-api on a module path. -->
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.annotation</groupId>

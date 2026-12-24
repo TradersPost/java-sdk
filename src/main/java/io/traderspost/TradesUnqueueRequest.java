@@ -26,7 +26,7 @@ public class TradesUnqueueRequest {
      * @return this request
      */
     public TradesUnqueueRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

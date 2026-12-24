@@ -90,12 +90,25 @@ class ErrorsTest {
     }
 
     @Test
+    void aStreamSessionAnswerOverOneMebibyteIsCutOffAndNoOtherAnswerIs() {
+        String large = "{\"padding\":\"" + "x".repeat(1 << 20) + "\"}";
+
+        TradersPostException cut = thrown(client -> client.streaming().open().execute(), new FakeHttpClient().answer(201, large));
+
+        assertInstanceOf(TradersPostConnectionException.class, cut);
+        READ.accept(client(new FakeHttpClient().answer(200, large)));
+    }
+
+    @Test
     void aPermissionErrorKeepsTheScopesItNeeds() {
         TradersPostPermissionException error = (TradersPostPermissionException) thrown(READ, new FakeHttpClient()
             .answer(403, "{\"code\":\"insufficient_scope\",\"detail\":\"d\",\"required_scopes\":[\"read:trading\",\"write:config\"]}"));
 
         assertEquals(java.util.Arrays.asList("read:trading", "write:config"), error.getRequiredScopes());
         assertEquals(java.util.Collections.emptyList(), ((TradersPostPermissionException) answered(403)).getRequiredScopes());
+        TradersPostPermissionException gap = (TradersPostPermissionException) thrown(READ, new FakeHttpClient()
+            .answer(403, "{\"code\":\"insufficient_scope\",\"detail\":\"d\",\"required_scopes\":[null,\"read:trading\"]}"));
+        assertEquals(java.util.Arrays.asList("read:trading"), gap.getRequiredScopes());
     }
 
     /** What the exception of this one answer says: {retryable, outcomeUnknown}. */
@@ -166,7 +179,9 @@ class ErrorsTest {
     @Test
     void anAnswerThatSaysNoUnknownOutcomeIsNeverFlaggedForOther4xxOr500() {
         for (int status : new int[] {400, 401, 402, 403, 404, 409, 422, 500}) {
-            assertEquals("false/false", advice(WRITE, new FakeHttpClient().answer(status, "{}")), "status " + status);
+            // Every 409 the API documents has a code: one without a code may be the key in progress.
+            String body = status == 409 ? "{\"code\":\"order_refused\"}" : "{}";
+            assertEquals("false/false", advice(WRITE, new FakeHttpClient().answer(status, body)), "status " + status);
         }
     }
 
@@ -191,8 +206,18 @@ class ErrorsTest {
     }
 
     @Test
-    void aFailureBeforeTheRequestWasSentIsNotUnknown() {
-        assertEquals("true/false", advice(WRITE, new FakeHttpClient().fail(new ConnectException("refused"))));
-        assertEquals("false/false", advice(WRITE, new FakeHttpClient().fail(new javax.net.ssl.SSLHandshakeException("handshake"))));
+    void onlyTheSdksOwnClientSaysAWriteWasNotSent() throws Exception {
+        // A client of the caller may have repeated it: how its last attempt failed says nothing of the earlier ones.
+        assertEquals("false/true", advice(WRITE, new FakeHttpClient().fail(new ConnectException("refused"))));
+        assertEquals("false/true", advice(WRITE, new FakeHttpClient().fail(new javax.net.ssl.SSLHandshakeException("handshake"))));
+
+        int port;
+        try (java.net.ServerSocket closed = new java.net.ServerSocket(0)) {
+            port = closed.getLocalPort();
+        }
+        TradersPostClient own = TradersPostClient.builder().token("t").baseUrl("http://127.0.0.1:" + port).build();
+        TradersPostException refused = assertThrows(TradersPostException.class, () -> WRITE.accept(own));
+        assertTrue(refused.isRetryable());
+        assertFalse(refused.isOutcomeUnknown());
     }
 }

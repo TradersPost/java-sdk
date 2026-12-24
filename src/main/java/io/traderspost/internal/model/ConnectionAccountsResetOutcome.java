@@ -116,7 +116,7 @@ public class ConnectionAccountsResetOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsResetWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsResetWritten'");
             }
 
             // deserialize ConnectionAccountsResetPreviewed
@@ -142,7 +142,7 @@ public class ConnectionAccountsResetOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsResetPreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'ConnectionAccountsResetPreviewed'");
             }
 
             if (match == 1) {

@@ -116,7 +116,7 @@ public class SubscriptionsEnableManyOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'SubscriptionsEnableManyWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'SubscriptionsEnableManyWritten'");
             }
 
             // deserialize SubscriptionsEnableManyPreviewed
@@ -142,7 +142,7 @@ public class SubscriptionsEnableManyOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'SubscriptionsEnableManyPreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'SubscriptionsEnableManyPreviewed'");
             }
 
             if (match == 1) {

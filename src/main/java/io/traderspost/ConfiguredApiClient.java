@@ -69,6 +69,12 @@ final class ConfiguredApiClient extends ApiClient {
 
     ConfiguredApiClient(Supplier<String> tokens, String baseUrl, String userAgent, Duration timeout, HttpClient httpClient) {
         super();
+        if (httpClient != null && httpClient.followRedirects() != HttpClient.Redirect.NEVER) {
+            throw new TradersPostConfigurationException("The HttpClient must not follow redirects (HttpClient.Redirect.NEVER): an order, its key and the token are never sent to another address.");
+        }
+        // Refused now: the JDK would refuse it on every request, and a stream would ask again for ever.
+        sendable(userAgent, "The userAgentSuffix cannot be sent in a header (printable ASCII only).");
+        timeout = GuardedHttpClient.capped(timeout);
         updateBaseUri(baseUrl.replaceAll("/+$", ""));
         setObjectMapper(new BodyMapper(createDefaultObjectMapper()));
         setReadTimeout(timeout);
@@ -88,7 +94,7 @@ final class ConfiguredApiClient extends ApiClient {
         });
         this.owned = httpClient != null ? null : HttpClient.newBuilder().connectTimeout(timeout).build();
         this.base = httpClient != null ? httpClient : owned;
-        this.http = new GuardedHttpClient(httpClient != null ? httpClient : owned, URI.create(baseUrl).getHost());
+        this.http = new GuardedHttpClient(httpClient != null ? httpClient : owned, URI.create(baseUrl), httpClient == null);
     }
 
     /** The token to use: the one given, else {@code TRADERSPOST_TOKEN}; there is no silent empty one. */
@@ -101,12 +107,12 @@ final class ConfiguredApiClient extends ApiClient {
         return sendable(token.trim(), "The token cannot be sent in a header: nothing was sent.");
     }
 
-    /** The token, refused without showing it when it cannot be a header value: the JDK quotes the value it refuses. */
-    private static String sendable(String token, String refusal) {
-        if (!token.chars().allMatch(c -> c >= 0x20 && c < 0x7f)) {
+    /** A header value, refused without showing it when it cannot be one: the JDK quotes the value it refuses. */
+    private static String sendable(String value, String refusal) {
+        if (!value.chars().allMatch(c -> c >= 0x20 && c < 0x7f)) {
             throw new TradersPostConfigurationException(refusal);
         }
-        return token;
+        return value;
     }
 
     /** The token of each request: the fixed one, or what the caller's provider answers then. Exactly one of the two. */
@@ -137,14 +143,17 @@ final class ConfiguredApiClient extends ApiClient {
     /** The address to use: the one given, else production (never an environment variable: a stray one could send a trading token elsewhere); it must be an http(s) URL with a host. */
     static String baseUrl(String given) {
         String url = given != null ? given : TradersPostClient.DEFAULT_BASE_URL;
+        // The address is never shown: it may carry credentials.
         URI uri;
         try {
             uri = URI.create(url.trim());
         } catch (IllegalArgumentException invalid) {
-            throw new TradersPostConfigurationException("The base URL is not a URL: " + url, invalid);
+            // Not the cause: the message of it quotes the address.
+            throw new TradersPostConfigurationException("The base URL is not a URL.");
         }
-        if (uri.getHost() == null || uri.getScheme() == null || !(uri.getScheme().equals("http") || uri.getScheme().equals("https"))) {
-            throw new TradersPostConfigurationException("The base URL must be an http or https URL with a host, like https://api.traderspost.io: " + url);
+        if (uri.getHost() == null || !("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))
+            || uri.getRawUserInfo() != null || uri.getRawQuery() != null || uri.getRawFragment() != null) {
+            throw new TradersPostConfigurationException("The base URL must be an http or https URL with a host and without user information, a query or a fragment, like https://api.traderspost.io.");
         }
         return url.trim().replaceAll("/+$", "");
     }

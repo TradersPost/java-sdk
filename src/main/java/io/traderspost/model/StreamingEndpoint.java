@@ -157,7 +157,7 @@ public class StreamingEndpoint {
       separator = ", ";
     }
     if (ticket != null) {
-      sb.append(separator).append("ticket=").append(ticket);
+      sb.append(separator).append("ticket=***");
       separator = ", ";
     }
     if (expiresAt != null) {

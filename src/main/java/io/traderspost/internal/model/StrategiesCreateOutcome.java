@@ -116,7 +116,7 @@ public class StrategiesCreateOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'StrategiesCreateWritten'", e);
+                log.log(Level.FINER, "Input data does not match schema 'StrategiesCreateWritten'");
             }
 
             // deserialize StrategiesCreatePreviewed
@@ -142,7 +142,7 @@ public class StrategiesCreateOutcome extends AbstractOpenApiSchema {
                 }
             } catch (Exception e) {
                 // deserialization failed, continue
-                log.log(Level.FINER, "Input data does not match schema 'StrategiesCreatePreviewed'", e);
+                log.log(Level.FINER, "Input data does not match schema 'StrategiesCreatePreviewed'");
             }
 
             if (match == 1) {

@@ -79,11 +79,12 @@ public class BuildSignalInput {
     return strategyId;
   }
   
-  @JsonProperty(JSON_PROPERTY_STRATEGY_ID)
+  @JsonIgnore
   public void setStrategyId_JsonNullable(JsonNullable<String> strategyId) {
     this.strategyId = strategyId;
   }
 
+  @JsonProperty(JSON_PROPERTY_STRATEGY_ID)
   public void setStrategyId(@javax.annotation.Nullable String strategyId) {
     this.strategyId = JsonNullable.<String>of(strategyId);
   }
@@ -111,11 +112,12 @@ public class BuildSignalInput {
     return source;
   }
   
-  @JsonProperty(JSON_PROPERTY_SOURCE)
+  @JsonIgnore
   public void setSource_JsonNullable(JsonNullable<SignalSource> source) {
     this.source = source;
   }
 
+  @JsonProperty(JSON_PROPERTY_SOURCE)
   public void setSource(@javax.annotation.Nullable SignalSource source) {
     this.source = JsonNullable.<SignalSource>of(source);
   }

@@ -26,7 +26,7 @@ public class TradesRetryRequest {
      * @return this request
      */
     public TradesRetryRequest idempotencyKey(String idempotencyKey) {
-        this.idempotencyKey = idempotencyKey;
+        this.idempotencyKey = RequestOptions.sendable(idempotencyKey, "The idempotencyKey");
         return this;
     }
 

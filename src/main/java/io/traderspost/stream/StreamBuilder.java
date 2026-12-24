@@ -1,10 +1,12 @@
 package io.traderspost.stream;
 
 import io.traderspost.model.StreamingSession;
+import io.traderspost.TradersPostInvalidArgumentException;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
@@ -27,6 +29,7 @@ public final class StreamBuilder {
     private final List<StreamSubscription> subscriptions = new ArrayList<>();
 
     private HttpClient httpClient;
+    private Consumer<StreamSession> opened = session -> { };
     private String gatewayUrl;
 
     /**
@@ -38,6 +41,17 @@ public final class StreamBuilder {
     public StreamBuilder(Supplier<StreamingSession> sessions, HttpClient httpClient) {
         this.config.sessions = sessions;
         this.httpClient = httpClient;
+    }
+
+    /**
+     * Told of every stream this builder opens: how a client closes its streams with itself.
+     *
+     * @param listener what to tell
+     * @return this builder
+     */
+    public StreamBuilder onOpen(Consumer<StreamSession> listener) {
+        opened = opened.andThen(listener);
+        return this;
     }
 
     /**
@@ -108,7 +122,8 @@ public final class StreamBuilder {
     }
 
     /**
-     * The HttpClient the WebSockets use (proxy, TLS settings). By default the one of the SDK client.
+     * The HttpClient the WebSockets use (proxy, TLS settings). By default the one of the SDK client. It must not follow redirects
+     * (HttpClient.Redirect.NEVER, the default): {@link #open()} refuses one that does.
      *
      * @param httpClient the client
      * @return this builder
@@ -149,9 +164,16 @@ public final class StreamBuilder {
      * @return this builder
      */
     public StreamBuilder heartbeat(Duration pingEvery, Duration silenceLimit) {
-        config.pingEvery = pingEvery;
-        config.silenceLimit = silenceLimit;
+        config.pingEvery = positive(pingEvery, "The ping interval");
+        config.silenceLimit = positive(silenceLimit, "The silence limit");
         return this;
+    }
+
+    private static Duration positive(Duration time, String what) {
+        if (time == null || time.isZero() || time.isNegative()) {
+            throw new TradersPostInvalidArgumentException(what + " must be positive.");
+        }
+        return StreamConfig.capped(time);
     }
 
     /**
@@ -161,7 +183,7 @@ public final class StreamBuilder {
      * @return this builder
      */
     public StreamBuilder renewLead(Duration lead) {
-        config.renewLead = lead;
+        config.renewLead = StreamConfig.capped(lead);
         return this;
     }
 
@@ -174,9 +196,9 @@ public final class StreamBuilder {
      * @return this builder
      */
     public StreamBuilder backoff(Duration base, Duration max, Duration jitter) {
-        config.backoffBase = base;
-        config.backoffMax = max;
-        config.jitter = jitter;
+        config.backoffBase = StreamConfig.capped(base);
+        config.backoffMax = StreamConfig.capped(max);
+        config.jitter = StreamConfig.capped(jitter);
         return this;
     }
 
@@ -230,8 +252,9 @@ public final class StreamBuilder {
         if (config.connector == null) {
             config.connector = WebSocketConnector.jdk(httpClient);
         }
-        StreamSession session = new StreamSession(config, subscriptions);
+        StreamSession session = new StreamSession(config.copy(), subscriptions);
         session.start();
+        opened.accept(session);
         return session;
     }
 }
